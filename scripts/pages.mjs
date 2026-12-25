@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs'
 const view=name=>readFileSync('views/'+name+'.html','utf8').trim()
 const titles={
- home:['Home','Your words, their language.','Translate into 23 languages (22 Indian + English) with two-way AI speech in 12 voice languages.'],
- playground:['Voice studio','Two-way voice & text studio','Type or speak a message. Translate into 23 languages, with AI speech in 12 voice languages.'],
+ home:['Home','Your words, their language.','Speak or write in your language. Listen and share in 23 Indian languages + English.'],
+ playground:['Send message','Send a message','Speak or type a message. Listen and share audio in 23 languages (22 Indian + English).'],
  'my-voice':['My voice','A voice they know','Record a 12-second sample in your regional language to unlock personal speech in 12 voice languages.'],
  languages:['Languages','23 text & 12 voice languages','Browse all 23 supported languages (22 Indian languages + English) and 12 AI voice languages.'],
  families:['Use cases','Speak across every state','Built for families, elders, clinics, schools, and local businesses communicating across 23 languages.'],
@@ -20,7 +20,7 @@ const groups={'Product':['home','playground','my-voice','languages'],'Explore':[
 const url=name=>name==='home'?'/':'/'+name
 const link=(name,current,cls='')=>`<a href="${url(name)}" class="${cls}"${name===current?' aria-current="page"':''}>${titles[name][0]}</a>`
 const list=(current,map=false)=>Object.entries(groups).map(([key,items])=>`<div><small>${key}</small>${items.map(k=>link(k,current)+(map?'<p>'+titles[k][2]+'</p>':'')).join('')}</div>`).join('')
-const scripts={home:['app','voice'],playground:['app','voice'],'my-voice':['voice'],feedback:['feedback'],docs:['snippet'],developers:['snippet'],languages:['languages']}
+const scripts={home:['i18n','app','voice'],playground:['i18n','app','voice'],'my-voice':['i18n','voice'],feedback:['feedback'],docs:['snippet'],developers:['snippet'],languages:['languages']}
 function render(name){
  const [label,heading,desc]=titles[name],home=name==='home'
  const body=name==='sitemap'?'<div class="map">'+list(name,true)+'</div>':name==='404'?'<div class="pair"><a class="pill dark" href="/">Go home</a>'+link('sitemap',name,'pill')+'</div>':view(name)
@@ -35,7 +35,7 @@ function render(name){
 ${home?'<div class="announcement"><span>✦</span>23 languages (22 Indian + English) · 12 voice languages <a href="/languages">Explore all →</a><span>✦</span></div>':''}
 <header><div class="bar">${view('logo')}
 <nav id="nav" aria-label="Main">${['families','languages','developers','docs','help'].map(k=>link(k,name)).join('')}${link('playground',name,'mobile')}${link('my-voice',name,'mobile')}${link('demo',name,'mobile')}${link('feedback',name,'mobile')}${link('sitemap',name,'mobile')}</nav>
-<div class="actions">${link('my-voice',name,'pill')}<a href="/playground" class="pill dark"${name==='playground'?' aria-current="page"':''}>${name==='playground'?'Studio':'Open studio'}</a><button id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false">☰</button></div></div></header>
+<div class="actions">${link('my-voice',name,'pill')}<a href="/playground" class="pill dark"${name==='playground'?' aria-current="page"':''}>Send message</a><button id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false">☰</button></div></div></header>
 <main id="main">${home?body.replace('__STUDIO__',view('playground')):`<section class="wrap content"><div class="intro"><small><a href="/">Suno</a> &nbsp; / &nbsp; ${label}</small><h1>${heading}</h1><p>${desc}</p></div>${['docs','privacy','help','terms'].includes(name)?'<div class="prose">'+body+'</div>':body}</section>`}</main>
 <footer><div class="foot"><div>${view('logo')}<p>Two-way Voice AI · 23 text &amp; 12 voice languages</p><button class="pill" id="textSize" aria-pressed="false">Larger text</button></div>${list(name)}</div><div class="legal">© 2026 Suno <span>Powered by Sarvam AI</span></div></footer>
 ${(home||name==='playground')?view('recorder'):''}

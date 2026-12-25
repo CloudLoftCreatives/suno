@@ -4,32 +4,74 @@ const notes=[
 ["Please take your evening medicine after dinner and drink warm water.", "অনুগ্রহ করে রাতের খাবারের পর সন্ধ্যার ওষুধ খেয়ে নেবেন এবং হালকা গরম জল খাবেন।", "Please take your evening medicine after dinner and drink warm water.", "કૃપા કરીને રાત્રિભોજન પછી તમારી સાંજની દવા લો અને હુંફાળું પાણી પીવો.", "कृपया रात के खाने के बाद अपनी शाम की दवा लें और गर्म पानी पिएं।", "ದಯವಿಟ್ಟು ರಾತ್ರಿ ಊಟದ ನಂತರ ಸಂಜೆಯ ಔಷಧಿಯನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ ಮತ್ತು ಬೆಚ್ಚಗಿನ ನೀರು ಕುಡಿಯಿರಿ.", "ദയവായി രാത്രി ഭക്ഷണത്തിന് ശേഷം വൈകുന്നേരത്തെ മരുന്ന് കഴിക്കുകയും ചെറുചൂടുവെള്ളം കുടിക്കുകയും ചെയ്യുക.", "कृपया रात्रीच्या जेवणानंतर संध्याकाळचे औषध घ्या आणि कोमट पाणी प्या.", "ଦୟାକରି ରାତି ଖାଇବା ପରେ ସନ୍ଧ୍ୟାର ଔଷଧ ଖାଆନ୍ତୁ ଏବଂ ଉଷୁମ ପାଣି ପିଅନ୍ତୁ।", "ਕਿਰਪਾ ਕਰਕੇ ਰਾਤ ਦੇ ਖਾਣੇ ਤੋਂ ਬਾਅਦ ਆਪਣੀ ਸ਼ਾਮ ਦੀ ਦਵਾਈ ਲਓ ਅਤੇ ਕੋਸਾ ਪਾਣੀ ਪੀਓ।", "தயவுசெய்து இரவு உணவிற்குப் பிறகு மாலை மருந்தை எடுத்துக்கொண்டு வெதுவெதுப்பான தண்ணீர் குடிக்கவும்.", "దయచేసి రాత్రి భోజనం తర్వాత మీ సాయంత్రం మందు వేసుకొని గోరువెచ్చని నీరు త్రాగండి.", "অনুগ্ৰহ কৰি ৰাতিৰ আহাৰৰ পিছত সন্ধিয়াৰ ঔষধ খাব আৰু কুহুমীয়া গৰম পানী খাব।", "अनानै मोनाबिलि जानायनि उनाव गावनि बेरामनि मुलिखौ जा आरो गुदुं दै लों।", "कृपा करियै रात दे खाने दे बाद अपनी शाम दी दवाई खाओ ते कोसा पानी पिओ।", "مهربٲنی کٔرِتھ کھیوٚو شامُک دَوا راتہِ کھٮ۪نہٕ پتہٕ تہٕ چیوٚو گَرَم آب۔", "कृपा करून रातीच्या जेवणां उपरांत सांजेचें वखद घेयात आनी कोमट उदक पियात.", "कृपा कऽ कऽ रातिक भोजन केर बाद साँझक दबाइ खाउ आ हल्का गरम पानि पीउ।", "ꯆꯥꯅꯕꯤꯗꯨꯅꯥ ꯅꯨꯃꯤꯗꯥꯡꯒꯤ ꯆꯥꯛ ꯆꯥꯔꯕꯥ ꯃꯇꯨꯡꯗꯥ ꯅꯨꯃꯤꯠ ꯌꯨꯡꯕꯒꯤ ꯍꯤꯗꯥꯛ ꯆꯥꯕꯤꯌꯨ ꯑꯃꯁꯨꯡ ꯑꯁꯥꯕꯥ ꯏꯁꯤꯡ ꯊꯛꯄꯤꯌꯨ꯫", "कृपया बेलुकाको खाना पछि साँझको औषधि खानुहोस् र मनतातो पानी पिउनुहोस्।", "कृपया रात्रिभोजनानन्तरं सायंकालिकम् औषधं सेवतां कोष्णं जलं च पिबतु।", "ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱧᱤᱫᱟᱹ ᱫᱟᱠᱟ ᱡᱚᱢ ᱛᱟᱭᱚᱢ ᱟᱹᱭᱩᱵ ᱨᱟᱱ ᱡᱚᱢ ᱢᱮ ᱟᱨ ᱞᱚᱞᱚ ᱫᱟᱜ ᱧᱩᱭ ᱢᱮ।", "مهرباني ڪري رات جي ماني کان پوءِ شام جي دوا کائو ۽ نيم گرم پاڻي پيئو.", "براہ کرم رات کے کھانے کے بعد شام کی دوا لے لیں اور نیم گرم پانی پی لیں۔"],
 ["The parent teacher meeting is on Saturday at 10 am in Room 4.", "অভিভাবক-শিক্ষক সভা শনিবার সকাল ১০টায় ৪ নম্বর ঘরে অনুষ্ঠিত হবে।", "The parent teacher meeting is on Saturday at 10 am in Room 4.", "વાલી-શિક્ષક મીટિંગ શનિવારે સવારે ૧૦ વાગ્યે રૂમ નંબર ૪ માં છે.", "अभिभावक-शिक्षक बैठक शनिवार को सुबह 10 बजे कमरा नंबर 4 में है।", "ಪೋಷಕರು ಮತ್ತು ಶಿಕ್ಷಕರ ಸಭೆಯು ಶನಿವಾರ ಬೆಳಿಗ್ಗೆ ೧೦ ಗಂಟೆಗೆ ಕೊಠಡಿ ೪ ರಲ್ಲಿ ನಡೆಯಲಿದೆ.", "രക്ഷാകർത്തൃ-അധ്യാപക യോഗം ശനിയാഴ്ച രാവിലെ 10 മണിക്ക് റൂം 4-ൽ ആണ്.", "पालक-शिक्षक सभा शनिवारी सकाळी १० वाजता खोली क्रमांक ४ मध्ये आहे.", "ଅଭିଭାବକ-ଶିକ୍ଷକ ବୈଠକ ଶନିବାର ସକାଳ ୧୦ଟାରେ ରୁମ୍ ନମ୍ବର ୪ରେ ଅଛି।", "ਮਾਪੇ-ਅਧਿਆਪਕ ਮੀਟਿੰਗ ਸ਼ਨੀਵਾਰ ਸਵੇਰੇ 10 ਵਜੇ ਕਮਰਾ ਨੰਬਰ 4 ਵਿੱਚ ਹੈ।", "பெற்றோர் ஆசிரியர் சந்திப்பு சனிக்கிழமை காலை 10 மணிக்கு அறை எண் 4 இல் நடைபெறும்.", "తల్లిదండ్రుల ఉపాధ్యాయ సమావేశం శనివారం ఉదయం 10 గంటలకు గది నంబర్ 4లో జరుగుతుంది.", "অভিভাৱক-শিক্ষকৰ সভা শনিবাৰে পুৱা ১০ বজাত ৪ নম্বৰ কোঠাত অনুষ্ঠিত হ’ব।", "बिमा-बिफा आरो फोरोंगिरिनि जथुमआ सुनिबार फुंनि १० रिंगायाव खथा नम्बर ४ आव जागोन।", "माता-पिता ते अध्यापक मीटिंग शनिवार सवेरे 10 बजे कमरा नंबर 4 च ऐ।", "والدین تہٕ اُستادَن ہُنٛد میٹِنٛگ چھُ بٹوارِ صُبح ۱۰ بجے کمرہ نمبر ۴ منز۔", "पालक-शिक्षक बसका शेनवारा सकाळीं १० वरांचेर कूड ४ हांगा आसा.", "माता-पिता आ शिक्षक केर बैठक शनिदिन भोरे १० बजे कमरा संख्या ४ मे अछि।", "ꯃꯃꯥ-ꯃꯄꯥ ꯑꯃꯁꯨꯡ ꯑꯣꯖꯥꯒꯤ ꯃꯤꯐꯝ ꯊꯥꯡꯖ ꯑꯌꯨꯛ ꯄꯨꯡ ꯱꯰ ꯗꯥ ꯀꯥ ꯃꯁꯤꯡ ꯴ ꯗꯥ ꯂꯩꯒꯅꯤ꯫", "अभिभावक-शिक्षक बैठक शनिबार बिहान १० बजे कोठा नम्बर ४ मा हुनेछ।", "अभिभावक-शिक्षक-सभा शनिवासरे प्रातः दशवादने चतुर्थकक्षे भविष्यति।", "ᱟᱭᱳ-ᱵᱟᱵᱟ ᱟᱨ ᱢᱟᱪᱮᱛ ᱫᱩᱯᱲᱩᱵ ᱫᱚ ᱥᱩᱱᱩᱢ ᱢᱟᱦᱟᱸ ᱥᱮᱛᱟᱜ ᱑᱐ ᱴᱟᱲᱟᱝ ᱨᱮ ᱔ ᱱᱚᱢᱵᱚᱨ ᱠᱟᱹᱢᱨᱟᱹ ᱨᱮ ᱦᱩᱭᱩᱜᱼᱟ।", "والدين ۽ استادن جو گڏجاڻي ڇنڇر صبح 10 وڳي ڪمرو نمبر 4 ۾ آهي.", "والدین اور اساتذہ کی میٹنگ ہفتے کی صبح 10 بجے کمرہ نمبر 4 میں ہے۔"]
 ]
-let live=false,epoch=0,mp3,pending
+let live=false,locked=false,epoch=0,mp3,pending,mode='type',recordedWav=null
 const langIndex={"bn": 1, "en": 2, "gu": 3, "hi": 4, "kn": 5, "ml": 6, "mr": 7, "od": 8, "pa": 9, "ta": 10, "te": 11, "as": 12, "brx": 13, "doi": 14, "ks": 15, "kok": 16, "mai": 17, "mni": 18, "ne": 19, "sa": 20, "sat": 21, "sd": 22, "ur": 23}
+const say=k=>typeof tr==='function'?tr(k):''
 const requested=params.get('lang')||getPref('lang')
 $('lang').value=Object.hasOwn(langIndex,requested)?requested:'te'
-function choose(){
+function syncVoiceChoice(){
  const v=$('voice'),i=langIndex[$('lang').value]
+ const savedVoice=Number(getPref('voice'))
+ const want=Number.isInteger(savedVoice)&&savedVoice>=0&&savedVoice<=2?savedVoice:v.selectedIndex
  v.options[0].disabled=i>11
  v.options[1].disabled=i>12
- v.selectedIndex=i>12?2:i===12?(clip?1:2):clip&&v.selectedIndex===1?1:0
+ v.selectedIndex=i>12?2:i===12?(clip?1:2):want===2?2:(want===1&&clip)?1:0
+}
+function choose(){
+ syncVoiceChoice()
  refresh()
 }
-$('copyText').onclick=async()=>{try{await navigator.clipboard.writeText($('spoken').textContent);$('copyText').textContent='Copied ✓';setTimeout(()=>{$('copyText').textContent='Copy'},2000);$('note').textContent='Copied.'}catch{$('note').textContent='Select the translation above to copy.'}}
+function setMode(next){
+ mode=next==='speak'?'speak':'type'
+ $('chooseSpeak').classList.toggle('chosen',mode==='speak')
+ $('chooseSpeak').setAttribute('aria-pressed',mode==='speak')
+ $('chooseType').classList.toggle('chosen',mode==='type')
+ $('chooseType').setAttribute('aria-pressed',mode==='type')
+ $('speakBox').hidden=mode!=='speak'
+ $('typeBox').hidden=mode==='speak'&&!$('msg').value.trim()
+ if(mode==='type')$('msg').focus()
+}
+$('chooseSpeak').onclick=()=>setMode('speak')
+$('chooseType').onclick=()=>setMode('type')
+
+$('uiLang').onchange=()=>{
+ storePref('ui-lang',$('uiLang').value)
+ if(typeof applyI18n==='function')applyI18n()
+ refresh()
+}
+$('hearGuide').onclick=()=>{
+ const text=say('guideSpeech')||'Tap Speak to record your message, or Type to write it. Choose a language, tap Create audio, then tap Share audio.'
+ if(typeof speechSynthesis==='undefined'){
+  $('note').textContent=text
+  return
+ }
+ speechSynthesis.cancel()
+ const u=new SpeechSynthesisUtterance(text)
+ const l=typeof getUiLang==='function'?getUiLang():'en'
+ u.lang=(l==='od'?'or':l)+'-IN'
+ speechSynthesis.speak(u)
+ $('note').textContent=text
+}
+
+$('copyText').onclick=async()=>{
+ const copyLabel=say('copy')||'Copy'
+ try{await navigator.clipboard.writeText($('spoken').textContent);$('copyText').textContent='✓';setTimeout(()=>{$('copyText').textContent=copyLabel},2000);$('note').textContent='Copied.'}
+ catch{$('note').textContent='Select the text above to copy.'}
+}
 
 const threadUrls=[],turns=[]
-function addTurn(kind,sourceText,targetText,pipeline,audioBlob){
+function addTurn(kind,sourceText,targetText,audioBlob){
  if(typeof document.createElement!=='function'||typeof $('threadList')?.append!=='function')return
  const sig=kind+'|'+sourceText+'|'+targetText
  if(turns[0]?.sig===sig)return
- turns.unshift({kind,sourceText,targetText,pipeline,audioBlob,sig})
+ turns.unshift({kind,sourceText,targetText,audioBlob,sig})
  if(turns.length<2){$('thread').hidden=true;return}
  $('threadList').textContent=''
  for(const t of turns.slice(0,10)){
   const item=document.createElement('div')
   item.className='turn '+t.kind
   const meta=document.createElement('small')
-  meta.textContent=(t.kind==='voice-in'?'Voice -> Text':'Text -> Voice')+(t.pipeline?' · '+t.pipeline:'')
+  meta.textContent=t.kind==='voice-in'?(say('speak')||'Voice'):(say('heading')||'Message')
   const dst=document.createElement('p')
   dst.className='turn-dst';dst.dir='auto';dst.textContent=t.targetText
   item.append(meta,dst)
@@ -48,10 +90,9 @@ $('clearThread').onclick=()=>{
  $('threadList').textContent=''
  $('thread').hidden=true
 }
-function showTranslation(text,lang,label='Translation',pipeline=''){
+function showTranslation(text,lang,label='Translation'){
  $('resultLabel').textContent=label
- if(pipeline){$('pipelineTag').textContent=pipeline;$('pipelineTag').hidden=false}
- else{$('pipelineTag').textContent='';$('pipelineTag').hidden=true}
+ $('pipelineTag').textContent='';$('pipelineTag').hidden=true
  $('spoken').textContent=text
  $('spoken').lang=lang==='od'?'or':lang
  $('waText').href='https://wa.me/?text='+encodeURIComponent(text)
@@ -60,7 +101,7 @@ function showTranslation(text,lang,label='Translation',pipeline=''){
 }
 
 function makeLabel(){
- return $('voice').selectedIndex===2?'Translate':'Create voice ▶'
+ return $('voice').selectedIndex===2?(say('translate')||'Translate'):(say('createAudio')||'Create audio')+' ▶'
 }
 function refresh(){
  pending?.abort();$('cancel').hidden=true;$('shareTip').hidden=true;epoch++;$('make').disabled=false;$('make').textContent=makeLabel()
@@ -70,30 +111,119 @@ function refresh(){
  if(mp3)URL.revokeObjectURL(mp3)
  $('share').onclick=null;$('save').removeAttribute('href')
  $('count').textContent=$('msg').value.length+' / 500'
- const unlocked=live&&($('access').hidden||!!$('pass').value.trim())
- $('note').textContent=unlocked?'Ready · Type or tap 🎙 Speak.':'Ready · Click Create voice ▶ on any example, or enter access code for custom messages.'
+ if(mode==='speak')$('typeBox').hidden=!$('msg').value.trim()
+ const unlocked=live&&(!locked||!!$('pass').value.trim())
+ $('note').textContent=unlocked?'Ready · Speak or write a message, then tap Create audio.':'Ready · Choose a language and tap Create audio ▶.'
  document.querySelectorAll('[data-msg]').forEach(b=>{let state=notes[b.dataset.msg][0]===$('msg').value;b.classList.toggle('chosen',state);b.setAttribute('aria-pressed',state)})
 }
 function input(str){$('msg').value=str.slice(0,500);refresh()}
+if(typeof applyI18n==='function')applyI18n()
 input(params.get('example')==='amma'?'Amma ela unnav':notes[0][0])
 const hash=new URLSearchParams(location.hash.slice(1))
 const fromWidget=hash.get('text')
 if(fromWidget){input(fromWidget);history.replaceState(null,'',location.pathname+location.search)}
-fetch('/api/status').then(r=>r.json()).then(v=>{
- $('access').hidden=!v.locked;live=v.live
- if(live){
-  refresh()
-  if(fromWidget||params.get('example')==='amma')$('make').click()
- }else if(fromWidget||params.get('example')==='amma')$('make').click()
-}).catch(()=>{$('note').textContent='Unable to connect. You can still preview the built-in examples with audio.'})
-document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{$('format').value='auto';const sum=document.querySelector('.advanced summary');if(sum)sum.textContent='Input language · Automatic';input(notes[b.dataset.msg][0])})
-$('pass').oninput=()=>{$('make').textContent=makeLabel()}
 
-$('msg').oninput=refresh;$('lang').onchange=()=>{storePref('lang',$('lang').value);choose()}
-$('clear').onclick=()=>{if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null;$('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true;input('');$('msg').focus()}
+fetch('/api/status').then(r=>r.json()).then(v=>{
+ locked=Boolean(v.locked);live=Boolean(v.live)
+ $('access').hidden=true
+ choose()
+ if(fromWidget||params.get('example')==='amma')$('make').click()
+}).catch(()=>{
+ $('access').hidden=true
+ if(fromWidget||params.get('example')==='amma')$('make').click()
+})
+
+document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{
+ $('format').value='auto'
+ const sum=document.querySelector('.advanced summary')
+ if(sum)sum.textContent=say('advanced')||'Advanced input options'
+ setMode('type')
+ input(notes[b.dataset.msg][0])
+})
+$('pass').oninput=()=>{$('make').textContent=makeLabel()}
+$('msg').oninput=()=>{recordedWav=null;refresh()}
+$('lang').onchange=()=>{storePref('lang',$('lang').value);choose()}
+$('clear').onclick=()=>{
+ recordedWav=null
+ if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
+ $('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true
+ $('sttAgain').hidden=true
+ input('')
+ if(mode==='type')$('msg').focus()
+}
+
+function attachShare(audioSource){
+ $('share').onclick=async()=>{
+  try{
+   const blob=audioSource instanceof Blob?audioSource:await (await fetch(audioSource)).blob()
+   const file=new File([blob],'suno-ai-voice.mp3',{type:'audio/mpeg'})
+   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Suno voice message'});return}
+  }catch(e){if(e.name==='AbortError')return}
+  $('save').click()
+  $('note').textContent='MP3 downloaded. Attach it in WhatsApp.'
+ }
+}
+
+async function generateSpeechFor(msg){
+ const lang=$('lang').value,own=$('voice').selectedIndex===1
+ if(own&&!clip){$('modal').showModal();return}
+ if(own&&!$('consent').checked){$('modal').showModal();$('make').disabled=false;return}
+ const seq=++epoch
+ $('make').disabled=true;$('note').textContent='Preparing translation and audio…'
+ const data=new FormData();data.set('text',msg);data.set('source',$('format').value);data.set('language',lang)
+ if($('voice').selectedIndex===2)data.set('mode','text')
+ if(own){data.set('sample',clip,'sample.wav');data.set('consent','yes')}
+ try{
+  pending=new AbortController();$('cancel').hidden=false
+  const r=await fetch('/api/speak',{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body:data,signal:pending.signal}),v=await r.json()
+  if(seq!==epoch)return
+  if(r.status===401){$('access').hidden=false;$('pass').value='';$('pass').focus()}
+  if(!r.ok)throw Error(v.error||'Please try again.')
+  if(!v.audio){showTranslation(v.translated,lang,'Translation');addTurn('text-out',msg,v.translated);$('note').textContent='Translation ready.';return}
+  const file=new File([Uint8Array.from(atob(v.audio),a=>a.charCodeAt(0))],'suno-ai-voice.mp3',{type:'audio/mpeg'})
+  if(mp3)URL.revokeObjectURL(mp3)
+  mp3=URL.createObjectURL(file)
+  $('audio').src=$('save').href=mp3;$('audio').playbackRate=Number($('rate').value)
+  showTranslation(v.translated,lang,'Translation');$('player').hidden=false;$('audio').play?.()?.catch(()=>{})
+  addTurn('text-out',msg,v.translated,file)
+  $('shareTip').hidden=true;$('share').hidden=false
+  attachShare(file)
+  $('note').textContent='Audio ready. Tap Share audio to send on WhatsApp.'
+ }catch(e){if(seq===epoch)$('note').textContent=e.message}finally{if(seq===epoch){$('make').disabled=false;$('cancel').hidden=true}}
+}
+
+async function transcribeWav(wav){
+ const outLang=$('lang').value
+ const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang)
+ const r=await fetch('/api/transcribe',{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body:fd})
+ const v=await r.json()
+ if(r.status===401){$('access').hidden=false;$('pass').value='';$('pass').focus()}
+ if(!r.ok)throw Error(v.error||'Could not understand the recording.')
+ input(v.transcript)
+ const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+')':'Voice message'
+ showTranslation(v.translated,outLang,label)
+ addTurn('voice-in',v.transcript,v.translated)
+ return v
+}
+
 $('make').onclick=async()=>{
- let msg=$('msg').value.trim(),lang=$('lang').value,own=$('voice').selectedIndex===1
- if(!msg){$('msg').focus();$('note').textContent='Type a message first.';return}
+ let msg=$('msg').value.trim(),lang=$('lang').value
+ const needCode=live&&locked&&!$('pass').value.trim()
+ if(!msg&&recordedWav){
+  if(needCode){$('access').hidden=false;$('pass').focus();$('note').textContent='Enter the demo access code to convert your voice recording.';return}
+  if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
+  try{
+   const v=await transcribeWav(recordedWav)
+   msg=v.transcript
+   if($('voice').selectedIndex!==2)await generateSpeechFor(msg)
+  }catch(e){$('note').textContent=e.message}
+  return
+ }
+ if(!msg){
+  if(mode==='speak'){$('sttRecord').focus();$('note').textContent='Tap Speak to record your message first.'}
+  else{$('msg').focus();$('note').textContent='Write your message first.'}
+  return
+ }
  const clean=msg.toLowerCase().replace(/[?.!]+$/,'')
  const idx=notes.findIndex(r=>r.includes(msg)||r.some(x=>x.toLowerCase().replace(/[?.!]+$/,'')===clean))
  const row=idx>=0?notes[idx]:null
@@ -103,84 +233,48 @@ $('make').onclick=async()=>{
  'amma, tinnava':{idx:0,te:'అమ్మా, రాత్రి భోజనం చేశావా?',hi:'अम्मा, क्या आपने रात का खाना खा लिया?',en:'Amma, did you eat dinner?'},
  'saturday at 10 am':{idx:3,te:notes[3][11],hi:notes[3][4],en:notes[3][2]}
  })[clean]
- const needCode=live&&!$('access').hidden&&!$('pass').value.trim()
  if(!live||needCode){
   if(!row&&!sample?.[lang]){
-   if(needCode){$('pass').focus();$('note').textContent='Enter the demo access code above for custom messages, or click any of the 4 example tabs to listen without a code.';return}
-   $('note').textContent='Custom translation requires a connected Sarvam API key. Tap one of the 4 example tabs above to preview.';return
+   if(needCode){$('access').hidden=false;$('pass').focus();$('note').textContent='Enter the demo access code above for custom messages, or pick an example below.';return}
+   $('note').textContent='Custom messages need a live Sarvam API connection. Pick an example below to preview.';return
   }
   const translated=sample?.[lang]||row[langIndex[lang]]
   const sampleIdx=idx>=0?idx:sample?.idx
   const hasMp3=$('voice').selectedIndex!==2&&sampleIdx>=0&&['te','hi','en'].includes(lang)
-  const pipe=hasMp3?'sarvam-translate:v1 · bulbul:v3':''
-  showTranslation(translated,lang,'Translation',pipe)
+  showTranslation(translated,lang,'Translation')
   if(hasMp3){
    const url='/samples/'+sampleIdx+'-'+lang+'.mp3'
    $('audio').src=$('save').href=url;$('audio').playbackRate=Number($('rate').value)
    $('player').hidden=false;$('shareTip').hidden=true;$('share').hidden=false
    $('audio').play?.()?.catch(()=>{})
-   $('share').onclick=async()=>{
-    try{
-     const blob=await (await fetch(url)).blob()
-     const file=new File([blob],'suno-ai-voice.mp3',{type:'audio/mpeg'})
-     if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Suno AI voice message'});return}
-    }catch(e){if(e.name==='AbortError')return}
-    $('save').click()
-    $('note').textContent='MP3 downloaded. Attach it in WhatsApp.'
-   }
-   addTurn('text-out',msg,translated,'sarvam-translate:v1 · bulbul:v3')
-   $('note').textContent=needCode?'Voice ready · Enter access code above for custom messages or voice cloning.':'Voice ready.'
+   attachShare(url)
+   addTurn('text-out',msg,translated)
+   $('note').textContent='Audio ready. Tap Share audio to send on WhatsApp.'
   }else{
-   addTurn('text-out',msg,translated,'sarvam-translate:v1')
-   $('note').textContent=needCode?'Translation ready · Switch to Telugu, Hindi, or English for instant audio, or enter access code for all 12 voice languages.':'Translation ready.'
+   addTurn('text-out',msg,translated)
+   $('note').textContent='Translation ready.'
   }
   return
  }
- if(own&&!clip){$('modal').showModal();return}
- const seq=++epoch
- $('make').disabled=true;$('note').textContent='Preparing your translation and voice message…'
- const data=new FormData();data.set('text',msg);data.set('source',$('format').value);data.set('language',lang)
- if($('voice').selectedIndex===2)data.set('mode','text')
- if(own&&!$('consent').checked){$('modal').showModal();$('make').disabled=false;return}
- if(own){data.set('sample',clip,'sample.wav');data.set('consent','yes')}
- try{
- pending=new AbortController();$('cancel').hidden=false;const r=await fetch('/api/speak',{method:'POST',headers:$('access').hidden?{}:{'x-suno-code':$('pass').value.trim()},body:data,signal:pending.signal}),v=await r.json()
- if(seq!==epoch)return
- if(r.status===401){$('pass').value='';$('pass').focus()}
- if(!r.ok)throw Error(v.error||'Please try again.')
- if(!v.audio){showTranslation(v.translated,lang,'Ready to share',r.headers?.get('x-suno-pipeline')||'');addTurn('text-out',msg,v.translated,r.headers?.get('x-suno-pipeline'));$('note').textContent='Translation ready. Check names and numbers before sharing on WhatsApp.';return}
- const file=new File([Uint8Array.from(atob(v.audio),a=>a.charCodeAt(0))],'suno-ai-voice.mp3',{type:'audio/mpeg'})
- if(mp3)URL.revokeObjectURL(mp3)
- mp3=URL.createObjectURL(file)
- $('audio').src=$('save').href=mp3;$('audio').playbackRate=Number($('rate').value)
- const pipe=r.headers?.get('x-suno-pipeline')||''
- showTranslation(v.translated,lang,'Translation',pipe);$('player').hidden=false;$('audio').play?.()?.catch(()=>{})
- addTurn('text-out',msg,v.translated,pipe,file)
- $('shareTip').hidden=true;$('share').hidden=false
- $('share').onclick=async()=>{
-  if(navigator.canShare?.({files:[file]})){
-   try{await navigator.share({files:[file],title:'Suno AI voice message'});return}
-   catch(e){if(e.name==='AbortError')return}
-  }
-  $('save').click()
-  $('note').textContent='MP3 downloaded. Attach it in WhatsApp.'
- }
- $('note').textContent='AI voice ready.'
- }catch(e){if(seq===epoch)$('note').textContent=e.message}finally{if(seq===epoch){$('make').disabled=false;$('cancel').hidden=true}}
+ await generateSpeechFor(msg)
 }
 $('rate').onchange=()=>$('audio').playbackRate=Number($('rate').value)
 
-$('voice').onchange=()=>{refresh();if($('voice').selectedIndex===1&&!clip)$('modal').showModal()}
+$('voice').onchange=()=>{
+ storePref('voice',String($('voice').selectedIndex))
+ refresh()
+ if($('voice').selectedIndex===1&&!clip)$('modal').showModal()
+}
 $('manageVoice').onclick=()=>$('modal').showModal()
 $('modal').querySelector('.close').onclick=()=>$('modal').close()
 $('modal').onclose=()=>{stop();if(!clip&&$('voice').selectedIndex===1)choose()}
 
 $('format').onchange=()=>{
  const sum=document.querySelector('.advanced summary')
- if(sum)sum.textContent='Input · '+$('format').selectedOptions[0].textContent.split(' · ')[0]
+ if(sum)sum.textContent=$('format').selectedOptions[0].textContent.split(' · ')[0]
  refresh()
 }
-$('cancel').onclick=()=>{refresh();$('note').textContent='Stopped waiting. A request already sent may still finish.'}
+$('cancel').onclick=()=>{refresh();$('note').textContent='Stopped waiting.'}
 $('shareText').hidden=!navigator.share
 $('shareText').onclick=async()=>{
  try{await navigator.share({text:$('spoken').textContent})}catch(e){if(e.name!=='AbortError')$('note').textContent='Copy the translation to share it manually.'}
@@ -215,9 +309,14 @@ async function encodeSpeechWav(blob){
  samples.forEach((x,i)=>view.setInt16(44+i*2,32767*Math.max(-1,Math.min(1,x)),true))
  return new Blob([bytes],{type:'audio/wav'})
 }
+$('sttAgain').onclick=()=>{
+ recordedWav=null
+ $('sttAgain').hidden=true
+ $('sttRecord').click()
+}
 $('sttRecord').onclick=async()=>{
- if(live&&!$('access').hidden&&!$('pass').value.trim()){$('pass').focus();$('note').textContent='Enter your access code above first.';return}
- $('sttRecord').disabled=true;$('note').textContent='Allow microphone access to record your voice message.'
+ if(live&&locked&&!$('pass').value.trim()){$('access').hidden=false;$('pass').focus();$('note').textContent='Enter the demo access code above to record live voice messages.';return}
+ $('sttRecord').disabled=true;$('note').textContent='Allow microphone access to speak your message.'
  let stream
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:true})
@@ -228,34 +327,26 @@ $('sttRecord').onclick=async()=>{
    stream.getTracks().forEach(t=>t.stop())
    $('sttStop').hidden=true;$('sttProgress').hidden=true
    try{
-    $('note').textContent='Preparing voice message…'
+    $('note').textContent='Preparing recording…'
     const wav=await encodeSpeechWav(new Blob(parts))
+    recordedWav=wav
     if(sttUrl)URL.revokeObjectURL(sttUrl)
     sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
-    if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to convert voice into text.';return}
-    $('note').textContent='Transcribing and translating your voice message…'
-    const outLang=$('lang').value
-    const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang)
-    const r=await fetch('/api/transcribe',{method:'POST',headers:$('access').hidden?{}:{'x-suno-code':$('pass').value.trim()},body:fd})
-    const v=await r.json()
-    if(r.status===401){$('pass').value='';$('pass').focus()}
-    if(!r.ok)throw Error(v.error||'Could not transcribe voice message.')
-    input(v.transcript)
-    const pipe=r.headers?.get('x-suno-pipeline')||''
-    const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+') · Translated':'Voice message translated'
-    showTranslation(v.translated,outLang,label,pipe)
-    addTurn('voice-in',v.transcript,v.translated,pipe)
-    $('note').textContent='Voice converted to text above and translated below. Press Create voice message ▶ if you also want spoken audio.'
+    $('sttAgain').hidden=false
+    if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
+    $('note').textContent='Understanding your voice and preparing audio…'
+    const v=await transcribeWav(wav)
+    if($('voice').selectedIndex!==2)await generateSpeechFor(v.transcript)
    }catch(e){
     $('note').textContent=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
    }finally{$('sttRecord').disabled=false}
   }
   $('sttStop').hidden=false;$('sttProgress').value=0;$('sttProgress').hidden=false
-  sttMedia.start();$('note').textContent='Recording · 25s left (tap Stop & convert when done)'
+  sttMedia.start();$('note').textContent='Listening… speak naturally (up to 25s)'
   sttTimer=setInterval(()=>{
    elapsed++;$('sttProgress').value=elapsed
    const left=25-elapsed
-   $('note').textContent=left>0?'Recording · '+left+'s left':'Finishing recording…'
+   $('note').textContent=left>0?'Listening… '+left+'s':'Finishing recording…'
    if(left<=0)stopStt()
   },1000)
  }catch{

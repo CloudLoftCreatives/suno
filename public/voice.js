@@ -1,16 +1,24 @@
 let clip,media,timer,take
 const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
+if(typeof applyI18n==='function')applyI18n()
 function stop(){$('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);if(media?.state==='recording')media.stop();media?.stream.getTracks().forEach(t=>t.stop())}
 $('consent').onchange=()=>{$('loadVoice').disabled=$('record').disabled=!$('consent').checked;if($('consent').checked)$('recStatus').textContent='Ready. Tap Record 12 seconds (or load a saved profile).';else{$('remove').click();$('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'}}
 if(!$('consent').checked)$('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'
 function resetClip(){if($('persistRow'))$('persistRow').hidden=true;if(take)URL.revokeObjectURL(take);take=null;clip=null;$('sample').removeAttribute('src');$('sample').hidden=$('use').hidden=$('remove').hidden=true;if(!standalone)choose()}
 $('remove').onclick=()=>{stop();resetClip();$('recStatus').textContent='Recording removed.'}
-$('use').onclick=async()=>{if(standalone){
+$('use').onclick=async()=>{
  if(!clip||!$('consent').checked)return
- try{await voiceStore('save',clip,$('voiceName')?.value.trim()||'me');location.assign('/playground?voice=saved')}catch{failed()}
- return
-}$('voice').selectedIndex=1;$('modal').close();refresh();$('make').focus()}
+ const name=$('voiceName')?.value.trim()||'me'
+ try{await voiceStore('save',clip,name);storePref('voice','1')}catch{}
+ if(standalone){
+  location.assign('/playground?voice=saved')
+  return
+ }
+ $('voice').selectedIndex=1
+ storePref('voice','1')
+ $('modal').close();refresh();$('make').focus()
+}
 const prompts=[
  ['en','“Hello! It’s almost dinner time, and I’m making your favourite dish tonight. Come home safely when you can, and call me to tell me all about your day.”'],
  ['en','“Good morning! Just a quick reminder that our meeting starts at ten o’clock on Saturday morning. Please bring your notes and call me if you need directions.”'],
@@ -20,7 +28,7 @@ const prompts=[
  ['kn','“ನಮಸ್ಕಾರ! ಇಂದು ರಾತ್ರಿ ಊಟ ಸಿದ್ಧವಾಗಿದೆ, ನಿಮಗೆ ಇಷ್ಟವಾದ ಅಡುಗೆ ಮಾಡುತ್ತಿದ್ದೇನೆ. ಸಮಯ ಸಿಕ್ಕಾಗ ಜೋಪಾನವಾಗಿ ಮನೆಗೆ ಬನ್ನಿ, ನಿಮ್ಮ ದಿನ ಹೇಗಿತ್ತು ಎಂದು ಹೇಳಿ.”'],
  ['ml','“നമസ്കാരം! ഇന്ന് രാത്രി ഭക്ഷണം തയ്യാറാണ്, നിങ്ങൾക്ക് ഇഷ്ടമുള്ള വിഭവം ഉണ്ടാക്കുന്നുണ്ട്. സമയം കിട്ടുമ്പോൾ സുരക്ഷಿತമായി വീട്ടിലേക്ക് വരൂ, ഇന്നത്തെ വിശേഷങ്ങൾ പറയൂ.”'],
  ['bn','“নমস্কার! আজ রাতের খাবার তৈরি হচ্ছে, তোমার পছন্দের রান্না করছি। সময় পেলে সাবধানে বাড়ি এসো, আর সারাদিন কেমন কাটল আমাকে বলো।”'],
- ['mr','“नमस्कार! आज रात्रीचे जेवण तयार होत आहे, मी तुमची आवडती भाजी बनवत आहे. वेळ मिळेल तेव्हा काळजीपूर्वक घरी या आणि दिवसभराच्या गप्पा सांगा.”'],
+ ['mr','“नमस्कार! आज रात्रीचे जेवण तयार होत आहे, मी तुमची आवडती भाजी बनवत आहे। वेळ मिळेल तेव्हा काळजीपूर्वक घरी या आणि दिवसभराच्या गप्पा सांगा.”'],
  ['gu','“નમસ્તે! આજે સાંજનું ભોજન તૈયાર થઈ રહ્યું છે, હું તમારી મનપસંદ વાનગી બનાવું છું. સમય મળે ત્યારે સાચવીને ઘરે આવજો અને દિવસભરની વાતો કહેજો.”'],
  ['pa','“ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਅੱਜ ਸ਼ਾਮ ਦਾ ਖਾਣਾ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ, ਮੈਂ ਤੁਹਾਡੀ ਮਨਪਸੰਦ ਸਬਜ਼ੀ ਬਣਾ ਰਹੀ ਹਾਂ। ਸਮਾਂ ਮਿਲੇ ਤਾਂ ਧਿਆਨ ਨਾਲ ਘਰ ਆ ਜਾਣਾ ਤੇ ਸਾਰੇ ਦਿਨ ਦੀ ਗੱਲ ਦੱਸਣਾ।”'],
  ['od','“ନମସ୍କାର! ଆଜି ରାତିର ଖାଇବା ପ୍ରସ୍ତୁତ ହେଉଛି, ମୁଁ ଆପଣଙ୍କ ପସନ୍ଦର ରୋଷେଇ କରୁଛି। ସମୟ ମିଳିଲେ ସାବଧାନରେ ଘରକୁ ଆସନ୍ତୁ ଏବଂ ଦିନସାରା କଥା କୁହନ୍ତୁ।”'],
@@ -35,7 +43,8 @@ function showPrompt(lang){
 }
 if($('shufflePrompt'))$('shufflePrompt').onclick=()=>{promptIdx=(promptIdx+1)%prompts.length;showPrompt();if(standalone)storePref('lang',prompts[promptIdx][0])}
 if($('promptLang'))$('promptLang').onchange=()=>{const l=$('promptLang').value;showPrompt(l);if(standalone)storePref('lang',l)}
-showPrompt(!standalone?$('lang')?.value:(getPref('lang')||'hi'))
+const prefLang=typeof getUiLang==='function'?getUiLang():'en'
+showPrompt(standalone?(getPref('lang')||prefLang):($('lang')?.value||prefLang))
 
 async function toWav(blob){
  const ctx=new AudioContext();let decoded
@@ -67,7 +76,7 @@ $('record').onclick=async()=>{
  media.onstop=async()=>{try{if(left>0){$('recStatus').textContent='Recording cancelled.';return}
  let wav=await toWav(new Blob(parts));if(!$('consent').checked||!active())return
  activateClip(wav)
- $('recStatus').textContent='Original recording · Stored in this tab only.'}catch{$('recStatus').textContent='Could not read the recording. Please try again.'}finally{$('record').disabled=!$('consent').checked;$('consent').disabled=false}}
+ $('recStatus').textContent='Ready · Preview your voice and tap Use voice.'}catch{$('recStatus').textContent='Could not read the recording. Please try again.'}finally{$('record').disabled=!$('consent').checked;$('consent').disabled=false}}
  $('endTake').hidden=false;$('elapsed').value=0;$('elapsed').hidden=false;media.start();$('consent').disabled=true;$('recStatus').textContent='Recording · 12s'
  timer=setInterval(()=>{$('recStatus').textContent='Recording · '+(--left)+'s';$('elapsed').value=12-left;if(!left)stop()},1000)
  }catch{stop();stream?.getTracks().forEach(t=>t.stop());$('record').disabled=false;$('recStatus').textContent='Microphone unavailable. Allow access in a supported browser and try again.'}
@@ -124,10 +133,20 @@ if($('savedSelect'))$('savedSelect').onchange=()=>selectSaved($('savedSelect').v
 const failed=()=>{$('recStatus').textContent='Device storage unavailable. Check browser permissions.'}
 voiceStore('list').then(list=>{
  displaySaved(list)
+ const saved=(list.find(x=>x.key==='me')||list[0])?.blob
+ if(saved){
+  $('consent').checked=true
+  $('loadVoice').disabled=$('record').disabled=false
+  activateClip(saved)
+  if(!standalone){
+   choose()
+   if(getPref('voice')==='1'){$('voice').selectedIndex=1;refresh()}
+  }
+  $('recStatus').textContent='Saved voice ready.'
+ }
  if(!standalone&&params.get('voice')==='saved'){
   if(langIndex[$('lang').value]>12){$('lang').value='te';choose()}
-  $('modal').showModal()
-  $('recStatus').textContent=list.length?'Confirm consent, then load your saved voice profile.':'No sample found. Make a new recording.'
+  if(!saved)$('modal').showModal()
   history.replaceState(null,'','/playground')
  }
 }).catch(failed)
@@ -145,7 +164,7 @@ $('loadVoice').onclick=()=>{
  if(!storedClip||!$('consent').checked||media?.state==='recording')return
  const label=$('savedSelect')?.selectedOptions?.[0]?.textContent||'Saved voice'
  activateClip(storedClip)
- $('recStatus').textContent=standalone?label+' loaded.':label+' loaded. Select Use voice.'
+ $('recStatus').textContent=standalone?label+' loaded.':label+' loaded. Tap Use voice.'
 }
 $('forget').onclick=async()=>{
  const key=$('savedSelect')?.value||'me'
@@ -158,7 +177,3 @@ $('forget').onclick=async()=>{
  }catch{failed()}
 }
 $('modal').addEventListener('close',()=>{$('sample').pause();$('savedAudio').pause()})
-
-addEventListener('pagehide',stop)
-if(!standalone){choose();if($('lang'))$('lang').addEventListener('change',()=>showPrompt($('lang').value))}
-$('endTake').onclick=stop
