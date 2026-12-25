@@ -35,14 +35,16 @@ function setMode(next){
  $('chooseSpeak').setAttribute('aria-pressed',mode==='speak')
  $('chooseType').classList.toggle('chosen',mode==='type')
  $('chooseType').setAttribute('aria-pressed',mode==='type')
- $('speakBox').hidden=mode!=='speak'||(!sttRecording&&!recordedWav)
+ $('speakBox').hidden=mode!=='speak'&&!recordedWav
  $('typeBox').hidden=mode==='speak'&&!recordedWav&&(!($('msg').value.trim())||notes.some(r=>r[0]===$('msg').value.trim()))
+ if(mode==='speak'&&!sttRecording)$('sttBtn').hidden=!!recordedWav
  syncBelowCompose()
 }
 $('chooseSpeak').onclick=()=>{
  if(sttRecording){stopStt();return}
  setMode('speak')
- startStt()
+ if(!locked||$('pass').value.trim())startStt()
+ else{$('access').hidden=false;$('pass').focus();$('note').textContent='Paste demo access code above, then tap Record your message.'}
 }
 $('chooseType').onclick=()=>{
  if(sttRecording)stopStt()
@@ -165,7 +167,7 @@ function refresh(){
  $('count').textContent=$('msg').value.length+' / 500'
  if(mode==='speak'){
   $('typeBox').hidden=!recordedWav&&(!($('msg').value.trim())||notes.some(r=>r[0]===$('msg').value.trim()))
-  $('speakBox').hidden=!sttRecording&&!recordedWav
+  $('speakBox').hidden=false
  }
  syncBelowCompose()
  const unlocked=live&&(!locked||!!$('pass').value.trim())
@@ -197,15 +199,17 @@ document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{
  input(notes[b.dataset.msg][0])
 })
 $('pass').oninput=()=>{$('make').textContent=makeLabel()}
+$('pass').onkeydown=e=>{if(e.key==='Enter'&&mode==='speak'&&!sttRecording){e.preventDefault();startStt()}}
 $('msg').onfocus=()=>{$('belowCompose').hidden=true}
 $('msg').onblur=syncBelowCompose
 $('msg').oninput=()=>{recordedWav=null;refresh()}
 $('lang').onchange=()=>{storePref('lang',$('lang').value);choose()}
- $('clear').onclick=()=>{
+  $('clear').onclick=()=>{
  recordedWav=null
  if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
  $('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true
  $('sttAgain').hidden=true
+ $('sttBtn').hidden=false
  input('')
  if(mode==='type')$('msg').focus()
 }
@@ -348,15 +352,22 @@ function resetSpeakTile(){
  $('speakStopIco').hidden=true
  $('speakLabel').textContent=say('speak')||'Speak'
  $('speakSub').textContent=say('speakSub')||'Record your message'
+ $('sttBtn').classList.toggle('dark',false)
+ $('sttBtn').classList.toggle('mic',true)
+ $('sttMicIco').hidden=false
+ $('sttStopIco').hidden=true
+ $('sttBtnLabel').textContent=say('speakSub')||'Record your message'
+ $('sttBtn').hidden=!!recordedWav
 }
 function stopStt(){
  clearInterval(sttTimer)
  resetSpeakTile()
  $('sttProgress').hidden=true
- $('speakBox').hidden=mode!=='speak'||!recordedWav
+ $('speakBox').hidden=mode!=='speak'&&!recordedWav
  if(sttMedia?.state==='recording')sttMedia.stop()
  sttMedia?.stream.getTracks().forEach(t=>t.stop())
 }
+$('sttBtn').onclick=()=>{if(sttRecording)stopStt();else startStt()}
 async function encodeSpeechWav(blob){
  const ctx=new AudioContext()
  let decoded
@@ -422,7 +433,13 @@ async function startStt(){
   $('speakStopIco').hidden=false
   $('speakLabel').textContent=say('stop')||'Stop'
   $('speakSub').textContent='25s'
-  sttMedia.start();$('note').textContent='Listening… tap Speak tile again to stop (up to 25s)'
+  $('sttBtn').hidden=false
+  $('sttBtn').classList.toggle('mic',false)
+  $('sttBtn').classList.toggle('dark',true)
+  $('sttMicIco').hidden=true
+  $('sttStopIco').hidden=false
+  $('sttBtnLabel').textContent=say('stop')||'Stop'
+  sttMedia.start();$('note').textContent='Listening… tap Stop when done (up to 25s)'
   sttTimer=setInterval(()=>{
    elapsed++;$('sttProgress').value=elapsed
    const left=25-elapsed
@@ -432,7 +449,7 @@ async function startStt(){
   },1000)
  }catch{
   stopStt();stream?.getTracks().forEach(t=>t.stop())
-  $('note').textContent='Microphone unavailable. Allow microphone access and try again.'
+  $('note').textContent='Microphone unavailable. Allow microphone access and tap Record your message.'
  }
 }
 addEventListener('pagehide',()=>{stopStt();stopGuide()})

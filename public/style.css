@@ -173,6 +173,7 @@ dialog .pill,.sheet .pill{white-space:normal}
 #access small{font-weight:500;text-transform:none;letter-spacing:0;color:#526186}
 #manageVoice{min-height:50px}
 #pass{display:block;width:100%;font:inherit;border-radius:12px;border:1px solid var(--rule);padding:12px;margin-top:6px}
+.code-mask{-webkit-text-security:disc}
 #thanks{overflow-wrap:anywhere}
 #result:focus{outline:0}
 #result:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
