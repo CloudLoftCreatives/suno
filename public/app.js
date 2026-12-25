@@ -732,7 +732,7 @@ async function handleSpeakGo(){
  if(sttRecording){$('note').textContent='Tap Stop when you finish speaking.';return}
  if(!recordedWav){
   setGoPrompt('Record your message first.')
-  $('sttBtn').focus()
+  try{$('sttBtn').focus({preventScroll:true})}catch{$('sttBtn').focus()}
   return
  }
  setGoPrompt('')
@@ -773,7 +773,7 @@ async function handleTextGo(){
  const needCode=live&&locked&&!$('pass').value.trim()
  if(!msg){
   setGoPrompt('Write your message first.')
-  $('msg').focus()
+  try{$('msg').focus({preventScroll:true})}catch{$('msg').focus()}
   return
  }
  setGoPrompt('')
