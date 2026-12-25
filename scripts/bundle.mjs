@@ -19,6 +19,10 @@ for(let i=0;i<4;i++)for(const l of ['te','hi','en']){
  const f='samples/'+i+'-'+l+'.mp3'
  add('/'+f,readFileSync('public/'+f),'audio/mpeg')
 }
+for(const l of ['en','hi','te','ta','kn','ml','bn','mr','gu','pa','od']){
+ const f='samples/guide-'+l+'.mp3'
+ add('/'+f,readFileSync('public/'+f),'audio/mpeg')
+}
 for(const [path,html] of Object.entries(pages)){
  const content=html.replace(/(href|src)="(\/[^"]+\.(?:js|css|webp|svg))"/g,(match,attr,file)=>versions.has(file)?attr+'="'+file+'?v='+versions.get(file)+'"':match)
  add(path,content,'text/html; charset=utf-8')

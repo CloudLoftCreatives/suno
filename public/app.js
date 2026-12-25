@@ -35,22 +35,56 @@ $('chooseSpeak').onclick=()=>setMode('speak')
 $('chooseType').onclick=()=>setMode('type')
 
 $('uiLang').onchange=()=>{
+ stopGuide()
  storePref('ui-lang',$('uiLang').value)
  if(typeof applyI18n==='function')applyI18n()
  refresh()
 }
+const guideLangs=new Set(['en','hi','te','ta','kn','ml','bn','mr','gu','pa','od'])
+let guidePlaying=false
+function stopGuide(){
+ guidePlaying=false
+ if($('guideAudio')){$('guideAudio').pause();$('guideAudio').removeAttribute('src')}
+ if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel()
+ $('guideBox').hidden=true
+ $('hearGuide').classList.toggle('dark',false)
+ $('hearGuide').setAttribute('aria-pressed','false')
+ $('hearPlayIco').hidden=false
+ $('hearStopIco').hidden=true
+ $('hearLabel').textContent=say('hearHelp')||'Hear guide'
+}
+$('stopGuide').onclick=stopGuide
+$('guideAudio').onended=stopGuide
+$('guideAudio').onerror=stopGuide
 $('hearGuide').onclick=()=>{
+ if(guidePlaying){stopGuide();return}
+ const l=typeof getUiLang==='function'?getUiLang():'en'
  const text=say('guideSpeech')||'Tap Speak to record your message, or Type to write it. Choose a language, tap Create audio, then tap Share audio.'
- if(typeof speechSynthesis==='undefined'){
-  $('note').textContent=text
+ stopGuide()
+ guidePlaying=true
+ $('guideText').textContent=text
+ $('guideBox').hidden=false
+ $('hearGuide').classList.toggle('dark',true)
+ $('hearGuide').setAttribute('aria-pressed','true')
+ $('hearPlayIco').hidden=true
+ $('hearStopIco').hidden=false
+ $('hearLabel').textContent=say('stop')||'Stop'
+ if(guideLangs.has(l)){
+  $('guideAudio').src='/samples/guide-'+l+'.mp3'
+  $('guideAudio').play?.().catch(()=>{})
   return
  }
- speechSynthesis.cancel()
- const u=new SpeechSynthesisUtterance(text)
- const l=typeof getUiLang==='function'?getUiLang():'en'
- u.lang=(l==='od'?'or':l)+'-IN'
- speechSynthesis.speak(u)
- $('note').textContent=text
+ if(typeof speechSynthesis!=='undefined'){
+  const bcp=(l==='od'?'or':l)
+  const hasVoice=speechSynthesis.getVoices?.().some(v=>v.lang?.toLowerCase().startsWith(bcp))
+  if(hasVoice){
+   const u=new SpeechSynthesisUtterance(text)
+   u.lang=bcp+'-IN'
+   u.onend=stopGuide
+   u.onerror=stopGuide
+   speechSynthesis.speak(u)
+  }
+ }
 }
 
 $('copyText').onclick=async()=>{
@@ -207,6 +241,7 @@ async function transcribeWav(wav){
 }
 
 $('make').onclick=async()=>{
+ stopGuide()
  let msg=$('msg').value.trim(),lang=$('lang').value
  const needCode=live&&locked&&!$('pass').value.trim()
  if(!msg&&recordedWav){
@@ -355,4 +390,4 @@ $('sttRecord').onclick=async()=>{
  }
 }
 $('sttStop').onclick=stopStt
-addEventListener('pagehide',stopStt)
+addEventListener('pagehide',()=>{stopStt();stopGuide()})

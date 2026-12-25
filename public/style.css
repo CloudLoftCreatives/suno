@@ -331,6 +331,11 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .ui-lang-pick{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);flex:1 1 220px}
 #uiLang{width:auto;min-width:170px;height:42px;margin-top:0;padding:6px 34px 6px 12px;font-size:15px}
 #hearGuide{min-height:42px;padding:0 16px;font-size:14px;color:#243b78}
+#hearGuide.dark{color:#fff}
+.guide-box{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#f3f6ff;border:1px solid #d5e0f7;border-radius:14px;padding:12px 16px;margin-bottom:16px;text-align:left}
+[dir="rtl"] .guide-box{text-align:right}
+.guide-box p{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}
+#stopGuide{min-height:38px;padding:0 14px;font-size:14px;flex:none}
 .mode-tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
 .mode-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:18px 20px;border-radius:18px;border:1.5px solid #d9e1f2;background:linear-gradient(155deg,#ffffff,#f5f8ff);box-shadow:0 2px 10px rgba(25,31,52,.04);transition:transform .18s,border-color .18s,box-shadow .18s}
 .mode-tile:hover{transform:translateY(-2px);border-color:#9bb1e8;color:var(--ink)}
