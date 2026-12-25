@@ -745,17 +745,17 @@ $('make').onclick=async()=>{
 $('rate').onchange=()=>$('audio').playbackRate=Number($('rate').value)
 
 $('voice').onchange=()=>{
- const vm=voiceMode()
- if($('voice').value?.startsWith('profile:')&&typeof selectSaved==='function'){
-  selectSaved($('voice').value.slice(8),false)
- }else if($('voice').value?.startsWith('sarvam:')||$('voice').value==='standard'){
-  storePref('sarvam-speaker',$('voice').value)
+ const val=$('voice').value,vm=voiceMode()
+ if(val?.startsWith('profile:')&&typeof selectSaved==='function'){
+  selectSaved(val.slice(8),false)
+ }else if(val?.startsWith('sarvam:')||val==='standard'){
+  storePref('sarvam-speaker',val)
  }
  $('voice').classList.toggle('voice-own',vm==='own')
  storePref('voice',vm)
  if(vm!=='text')storePref('voice-audio',vm)
  refresh(true)
- if(vm==='own'&&!clip)$('modal').showModal()
+ if(val==='own'||(vm==='own'&&!clip))$('modal').showModal()
 }
 $('modal').querySelector('.close').onclick=()=>$('modal').close()
 $('modal').onclose=()=>{stop();if(!clip&&voiceMode()==='own')choose()}

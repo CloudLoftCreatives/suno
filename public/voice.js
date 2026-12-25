@@ -208,13 +208,14 @@ const libraryUrls=[]
  const addOpt=(parent,val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;parent.append(o);return o}
  const myLabel=typeof tr==='function'?tr('myVoice'):'My voice'
  const gOwn=document.createElement('optgroup')
- gOwn.label='★ '+(myLabel||'My voice')
+ gOwn.label=savedList.length?('★ '+(myLabel||'My voice')):(myLabel||'My voice')
  if(savedList.length){
   for(const item of savedList){
    addOpt(gOwn,'profile:'+item.key,'★ '+(item.key==='me'?myLabel:item.label))
   }
+  addOpt(gOwn,'own','+ Record another voice…')
  }else{
-  addOpt(gOwn,'own',myLabel+' (Cloned)')
+  addOpt(gOwn,'own','Record my voice…')
  }
  v.append(gOwn)
  const gSarvam=document.createElement('optgroup')
@@ -227,6 +228,8 @@ const libraryUrls=[]
  const textOpt=addOpt(v,'text',typeof tr==='function'?tr('textOnly'):'Text only')
  textOpt.hidden=true
  if(prev==='own'&&activeProfile)v.value='profile:'+activeProfile.key
+ else if(savedList.length&&[...v.options].some(o=>o.value===prev))v.value=prev
+ else if(!savedList.length&&prev==='own')v.value='standard'
  else if([...v.options].some(o=>o.value===prev))v.value=prev
  else v.value='standard'
  syncVoiceChoice()
@@ -280,7 +283,7 @@ function renderSavedCards(){
   delBtn.type='button'
   delBtn.className='pill del-btn'
   delBtn.textContent='Delete'
-  delBtn.onclick=()=>deleteProfile(item.key)
+  delBtn.onclick=async()=>{if(await confirmVoiceDelete(item.label))deleteProfile(item.key)}
   btns.append(useBtn,renBtn,delBtn)
   head.append(title,btns)
   const au=document.createElement('audio')
@@ -306,13 +309,61 @@ async function renameProfile(oldKey,newKey){
   $('recStatus').textContent='Renamed voice to "'+newKey+'".'
  }catch{failed()}
 }
+/** Ask for confirmation in a Suno-themed modal before deleting a saved voice. */
+function confirmVoiceDelete(label){
+ if(typeof document.createElement!=='function')return Promise.resolve(true)
+ let dlg=$('confirmDel')
+ if(!dlg){
+  dlg=document.createElement('dialog')
+  dlg.id='confirmDel';dlg.className='access-dialog'
+  const cls=document.createElement('button');cls.type='button';cls.className='close';cls.setAttribute('aria-label','Close');cls.textContent='×'
+  const badge=document.createElement('div');badge.className='access-badge danger';badge.setAttribute('aria-hidden','true')
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('class','ico')
+  for(const d of ['M3 6h18','M8 6V4h8v2','M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6','M10 11v6','M14 11v6']){
+   const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);svg.append(p)
+  }
+  badge.append(svg)
+  const h=document.createElement('h3');h.id='confirmDelTitle';h.textContent='Delete saved voice?'
+  const msg=document.createElement('p');msg.id='confirmDelMsg';msg.className='access-msg'
+  const acts=document.createElement('div');acts.className='access-actions'
+  const no=document.createElement('button');no.type='button';no.id='confirmDelNo';no.className='pill';no.textContent='Cancel'
+  const yes=document.createElement('button');yes.type='button';yes.id='confirmDelYes';yes.className='pill danger-fill';yes.textContent='Delete'
+  acts.append(no,yes)
+  dlg.append(cls,badge,h,msg,acts)
+  document.body.append(dlg)
+ }
+ $('confirmDelMsg').textContent='Remove “'+label+'” from this browser?'
+ return new Promise(resolve=>{
+  const finish=ok=>{
+   dlg.oncancel=null;dlg.onclick=null
+   if(dlg.open)dlg.close()
+   resolve(ok)
+  }
+  $('confirmDelNo').onclick=()=>finish(false)
+  dlg.querySelector('.close').onclick=()=>finish(false)
+  $('confirmDelYes').onclick=()=>finish(true)
+  dlg.oncancel=()=>finish(false)
+  dlg.onclick=e=>{if(e.target===dlg)finish(false)}
+  dlg.showModal?.()
+  $('confirmDelNo').focus()
+ })
+}
 function selectSaved(key,announce=false){
  const entry=savedList.find(x=>x.key===key)||savedList[0]
  activeProfile=entry||null
  $('stored').hidden=!savedList.length
  if($('savedSelect')&&entry)$('savedSelect').value=entry.key
  renderSavedCards()
- if(!entry){rebuildVoiceSelect();resetClip();return}
+ if(!entry){
+  storePref('voice-key','')
+  if(getPref('voice')==='own')storePref('voice','standard')
+  if(getPref('voice-audio')==='own')storePref('voice-audio','standard')
+  $('consent').checked=false
+  resetClip()
+  rebuildVoiceSelect()
+  return
+ }
  storePref('voice-key',entry.key)
  $('consent').checked=true
  activateClip(entry.blob,false)
@@ -340,6 +391,7 @@ function displaySaved(list,prefer){
 async function deleteProfile(key){
  try{
   if(takeKey===key)takeKey=null
+  if(activeProfile?.key===key)activeProfile=null
   await voiceStore('delete',null,key)
   const list=await voiceStore('list')
   displaySaved(list)

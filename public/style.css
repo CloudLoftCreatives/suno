@@ -180,6 +180,8 @@ dialog .pill,.sheet .pill{white-space:normal}
 .access-err{min-height:18px;font-size:13px!important;font-weight:500;color:#b83232!important;margin:8px 0 0!important}
 .access-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .access-actions .pill{min-height:44px!important;padding:0 18px!important;width:100%}
+.access-badge.danger{background:linear-gradient(150deg,#fff1f1,#ffe4e4);color:#b83232}
+.pill.danger-fill,.pill.danger-fill:hover{background:linear-gradient(160deg,#c93737,#9e2222);color:#ffffff;box-shadow:0 3px 12px rgba(184,50,50,.24)}
 @media(max-width:480px){.access-dialog{padding:24px 20px 20px}}
 #thanks{overflow-wrap:anywhere}
 #result:focus{outline:0}
