@@ -36,7 +36,7 @@ addEventListener('scroll',sticky,{passive:true});sticky()
 
 function startLiveMonitor(stream,opts={}){
  const wave=opts.wave,prog=opts.progress,cap=opts.caption,dur=opts.duration||25
- let raf=0,ctx,recog,stopped=false
+ let raf=0,ctx=opts.ctx||null,ownCtx=!ctx,stopped=false
  const bars=[]
  if(wave&&typeof document.createElement==='function'){
   if(!wave.children.length)for(let i=0;i<20;i++){const b=document.createElement('span');wave.append(b)}
@@ -45,37 +45,17 @@ function startLiveMonitor(stream,opts={}){
  }
  if(cap){cap.textContent='';cap.hidden=true}
  if(prog){prog.max=dur*10;prog.value=0;prog.hidden=false}
- let analyser,bins
+ let analyser,bins,src
  const AC=typeof AudioContext==='function'?AudioContext:(typeof webkitAudioContext==='function'?webkitAudioContext:null)
- if(AC&&stream){
+ if((ctx||AC)&&stream){
   try{
-   ctx=new AC()
+   if(!ctx)ctx=new AC()
+   ctx.resume?.().catch?.(()=>{})
    analyser=ctx.createAnalyser()
    analyser.fftSize=64
-   ctx.createMediaStreamSource(stream).connect(analyser)
+   src=ctx.createMediaStreamSource(stream)
+   src.connect(analyser)
    bins=new Uint8Array(analyser.frequencyBinCount)
-  }catch{}
- }
- const SR=typeof SpeechRecognition==='function'?SpeechRecognition:(typeof webkitSpeechRecognition==='function'?webkitSpeechRecognition:null)
- if(SR&&cap){
-  try{
-   recog=new SR()
-   recog.continuous=true
-   recog.interimResults=true
-   if(opts.speechLang)recog.lang=opts.speechLang
-   let finalTxt=''
-   recog.onresult=e=>{
-    let interim=''
-    for(let i=e.resultIndex;i<e.results.length;i++){
-     const txt=e.results[i][0]?.transcript||''
-     if(e.results[i].isFinal)finalTxt+=(finalTxt?' ':'')+txt.trim()
-     else interim+=txt
-    }
-    const line=(finalTxt+(interim?(finalTxt?' ':'')+interim:'')).trim()
-    if(line){cap.textContent=line;cap.hidden=false}
-   }
-   recog.onerror=()=>{}
-   recog.start()
   }catch{}
  }
  const t0=typeof performance!=='undefined'?performance.now():Date.now()
@@ -108,16 +88,26 @@ function startLiveMonitor(stream,opts={}){
    if(stopped)return
    stopped=true
    if(raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(raf)
-   try{recog?.stop()}catch{}
-   ctx?.close?.().catch?.(()=>{})
+   try{src?.disconnect()}catch{}
+   if(ownCtx)ctx?.close?.().catch?.(()=>{})
    if(wave){wave.hidden=true;for(const b of bars){b.style.height='8px';b.style.opacity='.55'}}
    if(prog)prog.hidden=true
   }
  }
 }
 
+/** Return a clear, user-facing explanation when microphone access or capture fails. */
+function micErrorMessage(err){
+ const n=err?.name||''
+ if(n==='NotAllowedError'||n==='PermissionDeniedError'||n==='SecurityError')return 'Microphone permission is blocked. Allow Microphone access in your browser bar and tap Record again.'
+ if(n==='NotFoundError'||n==='DevicesNotFoundError')return 'No microphone detected. Connect a mic or check your system Sound input settings.'
+ if(n==='NotReadableError'||n==='TrackStartError'||n==='AbortError')return 'Microphone is busy in another app or tab. Close it and tap Record again.'
+ return 'Microphone unavailable. Allow microphone access and tap Record your message.'
+}
+
 /** Acquire microphone access without flashing a prompt notice when already permitted. */
 async function openMic(onWait){
+ if(!navigator.mediaDevices?.getUserMedia)throw new DOMException('Microphone unsupported','NotFoundError')
  let perm=null
  try{perm=await navigator.permissions?.query?.({name:'microphone'})}catch{}
  if(perm?.state==='denied')throw new DOMException('Microphone permission denied','NotAllowedError')
@@ -126,6 +116,89 @@ async function openMic(onWait){
   return await navigator.mediaDevices.getUserMedia({audio:true})
  }finally{
   if(timer!==null&&typeof clearTimeout==='function')clearTimeout(timer)
+ }
+}
+
+function resampleMono(samples,srcRate,dstRate){
+ if(!srcRate||srcRate===dstRate)return samples
+ const len=Math.max(1,Math.round(samples.length*dstRate/srcRate))
+ const out=new Float32Array(len),ratio=samples.length/len
+ for(let i=0;i<len;i++){
+  const pos=i*ratio,i0=Math.floor(pos),i1=Math.min(samples.length-1,i0+1),f=pos-i0
+  out[i]=samples[i0]*(1-f)+samples[i1]*f
+ }
+ return out
+}
+
+function pcmToWav(samples,sampleRate){
+ const bytes=new ArrayBuffer(44+samples.length*2),view=new DataView(bytes)
+ const tag=(at,s)=>[...s].forEach((x,i)=>view.setUint8(at+i,x.charCodeAt()))
+ tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data')
+ for(const [at,n] of [[4,bytes.byteLength-8],[16,16],[24,sampleRate],[28,sampleRate*2],[40,bytes.byteLength-44]])view.setUint32(at,n,true)
+ for(const [at,n] of [[20,1],[22,1],[32,2],[34,16]])view.setUint16(at,n,true)
+ for(let i=0;i<samples.length;i++)view.setInt16(44+i*2,32767*Math.max(-1,Math.min(1,samples[i])),true)
+ return new Blob([bytes],{type:'audio/wav'})
+}
+
+/** Record mono PCM directly via Web Audio API (no MediaRecorder codec issues), falling back to MediaRecorder if unavailable. */
+function startAudioRecorder(stream,{ctx=null,minSec=1,maxSec=25,sampleRate=16000}={}){
+ const AC=typeof AudioContext==='function'?AudioContext:(typeof webkitAudioContext==='function'?webkitAudioContext:null)
+ const ac=ctx||(AC?new AC():null)
+ const tStart=Date.now()
+ let finished=false
+ if(ac&&typeof ac.createScriptProcessor==='function'){
+  ac.resume?.().catch?.(()=>{})
+  const srcRate=ac.sampleRate||48000,maxSamples=Math.floor(srcRate*maxSec)
+  const chunks=[]
+  let total=0
+  const src=ac.createMediaStreamSource(stream)
+  const proc=ac.createScriptProcessor(4096,1,1)
+  const mute=ac.createGain();mute.gain.value=0
+  proc.onaudioprocess=e=>{
+   if(finished||total>=maxSamples)return
+   const ch=e.inputBuffer.getChannelData(0)
+   const take=Math.min(ch.length,maxSamples-total)
+   if(take>0){chunks.push(ch.slice(0,take));total+=take}
+  }
+  src.connect(proc);proc.connect(mute);mute.connect(ac.destination)
+  return {
+   async stop(cancelled=false){
+    if(finished)return null
+    finished=true
+    try{proc.disconnect();src.disconnect();mute.disconnect()}catch{}
+    stream.getTracks().forEach(t=>t.stop())
+    const wallSec=(Date.now()-tStart)/1000
+    const durSec=total>0?total/srcRate:wallSec
+    await ac.close?.().catch?.(()=>{})
+    if(cancelled)return null
+    if(durSec<minSec)throw Error('short')
+    const merged=new Float32Array(Math.max(1,total||Math.round(srcRate*Math.min(wallSec,maxSec))))
+    let off=0
+    for(const c of chunks){merged.set(c,off);off+=c.length}
+    return pcmToWav(resampleMono(merged,srcRate,sampleRate),sampleRate)
+   }
+  }
+ }
+ if(ac)ac.close?.().catch?.(()=>{})
+ const parts=[]
+ const mr=new MediaRecorder(stream)
+ mr.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)}
+ mr.start()
+ return {
+  stop:(cancelled=false)=>new Promise((resolve,reject)=>{
+   if(finished)return resolve(null)
+   finished=true
+   mr.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop())
+    if(cancelled)return resolve(null)
+    try{
+     const mime=parts[0]?.type||mr.mimeType||'audio/webm'
+     resolve(await encodeMonoWav(new Blob(parts,{type:mime}),{minSec,maxSec,sampleRate}))
+    }catch(e){reject(e)}
+   }
+   if(mr.state==='recording')mr.stop()
+   else{stream.getTracks().forEach(t=>t.stop());reject(Error('short'))}
+  })
  }
 }
 
@@ -147,14 +220,7 @@ async function encodeMonoWav(blob,{minSec=1,maxSec=25,sampleRate=16000}={}){
  }
  const sRate=buf.sampleRate
  const samples=buf.getChannelData(0).slice(0,Math.floor(sRate*maxSec))
- const bytes=new ArrayBuffer(44+samples.length*2)
- const view=new DataView(bytes)
- const tag=(at,s)=>[...s].forEach((x,i)=>view.setUint8(at+i,x.charCodeAt()))
- tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data')
- for(const [at,n] of [[4,bytes.byteLength-8],[16,16],[24,sRate],[28,sRate*2],[40,bytes.byteLength-44]])view.setUint32(at,n,true)
- for(const [at,n] of [[20,1],[22,1],[32,2],[34,16]])view.setUint16(at,n,true)
- samples.forEach((x,i)=>view.setInt16(44+i*2,32767*Math.max(-1,Math.min(1,x)),true))
- return new Blob([bytes],{type:'audio/wav'})
+ return pcmToWav(samples,sRate)
 }
 
 /** Close any open custom Suno dropdown menus and optionally refocus the active trigger. */

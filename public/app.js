@@ -824,7 +824,7 @@ $('shareText').onclick=async()=>{
 }
 $('msg').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('make').click()}
 
-let sttMedia,sttTimer,sttUrl,sttMon
+let sttRec,sttTimer,sttUrl,sttMon
 function resetSpeakTile(){
  sttRecording=false
  $('chooseSpeak').classList.toggle('recording',false)
@@ -840,14 +840,45 @@ function resetSpeakTile(){
  $('sttBtn').hidden=!!recordedWav
  syncSpeakReady()
 }
-function stopStt(){
+async function stopStt(){
  clearInterval(sttTimer)
  sttMon?.stop();sttMon=null
  resetSpeakTile()
  $('sttProgress').hidden=true
  $('speakBox').hidden=mode!=='speak'
- if(sttMedia?.state==='recording')sttMedia.stop()
- else sttMedia?.stream.getTracks().forEach(t=>t.stop())
+ const rec=sttRec
+ sttRec=null
+ if(!rec)return
+ try{
+  setSttStatus('Preparing recording…')
+  $('note').textContent='Preparing recording…'
+  const wav=await rec.stop()
+  if(!wav)return
+  recordedWav=wav
+  syncSpeakReady()
+  if(sttUrl)URL.revokeObjectURL(sttUrl)
+  sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
+  $('liveCaption').hidden=true
+  $('sttAgain').hidden=false
+  $('speakBox').hidden=mode!=='speak'
+  setSttStatus('')
+  if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
+  if(locked&&!$('pass').value.trim()){$('note').textContent='Recording ready. Tap '+makeLabel().replace(' ▶','')+' to continue.';return}
+  $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
+  sttPending=transcribeWav(wav,()=>handleSpeakGo())
+  const v=await sttPending
+  sttPending=null
+  if(voiceMode()!=='text')await generateSpeechFor(v.translated,$('lang').value,'ready')
+  else $('note').textContent=langName($('lang').value)+' ready.'
+ }catch(e){
+  sttPending=null
+  syncSpeakReady()
+  $('speakBox').hidden=mode!=='speak'
+  const em=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
+  setSttStatus(em,true)
+  $('note').textContent=em
+  if(!e.accessPrompt&&recordedWav)setGoPrompt(em)
+ }
 }
 $('sttBtn').onclick=()=>{if(sttRecording)stopStt();else startStt()}
 $('sttAgain').onclick=()=>{
@@ -864,48 +895,13 @@ async function startStt(){
  if(sttRecording){stopStt();return}
  $('note').textContent=''
  setSttStatus('Starting microphone…')
+ const AC=typeof AudioContext==='function'?AudioContext:(typeof webkitAudioContext==='function'?webkitAudioContext:null)
+ const recCtx=AC?new AC():null
+ recCtx?.resume?.().catch?.(()=>{})
  let stream
  try{
   stream=await openMic(()=>{setSttStatus('Allow microphone access to speak your message.',true);$('note').textContent='Allow microphone access to speak your message.'})
-  const parts=[];let elapsed=0
-  sttMedia=new MediaRecorder(stream)
-  sttMedia.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)}
-  sttMedia.onstop=async()=>{
-   stream.getTracks().forEach(t=>t.stop())
-   sttMon?.stop();sttMon=null
-   resetSpeakTile()
-   $('sttProgress').hidden=true
-   try{
-    setSttStatus('Preparing recording…')
-    $('note').textContent='Preparing recording…'
-    const mime=parts[0]?.type||sttMedia.mimeType||'audio/webm'
-    const wav=await encodeMonoWav(new Blob(parts,{type:mime}),{minSec:1,maxSec:25,sampleRate:16000})
-    recordedWav=wav
-    syncSpeakReady()
-    if(sttUrl)URL.revokeObjectURL(sttUrl)
-    sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
-    $('liveCaption').hidden=true
-    $('sttAgain').hidden=false
-    $('speakBox').hidden=mode!=='speak'
-    setSttStatus('')
-    if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
-    if(locked&&!$('pass').value.trim()){$('note').textContent='Recording ready. Tap '+makeLabel().replace(' ▶','')+' to continue.';return}
-    $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
-    sttPending=transcribeWav(wav,()=>handleSpeakGo())
-    const v=await sttPending
-    sttPending=null
-    if(voiceMode()!=='text')await generateSpeechFor(v.translated,$('lang').value,'ready')
-    else $('note').textContent=langName($('lang').value)+' ready.'
-   }catch(e){
-    sttPending=null
-    syncSpeakReady()
-    $('speakBox').hidden=mode!=='speak'
-    const em=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
-    setSttStatus(em,true)
-    $('note').textContent=em
-    if(!e.accessPrompt&&recordedWav)setGoPrompt(em)
-   }
-  }
+  let elapsed=0
   sttRecording=true
   syncSpeakReady()
   $('speakBox').hidden=false
@@ -920,11 +916,11 @@ async function startStt(){
   $('sttMicIco').hidden=true
   $('sttStopIco').hidden=false
   $('sttBtnLabel').textContent=say('stop')||'Stop'
-  const spCode=(typeof getUiLang==='function'?getUiLang():'en')
   if(typeof startLiveMonitor==='function'){
-   sttMon=startLiveMonitor(stream,{wave:$('sttWave'),progress:$('sttProgress'),caption:$('liveCaption'),duration:25,speechLang:(spCode==='od'?'or':spCode)+'-IN'})
+   sttMon=startLiveMonitor(stream,{ctx:recCtx,wave:$('sttWave'),progress:$('sttProgress'),caption:$('liveCaption'),duration:25})
   }else{$('sttProgress').value=0;$('sttProgress').hidden=false}
-  sttMedia.start(250);setSttStatus('Listening… tap Stop when done (up to 25s)');$('note').textContent='Listening… tap Stop when done (up to 25s)'
+  sttRec=startAudioRecorder(stream,{ctx:recCtx,minSec:1,maxSec:25,sampleRate:16000})
+  setSttStatus('Listening… tap Stop when done (up to 25s)');$('note').textContent='Listening… tap Stop when done (up to 25s)'
   sttTimer=setInterval(()=>{
    elapsed++;if(!sttMon)$('sttProgress').value=elapsed*10
    const left=25-elapsed
@@ -933,9 +929,15 @@ async function startStt(){
    setSttStatus(txt);$('note').textContent=txt
    if(left<=0)stopStt()
   },1000)
- }catch{
-  stopStt();stream?.getTracks().forEach(t=>t.stop())
-  const err='Microphone unavailable. Allow microphone access and tap Record your message.'
+ }catch(e){
+  clearInterval(sttTimer)
+  sttMon?.stop();sttMon=null
+  sttRec=null
+  resetSpeakTile()
+  $('sttProgress').hidden=true
+  stream?.getTracks().forEach(t=>t.stop())
+  recCtx?.close?.().catch?.(()=>{})
+  const err=typeof micErrorMessage==='function'?micErrorMessage(e):'Microphone unavailable. Allow microphone access and tap Record your message.'
   setSttStatus(err,true);$('note').textContent=err
  }
 }

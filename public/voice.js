@@ -2,8 +2,26 @@ let clip,media,timer,take,takeKey=null,voiceMon
 const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
 if(typeof applyI18n==='function')applyI18n()
-function stop(){$('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);voiceMon?.stop();voiceMon=null;resetPromptHighlight();if(media?.state==='recording')media.stop();else media?.stream.getTracks().forEach(t=>t.stop())}
-if($('endTake'))$('endTake').onclick=stop
+function stop(cancelled=false){
+ $('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);voiceMon?.stop();voiceMon=null;resetPromptHighlight()
+ const r=media;media=null
+ if(!r)return
+ r.stop(cancelled).then(wav=>{
+  if(cancelled||!wav){$('record').hidden=false;$('recStatus').textContent='Recording cancelled.';return}
+  if(!$('consent').checked||!active())return
+  takeKey=null
+  activateClip(wav,true)
+  $('recStatus').textContent='Ready · Preview your voice above, name it, and tap Save voice.'
+ }).catch(()=>{
+  $('record').hidden=false
+  $('recStatus').textContent='Could not read the recording. Speak steadily for all 12 seconds.'
+ }).finally(()=>{
+  $('record').disabled=!$('consent').checked
+  $('consent').disabled=false
+  $('voiceCaption').hidden=true
+ })
+}
+if($('endTake'))$('endTake').onclick=()=>stop(true)
 $('consent').onchange=()=>{
  $('record').disabled=!$('consent').checked
  if($('consent').checked){
@@ -97,58 +115,45 @@ showPrompt(getPref('lang-voice')||prefLang)
 
 $('record').onclick=async()=>{
  $('record').disabled=true
- $('recStatus').textContent=''
+ $('recStatus').textContent='Starting microphone…'
+ const AC=typeof AudioContext==='function'?AudioContext:(typeof webkitAudioContext==='function'?webkitAudioContext:null)
+ const recCtx=AC?new AC():null
+ recCtx?.resume?.().catch?.(()=>{})
  let stream
  try{
   stream=await openMic(()=>{$('recStatus').textContent='Allow microphone access to start.'})
   if(!active()||!$('consent').checked){
    stream.getTracks().forEach(t=>t.stop())
+   recCtx?.close?.().catch?.(()=>{})
    $('record').disabled=!$('consent').checked
    return
   }
   resetClip()
-  const parts=[]
   let left=12
-  media=new MediaRecorder(stream)
-  media.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)}
-  media.onstop=async()=>{
-   stream.getTracks().forEach(t=>t.stop())
-   voiceMon?.stop();voiceMon=null
-   resetPromptHighlight()
-   try{
-    if(left>0){$('record').hidden=false;$('recStatus').textContent='Recording cancelled.';return}
-    const mime=parts[0]?.type||media.mimeType||'audio/webm'
-    const wav=await encodeMonoWav(new Blob(parts,{type:mime}),{minSec:10,maxSec:14,sampleRate:24000})
-    if(!$('consent').checked||!active())return
-    takeKey=null
-    activateClip(wav,true)
-    $('recStatus').textContent='Ready · Preview your voice above, name it, and tap Save voice.'
-   }catch{
-    $('record').hidden=false
-    $('recStatus').textContent='Could not read the recording. Speak steadily for all 12 seconds.'
-   }finally{
-    $('record').disabled=!$('consent').checked
-    $('consent').disabled=false
-    $('voiceCaption').hidden=true
-   }
+  $('record').hidden=true
+  $('endTake').hidden=false;$('elapsed').value=0;$('elapsed').hidden=false
+  const pWords=[...document.querySelectorAll('.prompt-word')]
+  if(typeof startLiveMonitor==='function'){
+   voiceMon=startLiveMonitor(stream,{
+    ctx:recCtx,wave:$('voiceWave'),progress:$('elapsed'),caption:$('voiceCaption'),duration:12,
+    onTick:(sec)=>{
+     const idx=Math.floor((sec/11.5)*pWords.length)
+     pWords.forEach((w,i)=>w.classList.toggle('spoken',i<=idx))
+    }
+   })
   }
- $('record').hidden=true
- $('endTake').hidden=false;$('elapsed').value=0;$('elapsed').hidden=false
- const pWords=[...document.querySelectorAll('.prompt-word')]
- const spL=$('promptLang')?.value||'en'
- if(typeof startLiveMonitor==='function'){
-  voiceMon=startLiveMonitor(stream,{
-   wave:$('voiceWave'),progress:$('elapsed'),caption:$('voiceCaption'),duration:12,
-   speechLang:(spL==='od'?'or':spL)+'-IN',
-   onTick:(sec)=>{
-    const idx=Math.floor((sec/11.5)*pWords.length)
-    pWords.forEach((w,i)=>w.classList.toggle('spoken',i<=idx))
-   }
-  })
+  media=startAudioRecorder(stream,{ctx:recCtx,minSec:10,maxSec:14,sampleRate:24000})
+  $('consent').disabled=true;$('recStatus').textContent='Recording · 12s'
+  timer=setInterval(()=>{$('recStatus').textContent='Recording · '+(--left)+'s';if(!voiceMon)$('elapsed').value=(12-left)*10;if(!left)stop(false)},1000)
+ }catch(e){
+  clearInterval(timer);voiceMon?.stop();voiceMon=null;media=null
+  stream?.getTracks().forEach(t=>t.stop())
+  recCtx?.close?.().catch?.(()=>{})
+  $('record').disabled=!$('consent').checked
+  $('consent').disabled=false
+  $('endTake').hidden=true;$('elapsed').hidden=true
+  $('recStatus').textContent=typeof micErrorMessage==='function'?micErrorMessage(e):'Microphone unavailable. Allow access in a supported browser and try again.'
  }
- media.start(250);$('consent').disabled=true;$('recStatus').textContent='Recording · 12s'
- timer=setInterval(()=>{$('recStatus').textContent='Recording · '+(--left)+'s';if(!voiceMon)$('elapsed').value=(12-left)*10;if(!left)stop()},1000)
- }catch{stop();stream?.getTracks().forEach(t=>t.stop());$('record').disabled=false;$('recStatus').textContent='Microphone unavailable. Allow access in a supported browser and try again.'}
 }
 function activateClip(blob,isNew=false){
  if(take)URL.revokeObjectURL(take)
