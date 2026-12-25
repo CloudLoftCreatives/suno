@@ -214,10 +214,15 @@ function persistTurns(){
  }catch{}
 }
 loadSavedTurns()
+function visibleTurns(){
+ const activeCur=turns[0]&&!$('result').hidden&&$('spoken').textContent===turns[0].targetText
+ return activeCur?turns.slice(1):turns
+}
 function renderTurnList(list,scores=null){
  if(typeof document.createElement!=='function'||typeof $('threadList')?.append!=='function')return
  while(threadUrls.length)URL.revokeObjectURL(threadUrls.pop())
  if(!list.length){$('thread').hidden=true;$('threadList').textContent='';return}
+ if($('searchWrap'))$('searchWrap').hidden=list.length<2&&!scores&&!$('searchQuery')?.value.trim()
  $('threadList').textContent=''
  for(const t of list.slice(0,12)){
   const item=document.createElement('div')
@@ -225,7 +230,7 @@ function renderTurnList(list,scores=null){
   const head=document.createElement('div')
   head.className='turn-head'
   const meta=document.createElement('small')
-  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+(t.kind==='voice-in'?(say('speak')||'Voice'):(say('heading')||'Saved'))
+  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+(t.kind==='voice-in'?(say('speak')||'Voice'):(say('type')||'Text'))
   head.append(meta)
   const badges=document.createElement('div')
   badges.className='pair'
@@ -264,11 +269,23 @@ function renderTurnList(list,scores=null){
    row.append(au,sh)
    item.append(row)
   }
+  const act=document.createElement('div')
+  act.className='turn-actions'
+  const cp=document.createElement('button')
+  cp.type='button';cp.className='pill';cp.textContent=say('copy')||'Copy'
+  cp.onclick=async()=>{
+   try{await navigator.clipboard.writeText(t.targetText);cp.textContent='✓';setTimeout(()=>{cp.textContent=say('copy')||'Copy'},1500)}catch{}
+  }
+  const wa=document.createElement('a')
+  wa.className='pill';wa.href='https://wa.me/?text='+encodeURIComponent(t.targetText)
+  wa.target='_blank';wa.rel='noopener noreferrer';wa.textContent='WhatsApp'
+  act.append(cp,wa)
+  item.append(act)
   $('threadList').append(item)
  }
  $('thread').hidden=false
 }
-renderTurnList(turns)
+renderTurnList(visibleTurns())
 function shareBlob(blob,url){
  return async()=>{
   try{
@@ -290,7 +307,7 @@ function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  turns.unshift(entry)
  if(turns.length>20)turns.length=20
  persistTurns()
- renderTurnList(turns)
+ renderTurnList(visibleTurns())
  return entry
 }
 $('clearThread').onclick=()=>{
@@ -321,13 +338,13 @@ async function runPrism(text,turnEntry){
   const v=await r.json()
   if(v.category){
    showPrism(v.category,v.urgent)
-   if(turnEntry){turnEntry.category=v.urgent?'urgent':v.category;persistTurns();renderTurnList(turns)}
+   if(turnEntry){turnEntry.category=v.urgent?'urgent':v.category;persistTurns();renderTurnList(visibleTurns())}
   }
  }catch{}
 }
 async function runSemanticSearch(){
  const q=$('searchQuery').value.trim()
- if(!q){$('searchReset').hidden=true;$('searchStatus').hidden=true;renderTurnList(turns);return}
+ if(!q){$('searchReset').hidden=true;$('searchStatus').hidden=true;renderTurnList(visibleTurns());return}
  if(!turns.length)return
  if(live&&locked&&!$('pass').value.trim()){
   showAccess('Enter your access code to continue.','',()=>runSemanticSearch())
@@ -353,7 +370,7 @@ async function runSemanticSearch(){
   const scores=new Map((v.matches||[]).map(m=>[m.id,m.score]))
   const ranked=(v.matches||[]).filter(m=>m.score>=25).map(m=>turns.find(t=>t.id===m.id)).filter(Boolean)
   const list=ranked.length?ranked:(v.matches||[]).slice(0,3).map(m=>turns.find(t=>t.id===m.id)).filter(Boolean)
-  $('searchStatus').textContent='Ranked '+list.length+' saved message(s) via Sarvam Embeddings.'
+  $('searchStatus').textContent='Ranked '+list.length+' message(s) by meaning.'
   $('searchReset').hidden=false
   renderTurnList(list,scores)
  }catch(e){
@@ -361,7 +378,7 @@ async function runSemanticSearch(){
  }finally{$('searchBtn').disabled=false}
 }
 $('searchBtn').onclick=runSemanticSearch
-$('searchReset').onclick=()=>{$('searchQuery').value='';$('searchStatus').hidden=true;$('searchReset').hidden=true;renderTurnList(turns)}
+$('searchReset').onclick=()=>{$('searchQuery').value='';$('searchStatus').hidden=true;$('searchReset').hidden=true;renderTurnList(visibleTurns())}
 $('searchQuery').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runSemanticSearch()}}
 function showTranslation(text,lang,label='Translation'){
  $('resultLabel').textContent=label
