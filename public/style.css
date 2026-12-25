@@ -422,10 +422,14 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
  .result-card{padding:16px 14px!important}
  .result-player-bar{flex-wrap:wrap;gap:8px;padding:10px}
  .result-player-slot{flex:1 1 100%;width:100%}
- .ap-track{min-width:60px}
+ .suno-ap{gap:8px}
+ .ap-track{min-width:0}
+ .ap-bars{gap:2px}
+ .ap-bar{flex:1 1 2px;width:auto;max-width:3px}
+ .ap-time{font-size:12px;min-width:32px}
  .result-player-bar #rate{width:100%!important;height:38px}
  .audio-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
- .audio-actions .pill{width:100%!important;min-width:0!important;padding:0 10px!important;font-size:14px!important;min-height:44px!important}
+ .audio-actions .pill{width:100%!important;min-width:0!important;padding:0 8px!important;font-size:13px!important;white-space:nowrap!important;min-height:44px!important}
 }
 .turn-audio-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
 .turn-audio-slot{flex:1 1 220px;min-width:0}
