@@ -4,7 +4,14 @@ const notes=[
 ["Please take your evening medicine after dinner and drink warm water.", "অনুগ্রহ করে রাতের খাবারের পর সন্ধ্যার ওষুধ খেয়ে নেবেন এবং হালকা গরম জল খাবেন।", "Please take your evening medicine after dinner and drink warm water.", "કૃપા કરીને રાત્રિભોજન પછી તમારી સાંજની દવા લો અને હુંફાળું પાણી પીવો.", "कृपया रात के खाने के बाद अपनी शाम की दवा लें और गर्म पानी पिएं।", "ದಯವಿಟ್ಟು ರಾತ್ರಿ ಊಟದ ನಂತರ ಸಂಜೆಯ ಔಷಧಿಯನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ ಮತ್ತು ಬೆಚ್ಚಗಿನ ನೀರು ಕುಡಿಯಿರಿ.", "ദയവായി രാത്രി ഭക്ഷണത്തിന് ശേഷം വൈകുന്നേരത്തെ മരുന്ന് കഴിക്കുകയും ചെറുചൂടുവെള്ളം കുടിക്കുകയും ചെയ്യുക.", "कृपया रात्रीच्या जेवणानंतर संध्याकाळचे औषध घ्या आणि कोमट पाणी प्या.", "ଦୟାକରି ରାତି ଖାଇବା ପରେ ସନ୍ଧ୍ୟାର ଔଷଧ ଖାଆନ୍ତୁ ଏବଂ ଉଷୁମ ପାଣି ପିଅନ୍ତୁ।", "ਕਿਰਪਾ ਕਰਕੇ ਰਾਤ ਦੇ ਖਾਣੇ ਤੋਂ ਬਾਅਦ ਆਪਣੀ ਸ਼ਾਮ ਦੀ ਦਵਾਈ ਲਓ ਅਤੇ ਕੋਸਾ ਪਾਣੀ ਪੀਓ।", "தயவுசெய்து இரவு உணவிற்குப் பிறகு மாலை மருந்தை எடுத்துக்கொண்டு வெதுவெதுப்பான தண்ணீர் குடிக்கவும்.", "దయచేసి రాత్రి భోజనం తర్వాత మీ సాయంత్రం మందు వేసుకొని గోరువెచ్చని నీరు త్రాగండి.", "অনুগ্ৰহ কৰি ৰাতিৰ আহাৰৰ পিছত সন্ধিয়াৰ ঔষধ খাব আৰু কুহুমীয়া গৰম পানী খাব।", "अनानै मोनाबिलि जानायनि उनाव गावनि बेरामनि मुलिखौ जा आरो गुदुं दै लों।", "कृपा करियै रात दे खाने दे बाद अपनी शाम दी दवाई खाओ ते कोसा पानी पिओ।", "مهربٲنی کٔرِتھ کھیوٚو شامُک دَوا راتہِ کھٮ۪نہٕ پتہٕ تہٕ چیوٚو گَرَم آب۔", "कृपा करून रातीच्या जेवणां उपरांत सांजेचें वखद घेयात आनी कोमट उदक पियात.", "कृपा कऽ कऽ रातिक भोजन केर बाद साँझक दबाइ खाउ आ हल्का गरम पानि पीउ।", "ꯆꯥꯅꯕꯤꯗꯨꯅꯥ ꯅꯨꯃꯤꯗꯥꯡꯒꯤ ꯆꯥꯛ ꯆꯥꯔꯕꯥ ꯃꯇꯨꯡꯗꯥ ꯅꯨꯃꯤꯠ ꯌꯨꯡꯕꯒꯤ ꯍꯤꯗꯥꯛ ꯆꯥꯕꯤꯌꯨ ꯑꯃꯁꯨꯡ ꯑꯁꯥꯕꯥ ꯏꯁꯤꯡ ꯊꯛꯄꯤꯌꯨ꯫", "कृपया बेलुकाको खाना पछि साँझको औषधि खानुहोस् र मनतातो पानी पिउनुहोस्।", "कृपया रात्रिभोजनानन्तरं सायंकालिकम् औषधं सेवतां कोष्णं जलं च पिबतु।", "ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱧᱤᱫᱟᱹ ᱫᱟᱠᱟ ᱡᱚᱢ ᱛᱟᱭᱚᱢ ᱟᱹᱭᱩᱵ ᱨᱟᱱ ᱡᱚᱢ ᱢᱮ ᱟᱨ ᱞᱚᱞᱚ ᱫᱟᱜ ᱧᱩᱭ ᱢᱮ।", "مهرباني ڪري رات جي ماني کان پوءِ شام جي دوا کائو ۽ نيم گرم پاڻي پيئو.", "براہ کرم رات کے کھانے کے بعد شام کی دوا لے لیں اور نیم گرم پانی پی لیں۔"],
 ["The parent teacher meeting is on Saturday at 10 am in Room 4.", "অভিভাবক-শিক্ষক সভা শনিবার সকাল ১০টায় ৪ নম্বর ঘরে অনুষ্ঠিত হবে।", "The parent teacher meeting is on Saturday at 10 am in Room 4.", "વાલી-શિક્ષક મીટિંગ શનિવારે સવારે ૧૦ વાગ્યે રૂમ નંબર ૪ માં છે.", "अभिभावक-शिक्षक बैठक शनिवार को सुबह 10 बजे कमरा नंबर 4 में है।", "ಪೋಷಕರು ಮತ್ತು ಶಿಕ್ಷಕರ ಸಭೆಯು ಶನಿವಾರ ಬೆಳಿಗ್ಗೆ ೧೦ ಗಂಟೆಗೆ ಕೊಠಡಿ ೪ ರಲ್ಲಿ ನಡೆಯಲಿದೆ.", "രക്ഷാകർത്തൃ-അധ്യാപക യോഗം ശനിയാഴ്ച രാവിലെ 10 മണിക്ക് റൂം 4-ൽ ആണ്.", "पालक-शिक्षक सभा शनिवारी सकाळी १० वाजता खोली क्रमांक ४ मध्ये आहे.", "ଅଭିଭାବକ-ଶିକ୍ଷକ ବୈଠକ ଶନିବାର ସକାଳ ୧୦ଟାରେ ରୁମ୍ ନମ୍ବର ୪ରେ ଅଛି।", "ਮਾਪੇ-ਅਧਿਆਪਕ ਮੀਟਿੰਗ ਸ਼ਨੀਵਾਰ ਸਵੇਰੇ 10 ਵਜੇ ਕਮਰਾ ਨੰਬਰ 4 ਵਿੱਚ ਹੈ।", "பெற்றோர் ஆசிரியர் சந்திப்பு சனிக்கிழமை காலை 10 மணிக்கு அறை எண் 4 இல் நடைபெறும்.", "తల్లిదండ్రుల ఉపాధ్యాయ సమావేశం శనివారం ఉదయం 10 గంటలకు గది నంబర్ 4లో జరుగుతుంది.", "অভিভাৱক-শিক্ষকৰ সভা শনিবাৰে পুৱা ১০ বজাত ৪ নম্বৰ কোঠাত অনুষ্ঠিত হ’ব।", "बिमा-बिफा आरो फोरोंगिरिनि जथुमआ सुनिबार फुंनि १० रिंगायाव खथा नम्बर ४ आव जागोन।", "माता-पिता ते अध्यापक मीटिंग शनिवार सवेरे 10 बजे कमरा नंबर 4 च ऐ।", "والدین تہٕ اُستادَن ہُنٛد میٹِنٛگ چھُ بٹوارِ صُبح ۱۰ بجے کمرہ نمبر ۴ منز۔", "पालक-शिक्षक बसका शेनवारा सकाळीं १० वरांचेर कूड ४ हांगा आसा.", "माता-पिता आ शिक्षक केर बैठक शनिदिन भोरे १० बजे कमरा संख्या ४ मे अछि।", "ꯃꯃꯥ-ꯃꯄꯥ ꯑꯃꯁꯨꯡ ꯑꯣꯖꯥꯒꯤ ꯃꯤꯐꯝ ꯊꯥꯡꯖ ꯑꯌꯨꯛ ꯄꯨꯡ ꯱꯰ ꯗꯥ ꯀꯥ ꯃꯁꯤꯡ ꯴ ꯗꯥ ꯂꯩꯒꯅꯤ꯫", "अभिभावक-शिक्षक बैठक शनिबार बिहान १० बजे कोठा नम्बर ४ मा हुनेछ।", "अभिभावक-शिक्षक-सभा शनिवासरे प्रातः दशवादने चतुर्थकक्षे भविष्यति।", "ᱟᱭᱳ-ᱵᱟᱵᱟ ᱟᱨ ᱢᱟᱪᱮᱛ ᱫᱩᱯᱲᱩᱵ ᱫᱚ ᱥᱩᱱᱩᱢ ᱢᱟᱦᱟᱸ ᱥᱮᱛᱟᱜ ᱑᱐ ᱴᱟᱲᱟᱝ ᱨᱮ ᱔ ᱱᱚᱢᱵᱚᱨ ᱠᱟᱹᱢᱨᱟᱹ ᱨᱮ ᱦᱩᱭᱩᱜᱼᱟ।", "والدين ۽ استادن جو گڏجاڻي ڇنڇر صبح 10 وڳي ڪمرو نمبر 4 ۾ آهي.", "والدین اور اساتذہ کی میٹنگ ہفتے کی صبح 10 بجے کمرہ نمبر 4 میں ہے۔"]
 ]
-let live=false,locked=false,epoch=0,mp3,mode='speak',recordedWav=null,transcribedOut=null,sttRecording=false
+let live=false,locked=false,epoch=0,mp3,mode='speak',recordedWav=null,transcribedOut=null,sttRecording=false,draftMsg=''
+function showAccess(reason){
+ $('access').hidden=false
+ $('accessMsg').textContent=reason||'Enter your demo access code to unlock live translation and audio.'
+ $('pass').focus()
+ $('pass').scrollIntoView?.({block:'center',behavior:'smooth'})
+ if(reason)$('note').textContent=reason
+}
 const langIndex={"bn": 1, "en": 2, "gu": 3, "hi": 4, "kn": 5, "ml": 6, "mr": 7, "od": 8, "pa": 9, "ta": 10, "te": 11, "as": 12, "brx": 13, "doi": 14, "ks": 15, "kok": 16, "mai": 17, "mni": 18, "ne": 19, "sa": 20, "sat": 21, "sd": 22, "ur": 23}
 const say=k=>typeof tr==='function'?tr(k):''
 const requested=params.get('lang')||getPref('lang')
@@ -111,13 +118,16 @@ function setMode(next){
 }
 $('chooseSpeak').onclick=()=>{
  if(sttRecording){stopStt();return}
+ if($('msg').value){draftMsg=$('msg').value;$('msg').value=''}
  setMode('speak')
  if(!locked||$('pass').value.trim())startStt()
- else{$('access').hidden=false;$('pass').focus();$('note').textContent='Paste demo access code above, then tap Record your message.'}
+ else showAccess('Paste your demo access code above, then tap Record your message.')
 }
 $('chooseType').onclick=()=>{
  if(sttRecording)stopStt()
+ if(!$('msg').value&&draftMsg){$('msg').value=draftMsg;draftMsg=''}
  setMode('type')
+ refresh(true)
  $('msg').focus()
  const val=$('msg').value.trim()
  if(val&&notes.some(r=>r[0]===val))$('msg').select?.()
@@ -325,7 +335,12 @@ document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{
  input(notes[b.dataset.msg][0])
 })
 $('pass').oninput=()=>{$('make').textContent=makeLabel()}
-$('pass').onkeydown=e=>{if(e.key==='Enter'&&mode==='speak'&&!sttRecording){e.preventDefault();startStt()}}
+$('pass').onkeydown=e=>{
+ if(e.key!=='Enter')return
+ e.preventDefault()
+ if(mode==='speak'&&!recordedWav&&!sttRecording)startStt()
+ else if($('msg').value.trim()||recordedWav)$('make').click()
+}
 $('msg').oninput=()=>{recordedWav=null;transcribedOut=null;refresh()}
 $('lang').onchange=()=>{storePref('lang',$('lang').value);choose()}
 $('clear').onclick=()=>{
@@ -365,7 +380,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
   const v=await r.json()
   if(!jobs.has(id))return
   jobs.delete(id);renderJobs()
-  if(r.status===401){$('access').hidden=false;$('pass').value='';$('pass').focus()}
+  if(r.status===401){$('pass').value='';showAccess('Check your demo access code and try again.')}
   if(!r.ok)throw Error(v.error||'Please try again.')
   $('access').hidden=true
   if(!v.audio){showTranslation(v.translated,lang,langName(lang));addTurn('text-out',lang,v.translated);$('note').textContent=langName(lang)+' ready.';return}
@@ -389,7 +404,7 @@ async function transcribeWav(wav){
  const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang)
  const r=await fetch('/api/transcribe',{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body:fd})
  const v=await r.json()
- if(r.status===401){$('access').hidden=false;$('pass').value='';$('pass').focus()}
+ if(r.status===401){$('pass').value='';showAccess('Check your demo access code and try again.')}
  if(!r.ok)throw Error(v.error||'Could not understand the recording.')
  $('access').hidden=true
  transcribedOut={lang:outLang,transcript:v.transcript,translated:v.translated}
@@ -406,7 +421,7 @@ $('make').onclick=async()=>{
  const needCode=live&&locked&&!$('pass').value.trim()
  if(mode==='speak'&&(recordedWav||!msg)){
   if(!recordedWav){startStt();return}
-  if(needCode){$('access').hidden=false;$('pass').focus();$('note').textContent='Enter the demo access code to convert your voice recording.';return}
+  if(needCode){showAccess('Enter the demo access code above to convert your voice recording.');return}
   if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
   try{
    if(!transcribedOut){
@@ -426,8 +441,9 @@ $('make').onclick=async()=>{
   return
  }
  if(!msg){
-  if(mode==='speak'&&(recordedWav||!msg)){startStt();$('note').textContent='Speak your message now.'}
-  else{$('msg').focus();$('note').textContent='Write your message first.'}
+  if(mode==='speak'){startStt();return}
+  if(needCode){showAccess('Write a message below and enter your demo access code above (or pick an example).');$('msg').focus();return}
+  $('msg').focus();$('note').textContent='Write your message first.'
   return
  }
  const clean=msg.toLowerCase().replace(/[?.!]+$/,'')
@@ -441,12 +457,17 @@ $('make').onclick=async()=>{
  })[clean]
  if(!live||needCode){
   if(!row&&!sample?.[lang]){
-   if(needCode){$('access').hidden=false;$('pass').focus();$('note').textContent='Enter the demo access code above for custom messages, or pick an example below.';return}
+   if(needCode){showAccess('Enter the demo access code above for custom messages, or pick an example below.');return}
    $('note').textContent='Custom messages need a live Sarvam API connection. Pick an example below to preview.';return
   }
   const translated=sample?.[lang]||row[langIndex[lang]]
   const sampleIdx=idx>=0?idx:sample?.idx
   const hasMp3=voiceMode()!=='text'&&sampleIdx>=0&&['te','hi','en'].includes(lang)
+  if(live&&needCode&&voiceMode()!=='text'&&!hasMp3){
+   showTranslation(translated,lang,langName(lang))
+   showAccess('Enter the demo access code above to generate live '+langName(lang)+' audio.')
+   return
+  }
   showTranslation(translated,lang,langName(lang))
   if(hasMp3){
    const url='/samples/'+sampleIdx+'-'+lang+'.mp3'
@@ -547,7 +568,7 @@ $('sttAgain').onclick=()=>{
 }
 async function startStt(){
  if(sttRecording){stopStt();return}
- if(live&&locked&&!$('pass').value.trim()){$('access').hidden=false;$('pass').focus();$('note').textContent='Paste demo access code above, then tap Record your message.';return}
+ if(live&&locked&&!$('pass').value.trim()){showAccess('Paste your demo access code above, then tap Record your message.');return}
  $('note').textContent=''
  let stream
  try{
