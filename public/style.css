@@ -340,6 +340,8 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .mode-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:18px 20px;border-radius:18px;border:1.5px solid #d9e1f2;background:linear-gradient(155deg,#ffffff,#f5f8ff);box-shadow:0 2px 10px rgba(25,31,52,.04);transition:transform .18s,border-color .18s,box-shadow .18s}
 .mode-tile:hover{transform:translateY(-2px);border-color:#9bb1e8;color:var(--ink)}
 .mode-tile.chosen{border-color:#294694;background:linear-gradient(150deg,#edf3ff,#ffffff);box-shadow:0 6px 20px rgba(41,70,148,.14)}
+.mode-tile.recording{border-color:#b83232;background:linear-gradient(150deg,#fff1f1,#ffffff);box-shadow:0 6px 22px rgba(184,50,50,.18)}
+.mode-tile.recording .tile-ico{background:#b83232;color:#ffffff}
 [dir="rtl"] .mode-tile{align-items:flex-end;text-align:right}
 .tile-ico{width:42px;height:42px;border-radius:12px;background:#eef3ff;color:#294694;display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px;transition:background .18s,color .18s}
 .mode-tile.chosen .tile-ico{background:#294694;color:#ffffff}

@@ -35,13 +35,22 @@ function setMode(next){
  $('chooseSpeak').setAttribute('aria-pressed',mode==='speak')
  $('chooseType').classList.toggle('chosen',mode==='type')
  $('chooseType').setAttribute('aria-pressed',mode==='type')
- $('speakBox').hidden=mode!=='speak'
- $('typeBox').hidden=mode==='speak'&&!$('msg').value.trim()
+ $('speakBox').hidden=mode!=='speak'||(!sttRecording&&!recordedWav)
+ $('typeBox').hidden=mode==='speak'&&!recordedWav&&(!($('msg').value.trim())||notes.some(r=>r[0]===$('msg').value.trim()))
  syncBelowCompose()
- if(mode==='type')$('msg').focus()
 }
-$('chooseSpeak').onclick=()=>setMode('speak')
-$('chooseType').onclick=()=>setMode('type')
+$('chooseSpeak').onclick=()=>{
+ if(sttRecording){stopStt();return}
+ setMode('speak')
+ startStt()
+}
+$('chooseType').onclick=()=>{
+ if(sttRecording)stopStt()
+ setMode('type')
+ $('msg').focus()
+ const val=$('msg').value.trim()
+ if(val&&notes.some(r=>r[0]===val))$('msg').select?.()
+}
 
 $('uiLang').onchange=()=>{
  stopGuide()
@@ -154,7 +163,10 @@ function refresh(){
  if(mp3)URL.revokeObjectURL(mp3)
  $('share').onclick=null;$('save').removeAttribute('href')
  $('count').textContent=$('msg').value.length+' / 500'
- if(mode==='speak')$('typeBox').hidden=!$('msg').value.trim()
+ if(mode==='speak'){
+  $('typeBox').hidden=!recordedWav&&(!($('msg').value.trim())||notes.some(r=>r[0]===$('msg').value.trim()))
+  $('speakBox').hidden=!sttRecording&&!recordedWav
+ }
  syncBelowCompose()
  const unlocked=live&&(!locked||!!$('pass').value.trim())
  $('note').textContent=unlocked?'Ready · Speak or write a message, then tap Create audio.':'Ready · Choose a language and tap Create audio ▶.'
@@ -189,7 +201,7 @@ $('msg').onfocus=()=>{$('belowCompose').hidden=true}
 $('msg').onblur=syncBelowCompose
 $('msg').oninput=()=>{recordedWav=null;refresh()}
 $('lang').onchange=()=>{storePref('lang',$('lang').value);choose()}
-$('clear').onclick=()=>{
+ $('clear').onclick=()=>{
  recordedWav=null
  if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
  $('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true
@@ -267,7 +279,7 @@ $('make').onclick=async()=>{
   return
  }
  if(!msg){
-  if(mode==='speak'){$('sttRecord').focus();$('note').textContent='Tap Speak to record your message first.'}
+  if(mode==='speak'){startStt();$('note').textContent='Speak your message now.'}
   else{$('msg').focus();$('note').textContent='Write your message first.'}
   return
  }
@@ -328,10 +340,20 @@ $('shareText').onclick=async()=>{
 }
 $('msg').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('make').click()}
 
-let sttMedia,sttTimer,sttUrl
+let sttMedia,sttTimer,sttUrl,sttRecording=false
+function resetSpeakTile(){
+ sttRecording=false
+ $('chooseSpeak').classList.toggle('recording',false)
+ $('speakMicIco').hidden=false
+ $('speakStopIco').hidden=true
+ $('speakLabel').textContent=say('speak')||'Speak'
+ $('speakSub').textContent=say('speakSub')||'Record your message'
+}
 function stopStt(){
  clearInterval(sttTimer)
- $('sttStop').hidden=true;$('sttProgress').hidden=true
+ resetSpeakTile()
+ $('sttProgress').hidden=true
+ $('speakBox').hidden=mode!=='speak'||!recordedWav
  if(sttMedia?.state==='recording')sttMedia.stop()
  sttMedia?.stream.getTracks().forEach(t=>t.stop())
 }
@@ -359,11 +381,12 @@ async function encodeSpeechWav(blob){
 $('sttAgain').onclick=()=>{
  recordedWav=null
  $('sttAgain').hidden=true
- $('sttRecord').click()
+ startStt()
 }
-$('sttRecord').onclick=async()=>{
+async function startStt(){
+ if(sttRecording){stopStt();return}
  if(live&&locked&&!$('pass').value.trim()){$('access').hidden=false;$('pass').focus();$('note').textContent='Enter the demo access code above to record live voice messages.';return}
- $('sttRecord').disabled=true;$('note').textContent='Allow microphone access to speak your message.'
+ $('note').textContent='Allow microphone access to speak your message.'
  let stream
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:true})
@@ -372,7 +395,8 @@ $('sttRecord').onclick=async()=>{
   sttMedia.ondataavailable=e=>parts.push(e.data)
   sttMedia.onstop=async()=>{
    stream.getTracks().forEach(t=>t.stop())
-   $('sttStop').hidden=true;$('sttProgress').hidden=true
+   resetSpeakTile()
+   $('sttProgress').hidden=true
    try{
     $('note').textContent='Preparing recording…'
     const wav=await encodeSpeechWav(new Blob(parts))
@@ -380,26 +404,35 @@ $('sttRecord').onclick=async()=>{
     if(sttUrl)URL.revokeObjectURL(sttUrl)
     sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
     $('sttAgain').hidden=false
+    $('speakBox').hidden=false
     if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
     $('note').textContent='Understanding your voice and preparing audio…'
     const v=await transcribeWav(wav)
     if($('voice').selectedIndex!==2)await generateSpeechFor(v.transcript)
    }catch(e){
+    $('speakBox').hidden=mode!=='speak'||!recordedWav
     $('note').textContent=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
-   }finally{$('sttRecord').disabled=false}
+   }
   }
-  $('sttStop').hidden=false;$('sttProgress').value=0;$('sttProgress').hidden=false
-  sttMedia.start();$('note').textContent='Listening… speak naturally (up to 25s)'
+  sttRecording=true
+  $('speakBox').hidden=false
+  $('sttProgress').value=0;$('sttProgress').hidden=false
+  $('chooseSpeak').classList.toggle('recording',true)
+  $('speakMicIco').hidden=true
+  $('speakStopIco').hidden=false
+  $('speakLabel').textContent=say('stop')||'Stop'
+  $('speakSub').textContent='25s'
+  sttMedia.start();$('note').textContent='Listening… tap Speak tile again to stop (up to 25s)'
   sttTimer=setInterval(()=>{
    elapsed++;$('sttProgress').value=elapsed
    const left=25-elapsed
+   $('speakSub').textContent=left>0?left+'s':'…'
    $('note').textContent=left>0?'Listening… '+left+'s':'Finishing recording…'
    if(left<=0)stopStt()
   },1000)
  }catch{
-  stopStt();stream?.getTracks().forEach(t=>t.stop());$('sttRecord').disabled=false
+  stopStt();stream?.getTracks().forEach(t=>t.stop())
   $('note').textContent='Microphone unavailable. Allow microphone access and try again.'
  }
 }
-$('sttStop').onclick=stopStt
 addEventListener('pagehide',()=>{stopStt();stopGuide()})
