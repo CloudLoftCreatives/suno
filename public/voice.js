@@ -248,12 +248,37 @@ function renderSavedCards(){
   useBtn.className='pill '+(isSelected?'dark':'')
   useBtn.textContent=isSelected?'Selected':'Use'
   useBtn.onclick=()=>{selectSaved(item.key,true)}
+  const renBtn=document.createElement('button')
+  renBtn.type='button'
+  renBtn.className='pill'
+  renBtn.textContent='Rename'
+  renBtn.onclick=()=>{
+   const row=document.createElement('div')
+   row.className='rename-row'
+   const inp=document.createElement('input')
+   inp.type='text';inp.maxLength=24;inp.value=item.label;inp.className='rename-input';inp.setAttribute('aria-label','New voice name')
+   const saveB=document.createElement('button')
+   saveB.type='button';saveB.className='pill dark';saveB.textContent='Save'
+   const cancelB=document.createElement('button')
+   cancelB.type='button';cancelB.className='pill';cancelB.textContent='Cancel'
+   const commit=async()=>{
+    const next=inp.value.trim()
+    if(!next||next===item.label){renderSavedCards();return}
+    await renameProfile(item.key,next)
+   }
+   saveB.onclick=commit
+   cancelB.onclick=()=>renderSavedCards()
+   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit()}else if(e.key==='Escape')renderSavedCards()}
+   row.append(inp,saveB,cancelB)
+   head.replaceWith(row)
+   inp.focus();inp.select()
+  }
   const delBtn=document.createElement('button')
   delBtn.type='button'
   delBtn.className='pill del-btn'
   delBtn.textContent='Delete'
   delBtn.onclick=()=>deleteProfile(item.key)
-  btns.append(useBtn,delBtn)
+  btns.append(useBtn,renBtn,delBtn)
   head.append(title,btns)
   const au=document.createElement('audio')
   au.controls=true
@@ -263,6 +288,20 @@ function renderSavedCards(){
   card.append(head,au)
   box.append(card)
  }
+}
+async function renameProfile(oldKey,newKey){
+ const entry=savedList.find(x=>x.key===oldKey)
+ if(!entry)return
+ try{
+  const wasActive=activeProfile?.key===oldKey
+  await voiceStore('save',entry.blob,newKey)
+  if(oldKey!==newKey)await voiceStore('delete',null,oldKey)
+  if(takeKey===oldKey)takeKey=newKey
+  if(wasActive)storePref('voice-key',newKey)
+  const list=await voiceStore('list')
+  displaySaved(list,wasActive?newKey:activeProfile?.key)
+  $('recStatus').textContent='Renamed voice to "'+newKey+'".'
+ }catch{failed()}
 }
 function selectSaved(key,announce=false){
  const entry=savedList.find(x=>x.key===key)||savedList[0]
