@@ -384,10 +384,10 @@ function renderTurnList(){
   head.append(meta)
   const badges=document.createElement('div')
   badges.className='pair'
-  if(t.category){
+  if(t.category==='urgent'){
    const cat=document.createElement('span')
-   cat.className='prism-badge '+t.category
-   cat.textContent=t.category
+   cat.className='prism-badge urgent'
+   cat.textContent='Urgent'
    badges.append(cat)
   }
   const sc=searchScores?.get(t.id)
@@ -442,6 +442,21 @@ function renderTurnList(){
   const wa=document.createElement('a')
   wa.className='pill';wa.href='https://wa.me/?text='+encodeURIComponent(t.targetText)
   wa.target='_blank';wa.rel='noopener noreferrer';wa.textContent='WhatsApp'
+  if(!t.audioBlob&&!t.sampleUrl){
+   const mk=document.createElement('button')
+   mk.type='button';mk.className='pill'
+   mk.textContent=(say('createAudio')||'Create audio')+' ▶'
+   mk.onclick=()=>{
+    setMode('type')
+    if(Object.hasOwn(langIndex,t.lang)){$('lang').value=t.lang;storePref(langKeyFor('type'),t.lang)}
+    if(typeof $('outAudio')?.onclick==='function'&&voiceMode()==='text')$('outAudio').onclick()
+    input(t.sourceText||t.targetText)
+    saveDraftMeta()
+    $('composeCard')?.scrollIntoView?.({behavior:'smooth',block:'center'})
+    handleTextGo()
+   }
+   act.append(mk)
+  }
   act.append(cp,wa)
   item.append(act)
   $('threadList').append(item)
@@ -528,10 +543,9 @@ $('clearThread').onclick=()=>{
 function showPrism(cat,urgent){
  const b=$('prismBadge')
  if(!b)return
- if(!cat){b.textContent='';b.hidden=true;return}
- const label=urgent&&cat!=='urgent'?'Urgent · '+cat:cat
- b.textContent=label[0].toUpperCase()+label.slice(1)
- b.className='prism-badge '+(urgent?'urgent':cat)
+ if(!urgent){b.textContent='';b.hidden=true;return}
+ b.textContent='Urgent'
+ b.className='prism-badge urgent'
  b.hidden=false
 }
 async function runPrism(text,turnEntry,accessCode=''){
@@ -541,9 +555,11 @@ async function runPrism(text,turnEntry,accessCode=''){
   const r=await fetch('/api/classify',{method:'POST',headers,body:JSON.stringify({text:text.slice(0,500)})})
   if(!r.ok)return
   const v=await r.json()
-  if(v.category){
-   showPrism(v.category,v.urgent)
-   if(turnEntry){turnEntry.category=v.urgent?'urgent':v.category;persistTurns();renderTurnList()}
+  showPrism(v.category,Boolean(v.urgent))
+  if(turnEntry){
+   turnEntry.category=v.urgent?'urgent':''
+   persistTurns()
+   if(v.urgent)renderTurnList()
   }
  }catch{}
 }
