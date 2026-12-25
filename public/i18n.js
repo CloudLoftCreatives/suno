@@ -35,7 +35,7 @@ function tr(key){
 }
 function applyI18n(){
  const l=getUiLang()
- if($('uiLang'))$('uiLang').value=l
+ if($('uiLang')){$('uiLang').value=l;if(typeof syncSunoSelect==='function')syncSunoSelect($('uiLang'))}
  document.querySelectorAll('[data-i18n]').forEach(el=>{
   const k=el.dataset.i18n
   if(k)el.textContent=tr(k)
@@ -46,4 +46,5 @@ function applyI18n(){
  })
  const isRtl=['ur','ks','sd'].includes(l)
  if($('composeCard'))$('composeCard').dir=isRtl?'rtl':'ltr'
+ if(typeof syncSunoSelect==='function')document.querySelectorAll('.sheet select').forEach(s=>syncSunoSelect(s))
 }

@@ -85,7 +85,7 @@ function showPrompt(lang){
   }else{$('promptText').textContent=cur[1]}
   $('promptText').lang=cur[0]==='od'?'or':cur[0]
  }
- if($('promptLang'))$('promptLang').value=cur[0]
+ if($('promptLang')){$('promptLang').value=cur[0];if(typeof syncSunoSelect==='function')syncSunoSelect($('promptLang'))}
 }
 if($('shufflePrompt'))$('shufflePrompt').onclick=()=>{promptIdx=(promptIdx+1)%prompts.length;showPrompt();if(standalone)storePref('lang',prompts[promptIdx][0])}
 if($('promptLang'))$('promptLang').onchange=()=>{const l=$('promptLang').value;showPrompt(l);if(standalone)storePref('lang',l)}

@@ -115,3 +115,124 @@ function startLiveMonitor(stream,opts={}){
   }
  }
 }
+
+function syncSunoSelect(sel){
+ if(!sel||typeof document.createElement!=='function'||sel.hidden)return
+ if(!sel.dataset.sunoInit){
+  sel.dataset.sunoInit='1'
+  const wrap=document.createElement('div')
+  wrap.className='suno-select'
+  if(sel.id)wrap.dataset.for=sel.id
+  sel.parentNode.insertBefore(wrap,sel)
+  const btn=document.createElement('button')
+  btn.type='button'
+  btn.className='suno-trigger'
+  btn.setAttribute('aria-haspopup','listbox')
+  btn.setAttribute('aria-expanded','false')
+  const txt=document.createElement('span')
+  txt.className='suno-val'
+  const chev=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  chev.setAttribute('viewBox','0 0 14 9')
+  chev.setAttribute('aria-hidden','true')
+  chev.setAttribute('class','suno-chev')
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+  path.setAttribute('d','M1 1.5L7 7.5L13 1.5')
+  path.setAttribute('fill','none')
+  path.setAttribute('stroke','currentColor')
+  path.setAttribute('stroke-width','1.7')
+  path.setAttribute('stroke-linecap','round')
+  chev.append(path)
+  btn.append(txt,chev)
+  const menu=document.createElement('div')
+  menu.className='suno-menu'
+  menu.setAttribute('role','listbox')
+  menu.hidden=true
+  wrap.append(sel,btn,menu)
+  sel.classList.add('suno-native')
+  sel.tabIndex=-1
+  sel.setAttribute('aria-hidden','true')
+  const close=()=>{menu.hidden=true;wrap.classList.remove('open','drop-up');btn.setAttribute('aria-expanded','false')}
+  btn.onclick=e=>{
+   e.stopPropagation()
+   const willOpen=menu.hidden
+   document.querySelectorAll('.suno-select.open').forEach(w=>{
+    w.classList.remove('open','drop-up')
+    const m=w.querySelector('.suno-menu'),b=w.querySelector('.suno-trigger')
+    if(m)m.hidden=true;if(b)b.setAttribute('aria-expanded','false')
+   })
+   if(!willOpen)return
+   syncSunoSelect(sel)
+   menu.hidden=false
+   wrap.classList.add('open')
+   btn.setAttribute('aria-expanded','true')
+   const r=btn.getBoundingClientRect()
+   if(r.bottom+260>window.innerHeight&&r.top>260)wrap.classList.add('drop-up')
+   const act=menu.querySelector('.suno-opt.selected')
+   act?.scrollIntoView?.({block:'nearest'})
+  }
+  btn.onkeydown=e=>{if(e.key==='Escape')close()}
+  sel.addEventListener('change',()=>syncSunoSelect(sel))
+  wrap._suno={btn,txt,menu,close}
+ }
+ const {btn,txt,menu,close}=sel.parentNode._suno||{}
+ if(!btn||!menu)return
+ const cur=sel.options[sel.selectedIndex]
+ txt.textContent=cur?cur.textContent:''
+ btn.className='suno-trigger'+(sel.classList.contains('voice-own')?' voice-own':'')
+ menu.textContent=''
+ const addItems=(parent,container)=>{
+  for(const node of parent.children){
+   if(node.tagName==='OPTGROUP'){
+    const lbl=document.createElement('div')
+    lbl.className='suno-group'
+    lbl.textContent=node.label
+    container.append(lbl)
+    addItems(node,container)
+   }else if(node.tagName==='OPTION'&&!node.hidden){
+    const opt=document.createElement('button')
+    opt.type='button'
+    opt.setAttribute('role','option')
+    const isSel=node.index===sel.selectedIndex
+    const isOwn=node.value?.startsWith('profile:')||node.value==='own'
+    opt.className='suno-opt'+(isSel?' selected':'')+(isOwn?' own':'')
+    opt.setAttribute('aria-selected',String(isSel))
+    opt.disabled=node.disabled
+    opt.textContent=node.textContent
+    opt.onclick=e=>{
+     e.stopPropagation()
+     if(node.disabled)return
+     sel.selectedIndex=node.index
+     sel.dispatchEvent(new Event('change'))
+     if(typeof sel.onchange==='function')sel.onchange()
+     close()
+     btn.focus()
+    }
+    container.append(opt)
+   }
+  }
+ }
+ addItems(sel,menu)
+}
+if(typeof document.addEventListener==='function'){
+ document.addEventListener('click',e=>{
+  if(!e.target?.closest?.('.suno-select')){
+   document.querySelectorAll('.suno-select.open').forEach(w=>{
+    w.classList.remove('open','drop-up')
+    const m=w.querySelector('.suno-menu'),b=w.querySelector('.suno-trigger')
+    if(m)m.hidden=true;if(b)b.setAttribute('aria-expanded','false')
+   })
+  }
+ })
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+   document.querySelectorAll('.suno-select.open').forEach(w=>{
+    w.classList.remove('open','drop-up')
+    const m=w.querySelector('.suno-menu'),b=w.querySelector('.suno-trigger')
+    if(m)m.hidden=true;if(b){b.setAttribute('aria-expanded','false');b.focus()}
+   })
+  }
+ })
+ document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('select').forEach(s=>{if(!s.hidden)syncSunoSelect(s)})
+ })
+}
