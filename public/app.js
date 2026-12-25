@@ -599,7 +599,6 @@ function syncSessionUi(){
  tick()
  if(!sessionTimerId)sessionTimerId=setInterval(tick,1000)
 }
-$('lockSession')?.addEventListener?.('click',()=>clearAccessSession('Access key locked. Enter it again to continue.'))
 function consumeAccessCode(){
  const saved=loadAccessSession()
  if(saved?.code)return saved.code
