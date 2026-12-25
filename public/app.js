@@ -306,6 +306,7 @@ $('clear').onclick=()=>{
  recordedWav=null;transcribedOut=null
  if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
  $('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true
+ $('liveCaption').textContent='';$('liveCaption').hidden=true
  $('sttAgain').hidden=true
  $('sttBtn').hidden=false
  input('')
@@ -454,7 +455,7 @@ $('shareText').onclick=async()=>{
 }
 $('msg').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('make').click()}
 
-let sttMedia,sttTimer,sttUrl
+let sttMedia,sttTimer,sttUrl,sttMon
 function resetSpeakTile(){
  sttRecording=false
  $('chooseSpeak').classList.toggle('recording',false)
@@ -471,6 +472,7 @@ function resetSpeakTile(){
 }
 function stopStt(){
  clearInterval(sttTimer)
+ sttMon?.stop();sttMon=null
  resetSpeakTile()
  $('sttProgress').hidden=true
  $('speakBox').hidden=mode!=='speak'&&!recordedWav
@@ -516,6 +518,7 @@ async function startStt(){
   sttMedia.ondataavailable=e=>parts.push(e.data)
   sttMedia.onstop=async()=>{
    stream.getTracks().forEach(t=>t.stop())
+   sttMon?.stop();sttMon=null
    resetSpeakTile()
    $('sttProgress').hidden=true
    try{
@@ -524,6 +527,7 @@ async function startStt(){
     recordedWav=wav
     if(sttUrl)URL.revokeObjectURL(sttUrl)
     sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
+    $('liveCaption').hidden=true
     $('sttAgain').hidden=false
     $('speakBox').hidden=false
     if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
@@ -537,11 +541,10 @@ async function startStt(){
   }
   sttRecording=true
   $('speakBox').hidden=false
-  $('sttProgress').value=0;$('sttProgress').hidden=false
   $('chooseSpeak').classList.toggle('recording',true)
-  $('speakMicIco').hidden=true
-  $('speakStopIco').hidden=false
-  $('speakLabel').textContent=say('stop')||'Stop'
+  $('speakMicIco').hidden=false
+  $('speakStopIco').hidden=true
+  $('speakLabel').textContent=say('speak')||'Speak'
   $('speakSub').textContent='25s'
   $('sttBtn').hidden=false
   $('sttBtn').classList.toggle('mic',false)
@@ -549,9 +552,13 @@ async function startStt(){
   $('sttMicIco').hidden=true
   $('sttStopIco').hidden=false
   $('sttBtnLabel').textContent=say('stop')||'Stop'
+  const spCode=(typeof getUiLang==='function'?getUiLang():'en')
+  if(typeof startLiveMonitor==='function'){
+   sttMon=startLiveMonitor(stream,{wave:$('sttWave'),progress:$('sttProgress'),caption:$('liveCaption'),duration:25,speechLang:(spCode==='od'?'or':spCode)+'-IN'})
+  }else{$('sttProgress').value=0;$('sttProgress').hidden=false}
   sttMedia.start();$('note').textContent='Listening… tap Stop when done (up to 25s)'
   sttTimer=setInterval(()=>{
-   elapsed++;$('sttProgress').value=elapsed
+   elapsed++;if(!sttMon)$('sttProgress').value=elapsed*10
    const left=25-elapsed
    $('speakSub').textContent=left>0?left+'s':'…'
    $('note').textContent=left>0?'Listening… '+left+'s':'Finishing recording…'
