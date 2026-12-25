@@ -3,7 +3,7 @@ const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
 function stop(){$('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);if(media?.state==='recording')media.stop();media?.stream.getTracks().forEach(t=>t.stop())}
 $('consent').onchange=()=>{$('loadVoice').disabled=$('record').disabled=!$('consent').checked;if(!$('consent').checked)$('remove').click()}
-function resetClip(){$('persist').hidden=true;if(take)URL.revokeObjectURL(take);take=null;clip=null;$('sample').removeAttribute('src');$('sample').hidden=$('use').hidden=$('remove').hidden=true;if(!standalone){choose();if($('lang'))$('lang').addEventListener('change',()=>showPrompt($('lang').value))}}
+function resetClip(){$('persist').hidden=true;if(take)URL.revokeObjectURL(take);take=null;clip=null;$('sample').removeAttribute('src');$('sample').hidden=$('use').hidden=$('remove').hidden=true;if(!standalone)choose()}
 $('remove').onclick=()=>{stop();resetClip();$('recStatus').textContent='Recording removed.'}
 $('use').onclick=async()=>{if(standalone){
  if(!clip||!$('consent').checked)return
@@ -28,10 +28,13 @@ const prompts=[
 let promptIdx=0
 function showPrompt(lang){
  if(lang){const match=prompts.findIndex(p=>p[0]===lang);if(match>=0)promptIdx=match}
- if($('promptText')){$('promptText').textContent=prompts[promptIdx][1];$('promptText').lang=prompts[promptIdx][0]==='od'?'or':prompts[promptIdx][0]}
+ const cur=prompts[promptIdx]
+ if($('promptText')){$('promptText').textContent=cur[1];$('promptText').lang=cur[0]==='od'?'or':cur[0]}
+ if($('promptLang'))$('promptLang').value=cur[0]
 }
-if($('shufflePrompt'))$('shufflePrompt').onclick=()=>{promptIdx=(promptIdx+1)%prompts.length;showPrompt()}
-showPrompt(!standalone?$('lang')?.value:getPref('lang')||'en')
+if($('shufflePrompt'))$('shufflePrompt').onclick=()=>{promptIdx=(promptIdx+1)%prompts.length;showPrompt();if(standalone)storePref('lang',prompts[promptIdx][0])}
+if($('promptLang'))$('promptLang').onchange=()=>{const l=$('promptLang').value;showPrompt(l);if(standalone)storePref('lang',l)}
+showPrompt(!standalone?$('lang')?.value:(getPref('lang')||'hi'))
 
 async function toWav(blob){
  const ctx=new AudioContext();let decoded
