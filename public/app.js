@@ -15,7 +15,7 @@ function choose(){
  v.selectedIndex=i>12?2:i===12?(clip?1:2):clip&&v.selectedIndex===1?1:0
  refresh()
 }
-$('copyText').onclick=async()=>{try{await navigator.clipboard.writeText($('spoken').textContent);$('copyText').textContent='Copied ✓';setTimeout(()=>{$('copyText').textContent='Copy translation'},2000);$('note').textContent='Translation copied. Paste it anywhere, including WhatsApp.'}catch{$('note').textContent='Select the translation above to copy it.'}}
+$('copyText').onclick=async()=>{try{await navigator.clipboard.writeText($('spoken').textContent);$('copyText').textContent='Copied ✓';setTimeout(()=>{$('copyText').textContent='Copy'},2000);$('note').textContent='Copied.'}catch{$('note').textContent='Select the translation above to copy.'}}
 
 const threadUrls=[]
 function addTurn(kind,sourceText,targetText,pipeline,audioBlob){
@@ -56,18 +56,18 @@ function showTranslation(text,lang,label='Ready to share',pipeline=''){
 function makeLabel(){
  if(!live)return 'Preview & listen ▶'
  if(!$('access').hidden&&!$('pass').value.trim())return $('voice').selectedIndex===2?'Preview text':'Preview & listen ▶'
- return $('voice').selectedIndex===2?'Translate text':'Create voice message ▶'
+ return $('voice').selectedIndex===2?'Translate':'Create voice ▶'
 }
 function refresh(){
  pending?.abort();$('cancel').hidden=true;$('shareTip').hidden=true;epoch++;$('make').disabled=false;$('make').textContent=makeLabel()
  $('manageVoice').hidden=$('voice').selectedIndex!==1
- $('resultLabel').textContent='Ready to share'
+ $('resultLabel').textContent='Translation'
  $('result').hidden=$('player').hidden=true;$('audio').pause();$('audio').removeAttribute('src')
  if(mp3)URL.revokeObjectURL(mp3)
  $('share').onclick=null;$('save').removeAttribute('href')
  $('count').textContent=$('msg').value.length+' / 500'
  const unlocked=live&&($('access').hidden||!!$('pass').value.trim())
- $('note').textContent=unlocked?'Ready · Type any message or tap 🎙 Speak (25s) to convert voice into text.':'Instant demo ready (no code needed for the 4 examples). Enter the access code above for custom text, voice-to-text, and voice cloning.'
+ $('note').textContent=unlocked?'Ready · Type or tap 🎙 Speak.':'Examples play without a code. Enter demo code for custom text or voice.'
  document.querySelectorAll('[data-msg]').forEach(b=>{let state=notes[b.dataset.msg][0]===$('msg').value;b.classList.toggle('chosen',state);b.setAttribute('aria-pressed',state)})
 }
 function input(str){$('msg').value=str.slice(0,500);refresh()}
@@ -125,10 +125,10 @@ $('make').onclick=async()=>{
     $('note').textContent='MP3 downloaded. Attach suno-ai-voice.mp3 in your WhatsApp chat.'
    }
    addTurn('text-out',msg,translated,'sarvam-translate:v1 -> bulbul:v3 (sample)')
-   $('note').textContent=needCode?'Instant Sarvam sample audio playing (no code needed). Enter access code above for custom text, voice-to-text, and voice cloning.':'Sample Sarvam audio playing.'
+   $('note').textContent=needCode?'Playing sample · Enter demo code above for custom text, voice-to-text & cloning.':'Playing sample.'
   }else{
    addTurn('text-out',msg,translated,'built-in translation')
-   $('note').textContent=needCode?'Translation ready (no code needed). Switch target to Telugu, Hindi, or English for built-in MP3 audio, or enter access code for live AI speech in all 12 voice languages.':'Built-in translation preview ready.'
+   $('note').textContent=needCode?'Preview ready · Switch to Telugu, Hindi, or English for sample MP3, or enter demo code for live AI.':'Preview ready.'
   }
   return
  }
@@ -173,7 +173,7 @@ $('modal').onclose=()=>{stop();if(!clip&&$('voice').selectedIndex===1)choose()}
 
 $('format').onchange=()=>{
  const sum=document.querySelector('.advanced summary')
- if(sum)sum.textContent='Input language · '+$('format').selectedOptions[0].textContent.split(' · ')[0]
+ if(sum)sum.textContent='Input · '+$('format').selectedOptions[0].textContent.split(' · ')[0]
  refresh()
 }
 $('cancel').onclick=()=>{refresh();$('note').textContent='Stopped waiting. A request already sent may still finish.'}
