@@ -359,6 +359,16 @@ function attachShare(audioSource){
  $('share').onclick=shareBlob(isBlob?audioSource:null,isBlob?null:audioSource)
 }
 
+/** Send an authenticated same-origin FormData request and handle 401 access prompts. */
+async function postApi(endpoint,body,signal){
+ const r=await fetch(endpoint,{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body,signal})
+ const v=await r.json()
+ if(r.status===401){$('pass').value='';showAccess('Check your demo access code and try again.')}
+ if(!r.ok)throw Error(v.error||'Please try again.')
+ $('access').hidden=true
+ return v
+}
+
 async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
  const own=voiceMode()==='own'
  if(own&&!clip){$('modal').showModal();return}
@@ -376,13 +386,9 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
  else if(!own)data.set('speaker',selectedSpeaker())
  if(own){data.set('sample',clip,'sample.wav');data.set('consent','yes')}
  try{
-  const r=await fetch('/api/speak',{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body:data,signal:ctrl.signal})
-  const v=await r.json()
+  const v=await postApi('/api/speak',data,ctrl.signal)
   if(!jobs.has(id))return
   jobs.delete(id);renderJobs()
-  if(r.status===401){$('pass').value='';showAccess('Check your demo access code and try again.')}
-  if(!r.ok)throw Error(v.error||'Please try again.')
-  $('access').hidden=true
   if(!v.audio){showTranslation(v.translated,lang,langName(lang));addTurn('text-out',lang,v.translated);$('note').textContent=langName(lang)+' ready.';return}
   const file=new File([Uint8Array.from(atob(v.audio),a=>a.charCodeAt(0))],'suno-ai-voice.mp3',{type:'audio/mpeg'})
   if(mp3)URL.revokeObjectURL(mp3)
@@ -402,11 +408,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
 async function transcribeWav(wav){
  const outLang=$('lang').value
  const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang)
- const r=await fetch('/api/transcribe',{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body:fd})
- const v=await r.json()
- if(r.status===401){$('pass').value='';showAccess('Check your demo access code and try again.')}
- if(!r.ok)throw Error(v.error||'Could not understand the recording.')
- $('access').hidden=true
+ const v=await postApi('/api/transcribe',fd)
  transcribedOut={lang:outLang,transcript:v.transcript,translated:v.translated}
  const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+')':'Voice message'
  if(v.transcript){$('liveCaption').textContent=label+': '+v.transcript;$('liveCaption').hidden=false}
@@ -415,74 +417,79 @@ async function transcribeWav(wav){
  return v
 }
 
-$('make').onclick=async()=>{
- stopGuide()
- let msg=$('msg').value.trim(),lang=$('lang').value
- const needCode=live&&locked&&!$('pass').value.trim()
- if(mode==='speak'&&(recordedWav||!msg)){
-  if(!recordedWav){startStt();return}
-  if(needCode){showAccess('Enter the demo access code above to convert your voice recording.');return}
-  if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
-  try{
-   if(!transcribedOut){
-    const v=await transcribeWav(recordedWav)
-    if(voiceMode()!=='text')await generateSpeechFor(v.translated,lang,'ready')
-    else $('note').textContent=langName(lang)+' ready.'
-   }else if(transcribedOut.lang===lang&&voiceMode()==='text'){
-    showTranslation(transcribedOut.translated,lang,langName(lang))
-    $('player').hidden=true
-    $('note').textContent=langName(lang)+' ready.'
-   }else if(transcribedOut.lang===lang){
-    await generateSpeechFor(transcribedOut.translated,lang,'ready')
-   }else{
-    await generateSpeechFor(transcribedOut.transcript,lang)
-   }
-  }catch(e){$('note').textContent=e.message}
+/** Handle primary Translate / Create audio action while in Speak mode. */
+async function handleSpeakAction(lang,needCode){
+ if(!recordedWav){startStt();return}
+ if(needCode){showAccess('Enter the demo access code above to convert your voice recording.');return}
+ if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
+ try{
+  if(!transcribedOut){
+   const v=await transcribeWav(recordedWav)
+   if(voiceMode()!=='text')await generateSpeechFor(v.translated,lang,'ready')
+   else $('note').textContent=langName(lang)+' ready.'
+  }else if(transcribedOut.lang===lang&&voiceMode()==='text'){
+   showTranslation(transcribedOut.translated,lang,langName(lang))
+   $('player').hidden=true
+   $('note').textContent=langName(lang)+' ready.'
+  }else if(transcribedOut.lang===lang){
+   await generateSpeechFor(transcribedOut.translated,lang,'ready')
+  }else{
+   await generateSpeechFor(transcribedOut.transcript,lang)
+  }
+ }catch(e){$('note').textContent=e.message}
+}
+
+/** Serve built-in sample translations/audio when offline or locked, or request access. */
+function handleSampleFallback(msg,lang,needCode){
+ const clean=msg.toLowerCase().replace(/[?.!]+$/,'')
+ const idx=notes.findIndex(r=>r.includes(msg)||r.some(x=>x.toLowerCase().replace(/[?.!]+$/,'')===clean))
+ const row=idx>=0?notes[idx]:null
+ const sample=({
+  'amma ela unnav':{idx:0,te:'అమ్మా, ఎలా ఉన్నావు?',hi:'माँ, कैसी हो?',en:'Mom, how are you?'},
+  'amma, dinner chesava':{idx:0,te:'అమ్మా, రాత్రి భోజనం చేశావా?',hi:'माँ, रात का खाना खा लिया?',en:'Mom, did you have dinner?'},
+  'amma, tinnava':{idx:0,te:'అమ్మా, రాత్రి భోజనం చేశావా?',hi:'अम्मा, क्या आपने रात का खाना खा लिया?',en:'Amma, did you eat dinner?'},
+  'saturday at 10 am':{idx:3,te:notes[3][11],hi:notes[3][4],en:notes[3][2]}
+ })[clean]
+ if(!row&&!sample?.[lang]){
+  if(needCode){showAccess('Enter the demo access code above for custom messages, or pick an example below.');return}
+  $('note').textContent='Custom messages need a live Sarvam API connection. Pick an example below to preview.'
   return
  }
+ const translated=sample?.[lang]||row[langIndex[lang]]
+ const sampleIdx=idx>=0?idx:sample?.idx
+ const hasMp3=voiceMode()!=='text'&&sampleIdx>=0&&['te','hi','en'].includes(lang)
+ if(live&&needCode&&voiceMode()!=='text'&&!hasMp3){
+  showTranslation(translated,lang,langName(lang))
+  showAccess('Enter the demo access code above to generate live '+langName(lang)+' audio.')
+  return
+ }
+ showTranslation(translated,lang,langName(lang))
+ if(hasMp3){
+  const url='/samples/'+sampleIdx+'-'+lang+'.mp3'
+  $('audio').src=$('save').href=url;$('audio').playbackRate=Number($('rate').value)
+  $('player').hidden=false;$('shareTip').hidden=true;$('share').hidden=false
+  $('audio').play?.()?.catch(()=>{})
+  attachShare(url)
+  addTurn('text-out',lang,translated,null,url)
+  $('note').textContent='Audio ready. Tap Share audio to share anywhere.'
+ }else{
+  addTurn('text-out',lang,translated)
+  $('note').textContent='Translation ready.'
+ }
+}
+
+$('make').onclick=async()=>{
+ stopGuide()
+ const msg=$('msg').value.trim(),lang=$('lang').value
+ const needCode=live&&locked&&!$('pass').value.trim()
+ if(mode==='speak'&&(recordedWav||!msg)){await handleSpeakAction(lang,needCode);return}
  if(!msg){
   if(mode==='speak'){startStt();return}
   if(needCode){showAccess('Write a message below and enter your demo access code above (or pick an example).');$('msg').focus();return}
   $('msg').focus();$('note').textContent='Write your message first.'
   return
  }
- const clean=msg.toLowerCase().replace(/[?.!]+$/,'')
- const idx=notes.findIndex(r=>r.includes(msg)||r.some(x=>x.toLowerCase().replace(/[?.!]+$/,'')===clean))
- const row=idx>=0?notes[idx]:null
- const sample=({
- 'amma ela unnav':{idx:0,te:'అమ్మా, ఎలా ఉన్నావు?',hi:'माँ, कैसी हो?',en:'Mom, how are you?'},
- 'amma, dinner chesava':{idx:0,te:'అమ్మా, రాత్రి భోజనం చేశావా?',hi:'माँ, रात का खाना खा लिया?',en:'Mom, did you have dinner?'},
- 'amma, tinnava':{idx:0,te:'అమ్మా, రాత్రి భోజనం చేశావా?',hi:'अम्मा, क्या आपने रात का खाना खा लिया?',en:'Amma, did you eat dinner?'},
- 'saturday at 10 am':{idx:3,te:notes[3][11],hi:notes[3][4],en:notes[3][2]}
- })[clean]
- if(!live||needCode){
-  if(!row&&!sample?.[lang]){
-   if(needCode){showAccess('Enter the demo access code above for custom messages, or pick an example below.');return}
-   $('note').textContent='Custom messages need a live Sarvam API connection. Pick an example below to preview.';return
-  }
-  const translated=sample?.[lang]||row[langIndex[lang]]
-  const sampleIdx=idx>=0?idx:sample?.idx
-  const hasMp3=voiceMode()!=='text'&&sampleIdx>=0&&['te','hi','en'].includes(lang)
-  if(live&&needCode&&voiceMode()!=='text'&&!hasMp3){
-   showTranslation(translated,lang,langName(lang))
-   showAccess('Enter the demo access code above to generate live '+langName(lang)+' audio.')
-   return
-  }
-  showTranslation(translated,lang,langName(lang))
-  if(hasMp3){
-   const url='/samples/'+sampleIdx+'-'+lang+'.mp3'
-   $('audio').src=$('save').href=url;$('audio').playbackRate=Number($('rate').value)
-   $('player').hidden=false;$('shareTip').hidden=true;$('share').hidden=false
-   $('audio').play?.()?.catch(()=>{})
-   attachShare(url)
-   addTurn('text-out',lang,translated,null,url)
-   $('note').textContent='Audio ready. Tap Share audio to share anywhere.'
-  }else{
-   addTurn('text-out',lang,translated)
-   $('note').textContent='Translation ready.'
-  }
-  return
- }
+ if(!live||needCode){handleSampleFallback(msg,lang,needCode);return}
  const useDirect=transcribedOut&&transcribedOut.transcript===msg&&transcribedOut.lang===lang
  await generateSpeechFor(useDirect?transcribedOut.translated:msg,lang,useDirect?'ready':null)
 }
@@ -540,27 +547,6 @@ function stopStt(){
  sttMedia?.stream.getTracks().forEach(t=>t.stop())
 }
 $('sttBtn').onclick=()=>{if(sttRecording)stopStt();else startStt()}
-async function encodeSpeechWav(blob){
- const ctx=new AudioContext()
- let decoded
- try{decoded=await ctx.decodeAudioData(await blob.arrayBuffer())}finally{await ctx.close()}
- if(decoded.duration<1)throw Error('short')
- const maxDur=Math.min(decoded.duration,25),rate=16000
- let buf=decoded
- if(typeof OfflineAudioContext==='function'&&decoded.sampleRate!==rate){
-  const off=new OfflineAudioContext(1,Math.ceil(maxDur*rate),rate)
-  const src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start(0,0,maxDur)
-  buf=await off.startRendering()
- }
- const sRate=buf.sampleRate,samples=buf.getChannelData(0).slice(0,Math.floor(sRate*25))
- const bytes=new ArrayBuffer(44+samples.length*2),view=new DataView(bytes)
- const tag=(at,s)=>[...s].forEach((x,i)=>view.setUint8(at+i,x.charCodeAt()))
- tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data')
- for(const [at,n] of [[4,bytes.byteLength-8],[16,16],[24,sRate],[28,sRate*2],[40,bytes.byteLength-44]])view.setUint32(at,n,true)
- for(const [at,n] of [[20,1],[22,1],[32,2],[34,16]])view.setUint16(at,n,true)
- samples.forEach((x,i)=>view.setInt16(44+i*2,32767*Math.max(-1,Math.min(1,x)),true))
- return new Blob([bytes],{type:'audio/wav'})
-}
 $('sttAgain').onclick=()=>{
  recordedWav=null;transcribedOut=null
  $('sttAgain').hidden=true
@@ -583,7 +569,7 @@ async function startStt(){
    $('sttProgress').hidden=true
    try{
     $('note').textContent='Preparing recording…'
-    const wav=await encodeSpeechWav(new Blob(parts))
+    const wav=await encodeMonoWav(new Blob(parts),{minSec:1,maxSec:25,sampleRate:16000})
     recordedWav=wav
     if(sttUrl)URL.revokeObjectURL(sttUrl)
     sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false

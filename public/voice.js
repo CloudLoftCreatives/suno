@@ -92,38 +92,41 @@ if($('promptLang'))$('promptLang').onchange=()=>{const l=$('promptLang').value;s
 const prefLang=typeof getUiLang==='function'?getUiLang():'en'
 showPrompt(standalone?(getPref('lang')||prefLang):($('lang')?.value||prefLang))
 
-async function toWav(blob){
- const ctx=new AudioContext();let decoded
- try{decoded=await ctx.decodeAudioData(await blob.arrayBuffer())}finally{await ctx.close()}
- if(decoded.duration<10)throw Error()
- const maxDur=Math.min(decoded.duration,14),rate=24000
- let b=decoded
- if(typeof OfflineAudioContext==='function'&&decoded.sampleRate!==rate){
-  const off=new OfflineAudioContext(1,Math.ceil(maxDur*rate),rate)
-  const src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start(0,0,maxDur)
-  b=await off.startRendering()
- }
- const samples=b.getChannelData(0).slice(0,Math.floor(b.sampleRate*14)),bytes=new ArrayBuffer(44+samples.length*2),view=new DataView(bytes)
- const tag=(at,s)=>[...s].forEach((x,i)=>view.setUint8(at+i,x.charCodeAt()))
- tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data')
- for(const [at,n] of [[4,bytes.byteLength-8],[16,16],[24,b.sampleRate],[28,b.sampleRate*2],[40,bytes.byteLength-44]])view.setUint32(at,n,true)
- for(const [at,n] of [[20,1],[22,1],[32,2],[34,16]])view.setUint16(at,n,true)
- samples.forEach((x,i)=>view.setInt16(44+i*2,32767*Math.max(-1,Math.min(1,x)),true))
- return new Blob([bytes],{type:'audio/wav'})
-}
 $('record').onclick=async()=>{
- $('record').disabled=true;$('recStatus').textContent=''
+ $('record').disabled=true
+ $('recStatus').textContent=''
  let stream
  try{
   stream=await openMic(()=>{$('recStatus').textContent='Allow microphone access to start.'})
-  if(!active()||!$('consent').checked){stream.getTracks().forEach(t=>t.stop());$('record').disabled=!$('consent').checked;return}
- resetClip();let parts=[],left=12;media=new MediaRecorder(stream)
- media.ondataavailable=e=>parts.push(e.data)
- media.onstop=async()=>{voiceMon?.stop();voiceMon=null;resetPromptHighlight();try{if(left>0){$('record').hidden=false;$('recStatus').textContent='Recording cancelled.';return}
- let wav=await toWav(new Blob(parts));if(!$('consent').checked||!active())return
- takeKey=null
- activateClip(wav,true)
- $('recStatus').textContent='Ready · Preview your voice above, name it, and tap Save voice.'}catch{$('record').hidden=false;$('recStatus').textContent='Could not read the recording. Speak steadily for all 12 seconds.'}finally{$('record').disabled=!$('consent').checked;$('consent').disabled=false;$('voiceCaption').hidden=true}}
+  if(!active()||!$('consent').checked){
+   stream.getTracks().forEach(t=>t.stop())
+   $('record').disabled=!$('consent').checked
+   return
+  }
+  resetClip()
+  const parts=[]
+  let left=12
+  media=new MediaRecorder(stream)
+  media.ondataavailable=e=>parts.push(e.data)
+  media.onstop=async()=>{
+   voiceMon?.stop();voiceMon=null
+   resetPromptHighlight()
+   try{
+    if(left>0){$('record').hidden=false;$('recStatus').textContent='Recording cancelled.';return}
+    const wav=await encodeMonoWav(new Blob(parts),{minSec:10,maxSec:14,sampleRate:24000})
+    if(!$('consent').checked||!active())return
+    takeKey=null
+    activateClip(wav,true)
+    $('recStatus').textContent='Ready · Preview your voice above, name it, and tap Save voice.'
+   }catch{
+    $('record').hidden=false
+    $('recStatus').textContent='Could not read the recording. Speak steadily for all 12 seconds.'
+   }finally{
+    $('record').disabled=!$('consent').checked
+    $('consent').disabled=false
+    $('voiceCaption').hidden=true
+   }
+  }
  $('record').hidden=true
  $('endTake').hidden=false;$('elapsed').value=0;$('elapsed').hidden=false
  const pWords=[...document.querySelectorAll('.prompt-word')]

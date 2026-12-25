@@ -116,6 +116,7 @@ function startLiveMonitor(stream,opts={}){
  }
 }
 
+/** Acquire microphone access without flashing a prompt notice when already permitted. */
 async function openMic(onWait){
  let perm=null
  try{perm=await navigator.permissions?.query?.({name:'microphone'})}catch{}
@@ -126,6 +127,47 @@ async function openMic(onWait){
  }finally{
   if(timer!==null&&typeof clearTimeout==='function')clearTimeout(timer)
  }
+}
+
+/** Downsample and encode any recorded audio Blob as mono 16-bit PCM WAV. */
+async function encodeMonoWav(blob,{minSec=1,maxSec=25,sampleRate=16000}={}){
+ const ctx=new AudioContext()
+ let decoded
+ try{decoded=await ctx.decodeAudioData(await blob.arrayBuffer())}finally{await ctx.close()}
+ if(decoded.duration<minSec)throw Error('short')
+ const maxDur=Math.min(decoded.duration,maxSec)
+ let buf=decoded
+ if(typeof OfflineAudioContext==='function'&&decoded.sampleRate!==sampleRate){
+  const off=new OfflineAudioContext(1,Math.ceil(maxDur*sampleRate),sampleRate)
+  const src=off.createBufferSource()
+  src.buffer=decoded
+  src.connect(off.destination)
+  src.start(0,0,maxDur)
+  buf=await off.startRendering()
+ }
+ const sRate=buf.sampleRate
+ const samples=buf.getChannelData(0).slice(0,Math.floor(sRate*maxSec))
+ const bytes=new ArrayBuffer(44+samples.length*2)
+ const view=new DataView(bytes)
+ const tag=(at,s)=>[...s].forEach((x,i)=>view.setUint8(at+i,x.charCodeAt()))
+ tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data')
+ for(const [at,n] of [[4,bytes.byteLength-8],[16,16],[24,sRate],[28,sRate*2],[40,bytes.byteLength-44]])view.setUint32(at,n,true)
+ for(const [at,n] of [[20,1],[22,1],[32,2],[34,16]])view.setUint16(at,n,true)
+ samples.forEach((x,i)=>view.setInt16(44+i*2,32767*Math.max(-1,Math.min(1,x)),true))
+ return new Blob([bytes],{type:'audio/wav'})
+}
+
+/** Close any open custom Suno dropdown menus and optionally refocus the active trigger. */
+function closeSunoMenus(focusBtn=false){
+ document.querySelectorAll('.suno-select.open').forEach(w=>{
+  w.classList.remove('open','drop-up')
+  const m=w.querySelector('.suno-menu'),b=w.querySelector('.suno-trigger')
+  if(m)m.hidden=true
+  if(b){
+   b.setAttribute('aria-expanded','false')
+   if(focusBtn)b.focus()
+  }
+ })
 }
 
 function syncSunoSelect(sel){
@@ -163,15 +205,11 @@ function syncSunoSelect(sel){
   sel.classList.add('suno-native')
   sel.tabIndex=-1
   sel.setAttribute('aria-hidden','true')
-  const close=()=>{menu.hidden=true;wrap.classList.remove('open','drop-up');btn.setAttribute('aria-expanded','false')}
+  const close=()=>closeSunoMenus(false)
   btn.onclick=e=>{
    e.stopPropagation()
    const willOpen=menu.hidden
-   document.querySelectorAll('.suno-select.open').forEach(w=>{
-    w.classList.remove('open','drop-up')
-    const m=w.querySelector('.suno-menu'),b=w.querySelector('.suno-trigger')
-    if(m)m.hidden=true;if(b)b.setAttribute('aria-expanded','false')
-   })
+   close()
    if(!willOpen)return
    syncSunoSelect(sel)
    menu.hidden=false
@@ -179,8 +217,7 @@ function syncSunoSelect(sel){
    btn.setAttribute('aria-expanded','true')
    const r=btn.getBoundingClientRect()
    if(r.bottom+260>window.innerHeight&&r.top>260)wrap.classList.add('drop-up')
-   const act=menu.querySelector('.suno-opt.selected')
-   act?.scrollIntoView?.({block:'nearest'})
+   menu.querySelector('.suno-opt.selected')?.scrollIntoView?.({block:'nearest'})
   }
   btn.onkeydown=e=>{if(e.key==='Escape')close()}
   sel.addEventListener('change',()=>syncSunoSelect(sel))
@@ -227,22 +264,10 @@ function syncSunoSelect(sel){
 }
 if(typeof document.addEventListener==='function'){
  document.addEventListener('click',e=>{
-  if(!e.target?.closest?.('.suno-select')){
-   document.querySelectorAll('.suno-select.open').forEach(w=>{
-    w.classList.remove('open','drop-up')
-    const m=w.querySelector('.suno-menu'),b=w.querySelector('.suno-trigger')
-    if(m)m.hidden=true;if(b)b.setAttribute('aria-expanded','false')
-   })
-  }
+  if(!e.target?.closest?.('.suno-select'))closeSunoMenus(false)
  })
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){
-   document.querySelectorAll('.suno-select.open').forEach(w=>{
-    w.classList.remove('open','drop-up')
-    const m=w.querySelector('.suno-menu'),b=w.querySelector('.suno-trigger')
-    if(m)m.hidden=true;if(b){b.setAttribute('aria-expanded','false');b.focus()}
-   })
-  }
+  if(e.key==='Escape')closeSunoMenus(true)
  })
  document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('select').forEach(s=>{if(!s.hidden)syncSunoSelect(s)})
