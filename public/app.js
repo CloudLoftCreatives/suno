@@ -1,4 +1,5 @@
 let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttPending=null,sttRecording=false,pendingAction=null
+const ownClip=()=>typeof clip!=='undefined'?clip:null
 /** Open the Apple-style access code dialog and remember the action to resume. */
 function showAccess(reason,error='',resume=null){
  if(resume!==null)pendingAction=resume
@@ -53,7 +54,7 @@ function setVoiceKind(kind){
 function syncLangOptions(isText){
  const sel=$('lang')
  if(!sel?.children)return
- const maxAudio=(voiceMode()==='own'&&typeof clip!=='undefined'&&clip)?12:11
+ const maxAudio=(voiceMode()==='own'&&ownClip())?12:11
  ;[...sel.children].forEach((grp,idx)=>{
   if(grp.tagName!=='OPTGROUP')return
   grp.label=''
@@ -65,9 +66,9 @@ function syncLangOptions(isText){
   }
  })
  if(!isText&&langIndex[sel.value]>maxAudio){
-  const fallback=getPref('lang-audio')
+  const fallback=getPref(audioLangKeyFor())
   sel.value=(fallback&&langIndex[fallback]<=maxAudio)?fallback:'te'
-  storePref('lang',sel.value)
+  storePref(langKeyFor(),sel.value)
  }
 }
 function syncOutputUi(i){
@@ -92,26 +93,27 @@ function syncVoiceChoice(){
   else if(o.value==='text'||o===opts[2])o.hidden=true
   else o.disabled=i>12
  }
+ const hasClip=ownClip()
  if(!opts.some(o=>o.value)){
   v.options[0].disabled=i>11
   v.options[1].disabled=i>12
-  v.selectedIndex=i>12?2:i===12?(clip?1:2):wantText?2:(wantOwn&&clip)?1:0
+  v.selectedIndex=i>12?2:i===12?(hasClip?1:2):wantText?2:(wantOwn&&hasClip)?1:0
   syncOutputUi(i)
   return
  }
  if(i>12)setVoiceKind('text')
- else if(i===12)setVoiceKind(clip?'own':'text')
+ else if(i===12)setVoiceKind(hasClip?'own':'text')
  else if(wantText)setVoiceKind('text')
- else if(wantOwn&&clip){if(!curVal?.startsWith('profile:'))setVoiceKind('own')}
+ else if(wantOwn&&hasClip){if(!curVal?.startsWith('profile:'))setVoiceKind('own')}
  else if(!curVal?.startsWith('sarvam:')&&curVal!=='standard')setVoiceKind('standard')
  v.classList.toggle('voice-own',voiceMode()==='own')
  syncOutputUi(i)
  if(typeof syncSunoSelect==='function'){syncSunoSelect(v);syncSunoSelect($('lang'))}
 }
 $('outAudio').onclick=()=>{
- const v=$('voice'),sp=getPref('sarvam-speaker')
- const wantOwn=getPref('voice-audio')==='own'||(clip&&!sp)
- if(wantOwn&&clip){
+ const v=$('voice'),sp=getPref('sarvam-speaker'),hasClip=ownClip()
+ const wantOwn=getPref('voice-audio')==='own'||(hasClip&&!sp)
+ if(wantOwn&&hasClip){
   if(typeof activeProfile!=='undefined'&&activeProfile)v.value='profile:'+activeProfile.key
   else setVoiceKind('own')
  }else if(sp&&[...v.options].some(o=>o.value===sp&&!o.disabled)){
@@ -119,7 +121,7 @@ $('outAudio').onclick=()=>{
  }else{
   setVoiceKind('standard')
  }
- const maxAudio=clip?12:11
+ const maxAudio=hasClip?12:11
  if(langIndex[$('lang').value]>maxAudio){
   const prevAudio=getPref(audioLangKeyFor())
   $('lang').value=(prevAudio&&langIndex[prevAudio]<=maxAudio)?prevAudio:'te'
@@ -596,12 +598,102 @@ function refresh(keepOutput=false){
 }
 function input(str){$('msg').value=str.slice(0,500);refresh()}
 if(typeof applyI18n==='function')applyI18n()
+const DRAFT_KEY='suno-draft'
+async function draftDb(action,wav=null){
+ if(typeof indexedDB==='undefined')return null
+ const buf=action==='save'&&wav?await wav.arrayBuffer().catch(()=>null):null
+ return new Promise(resolve=>{
+  try{
+   const open=indexedDB.open('suno-draft',1)
+   open.onupgradeneeded=()=>open.result.createObjectStore('draft')
+   open.onerror=()=>resolve(null)
+   open.onsuccess=()=>{
+    const db=open.result,tx=db.transaction('draft',action==='get'?'readonly':'readwrite')
+    const store=tx.objectStore('draft')
+    const req=action==='save'&&buf?store.put({bytes:buf,type:wav.type||'audio/wav'},'speak-wav'):action==='clear'?store.delete('speak-wav'):store.get('speak-wav')
+    tx.oncomplete=()=>{
+     db.close()
+     if(action!=='get')return resolve(true)
+     const r=req.result
+     if(r?.bytes instanceof Blob)return resolve(r.bytes)
+     if(r?.bytes)return resolve(new Blob([r.bytes],{type:r.type||'audio/wav'}))
+     resolve(r instanceof Blob?r:null)
+    }
+    tx.onabort=()=>{db.close();resolve(null)}
+   }
+  }catch{resolve(null)}
+ })
+}
+function saveDraftMeta(){
+ try{
+  if(typeof sessionStorage==='undefined')return
+  const msg=$('msg')?.value||''
+  if(!recordedWav&&!msg.trim()){sessionStorage.removeItem(DRAFT_KEY);return}
+  sessionStorage.setItem(DRAFT_KEY,JSON.stringify({
+   mode,
+   msg,
+   transcribedOut,
+   returnTo:location.pathname==='/'?'/?voice=saved#message':'/playground?voice=saved'
+  }))
+ }catch{}
+}
+async function saveComposeDraft(){
+ saveDraftMeta()
+ if(recordedWav)await draftDb('save',recordedWav)
+ else await draftDb('clear')
+}
+async function openVoiceLibrary(){
+ await saveComposeDraft()
+ location.assign('/my-voice'+(location.pathname==='/'?'?from=home':''))
+}
+async function restoreComposeDraft(){
+ const fromSaved=params.get('voice')==='saved'
+ let meta=null
+ try{if(typeof sessionStorage!=='undefined')meta=JSON.parse(sessionStorage.getItem(DRAFT_KEY)||'null')}catch{}
+ if(meta?.mode==='type'||meta?.mode==='speak')setMode(meta.mode)
+ if(meta?.msg&&$('msg')){
+  $('msg').value=String(meta.msg).slice(0,500)
+  $('count').textContent=$('msg').value.length+' / 500'
+  syncTextReady()
+ }
+ if(meta?.transcribedOut){
+  transcribedOut=meta.transcribedOut
+  if(transcribedOut.transcript&&$('liveCaption')){
+   $('liveCaption').textContent='Voice message: '+transcribedOut.transcript
+   $('liveCaption').hidden=false
+  }
+ }
+ const wav=await draftDb('get')
+ if(wav){
+  recordedWav=wav
+  if(sttUrl)URL.revokeObjectURL(sttUrl)
+  sttUrl=URL.createObjectURL(wav)
+  $('sttPreview').src=sttUrl
+  $('sttPreview').hidden=false
+  $('sttAgain').hidden=false
+  $('speakBox').hidden=mode!=='speak'
+  syncSpeakReady()
+ }
+ if(fromSaved&&(recordedWav||$('msg')?.value.trim())){
+  $('note').textContent='Saved voice ready with your message.'
+ }
+}
 const hash=new URLSearchParams(location.hash.slice(1))
 const fromWidget=hash.get('text')
-if(fromWidget){setMode('type');input(fromWidget);history.replaceState(null,'',location.pathname+location.search)}
-else{
+if(fromWidget){
+ try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(DRAFT_KEY)}catch{}
+ draftDb('clear')
+ setMode('type');input(fromWidget);history.replaceState(null,'',location.pathname+location.search)
+}else{
  if(modeLangOverride){storePref(langKeyFor('speak'),modeLangOverride);modeLangOverride=null}
  setMode('speak');input('')
+ restoreComposeDraft()
+}
+if(typeof document.querySelectorAll==='function'){
+ document.querySelectorAll('a[href="/my-voice"]').forEach(a=>a.addEventListener('click',e=>{
+  if(!recordedWav&&!$('msg')?.value.trim())return
+  e.preventDefault();openVoiceLibrary()
+ }))
 }
 
 fetch('/api/status').then(r=>r.json()).then(v=>{
@@ -645,7 +737,7 @@ $('pass').onkeydown=e=>{
  e.preventDefault()
  submitAccess()
 }
-const onTextChange=()=>refresh()
+const onTextChange=()=>{refresh();saveDraftMeta()}
 $('msg').oninput=onTextChange
 $('msg').onchange=onTextChange
 $('lang').onchange=()=>{
@@ -655,6 +747,7 @@ $('lang').onchange=()=>{
 }
 $('clear').onclick=()=>{
  input('')
+ saveDraftMeta()
  $('msg').focus()
 }
 
@@ -674,8 +767,8 @@ async function postApi(endpoint,body,signal,retryFn){
 }
 
 async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
- const own=voiceMode()==='own',textOut=voiceMode()==='text'
- if(own&&(!clip||!$('consent').checked)){location.assign('/my-voice'+(location.pathname==='/'?'?from=home':''));return}
+ const own=voiceMode()==='own',textOut=voiceMode()==='text',hasClip=ownClip()
+ if(own&&(!hasClip||!$('consent').checked)){await openVoiceLibrary();return}
  const id=++jobSeq
  const ctrl=new AbortController()
  jobs.set(id,{lang,textOnly:textOut,ctrl})
@@ -687,7 +780,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
  data.set('language',lang)
  if(voiceMode()==='text')data.set('mode','text')
  else if(!own)data.set('speaker',selectedSpeaker())
- if(own){data.set('sample',clip,'sample.wav');data.set('consent','yes')}
+ if(own){data.set('sample',hasClip,'sample.wav');data.set('consent','yes')}
  try{
   const v=await postApi('/api/speak',data,ctrl.signal,()=>generateSpeechFor(msg,lang,sourceOverride))
   if(!jobs.has(id))return
@@ -724,6 +817,7 @@ async function transcribeWav(wav,retryFn=null){
  const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang);fd.set('dictate','yes')
  const v=await postApi('/api/transcribe',fd,undefined,retryFn||(()=>transcribeWav(wav)))
  transcribedOut={lang:outLang,transcript:v.transcript,translated:v.translated}
+ saveDraftMeta()
  const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+')':'Voice message'
  if(v.transcript){$('liveCaption').textContent=label+': '+v.transcript;$('liveCaption').hidden=false}
  showTranslation(v.translated,outLang,label)
@@ -797,7 +891,7 @@ $('rate').onchange=()=>$('audio').playbackRate=Number($('rate').value)
 $('voice').onchange=()=>{
  const val=$('voice').value,vm=voiceMode()
  if(val==='own'){
-  location.assign('/my-voice'+(location.pathname==='/'?'?from=home':''))
+  openVoiceLibrary()
   return
  }
  if(val?.startsWith('profile:')&&typeof selectSaved==='function'){
@@ -811,7 +905,7 @@ $('voice').onchange=()=>{
  refresh(true)
 }
 $('modal')?.querySelector('.close')?.addEventListener?.('click',()=>$('modal').close?.())
-if($('modal'))$('modal').onclose=()=>{stop();if(!clip&&voiceMode()==='own')choose()}
+if($('modal'))$('modal').onclose=()=>{stop();if(!ownClip()&&voiceMode()==='own')choose()}
 
 $('cancel').onclick=()=>{
  for(const job of jobs.values())job.ctrl.abort()
@@ -855,6 +949,7 @@ async function stopStt(){
   const wav=await rec.stop()
   if(!wav)return
   recordedWav=wav
+  saveComposeDraft()
   syncSpeakReady()
   if(sttUrl)URL.revokeObjectURL(sttUrl)
   sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
@@ -883,6 +978,7 @@ async function stopStt(){
 $('sttBtn').onclick=()=>{if(sttRecording)stopStt();else startStt()}
 $('sttAgain').onclick=()=>{
  recordedWav=null;transcribedOut=null;sttPending=null
+ saveDraftMeta();draftDb('clear')
  if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
  $('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true
  $('liveCaption').textContent='';$('liveCaption').hidden=true
@@ -941,4 +1037,4 @@ async function startStt(){
   setSttStatus(err,true);$('note').textContent=err
  }
 }
-addEventListener('pagehide',()=>{stopStt();stopGuide()})
+addEventListener('pagehide',()=>{saveDraftMeta();stopStt();stopGuide()})

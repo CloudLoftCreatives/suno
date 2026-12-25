@@ -64,7 +64,9 @@ $('use').onclick=async()=>{
   displaySaved(list,chosen)
  }catch{}
  if(standalone){
-  const back=params.get('from')==='home'?'/?voice=saved#message':'/playground?voice=saved'
+  let savedBack=null
+  try{if(typeof sessionStorage!=='undefined')savedBack=JSON.parse(sessionStorage.getItem('suno-draft')||'null')?.returnTo}catch{}
+  const back=params.get('from')==='home'?'/?voice=saved#message':(savedBack||'/playground?voice=saved')
   location.assign(back)
   return
  }
