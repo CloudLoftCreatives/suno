@@ -64,7 +64,7 @@ function ready(env){
  return !!(env.SARVAM_API_KEY?.trim()&&env.DB&&(env.LOCAL_RUNNER===true||env.SUNO_OPEN_DEMO==='true'||(env.SUNO_ACCESS_CODE?.trim().length>=16&&env.SUNO_ACCESS_CODE!==env.SARVAM_API_KEY)))
 }
 const jobEndpoints=new Set(['/api/doc-parse','/api/doc-translate','/api/dub'])
-const postEndpoints=new Set(['/api/speak','/api/transcribe','/api/feedback','/api/classify','/api/search','/api/agent'])
+const postEndpoints=new Set(['/api/speak','/api/transcribe','/api/feedback','/api/classify','/api/search','/api/agent','/api/agent/session'])
 const validJobId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{4,80}$/.test(id)
 const allowedName=(name,exts)=>typeof name==='string'&&name.length>=3&&name.length<=120&&exts.includes((name.split('.').pop()||'').toLowerCase())
 
@@ -89,6 +89,7 @@ async function api(req,env,path){
  if(path==='/api/doc-parse')return docParse(req,env.SARVAM_API_KEY,env.DB)
  if(path==='/api/doc-translate')return docTranslate(req,env.SARVAM_API_KEY,env.DB)
  if(path==='/api/dub')return dubMedia(req,env.SARVAM_API_KEY,env.DB)
+ if(path==='/api/agent/session')return voiceAgentSession(env)
  if(path==='/api/agent')return voiceAgent(req,env.SARVAM_API_KEY,env.DB)
  return generate(req,env.SARVAM_API_KEY,env.DB)
 }
@@ -409,12 +410,55 @@ async function dubMedia(req,key,db){
  return json({jobId:d.job_id,targetLang},202,{'X-Suno-Pipeline':'dubbing/jobs'})
 }
 
-/** Multilingual Voice Agent turn: understand caller (audio/text) -> reply -> speak aloud. */
+/** Stream Voice Agent TTS over Sarvam Realtime WebSocket (`wss://api.sarvam.ai/text-to-speech/ws`). */
+async function streamTtsWs(key,{text,language_code,speaker}){
+ if(typeof WebSocket!=='function'||!key)return null
+ return new Promise(resolve=>{
+  const chunks=[]
+  let settled=false
+  const finish=res=>{if(settled)return;settled=true;clearTimeout(timer);try{ws.close()}catch{};resolve(res)}
+  const timer=setTimeout(()=>finish(null),12000)
+  let ws
+  try{
+   ws=new WebSocket('wss://api.sarvam.ai/text-to-speech/ws?model=bulbul:v3&send_completion_event=true',['api-subscription-key.'+key])
+  }catch{return finish(null)}
+  ws.onopen=()=>{
+   try{
+    ws.send(JSON.stringify({type:'config',data:{target_language_code:language_code,speaker,output_audio_codec:'mp3',min_buffer_size:50}}))
+    ws.send(JSON.stringify({type:'text',data:{text}}))
+    ws.send(JSON.stringify({type:'flush'}))
+   }catch{finish(null)}
+  }
+  ws.onmessage=ev=>{
+   try{
+    const msg=JSON.parse(String(ev.data))
+    if(msg.type==='audio'&&msg.data?.audio)chunks.push(Buffer.from(msg.data.audio,'base64'))
+    else if(msg.type==='event'&&msg.data?.event_type==='final')finish(chunks.length?Buffer.concat(chunks).toString('base64'):null)
+    else if(msg.type==='error')finish(null)
+   }catch{}
+  }
+  ws.onerror=()=>finish(null)
+  ws.onclose=()=>finish(chunks.length?Buffer.concat(chunks).toString('base64'):null)
+ })
+}
+
+/** Return Sarvam Voice Agents (Samvaad + Realtime WS) runtime specification. */
+function voiceAgentSession(env){
+ return json({
+  platform:'Sarvam Voice Agents (Samvaad)',
+  samvaadAgentId:env.SARVAM_AGENT_ID||null,
+  wsSpeechToText:'wss://api.sarvam.ai/speech-to-text-realtime/ws',
+  wsTextToSpeech:'wss://api.sarvam.ai/text-to-speech/ws',
+  models:{stt:'saaras:v4',llm:'sarvam-105b',tts:'bulbul:v3'}
+ },200,{'X-Suno-Pipeline':'sarvam-voice-agents'})
+}
+
+/** Multilingual Voice Agent turn: understand caller (audio/text) -> Samvaad agent reasoning -> speak aloud. */
 async function voiceAgent(req,key,db){
  if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))fail('Use form data.',415)
  const form=await (await bounded(req,2200000)).formData().catch(()=>null)
- if(!form||[...form.keys()].some(k=>!['audio','text','language','speaker','history'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
- const clip=form.get('audio'),rawText=form.get('text'),language=form.get('language')||'hi',speaker=(form.get('speaker')||'shubh').toLowerCase()
+ if(!form||[...form.keys()].some(k=>!['audio','text','language','speaker','history','stream'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
+ const clip=form.get('audio'),rawText=form.get('text'),language=form.get('language')||'hi',speaker=(form.get('speaker')||'shubh').toLowerCase(),wantWs=form.get('stream')==='ws'
  if(typeof language!=='string'||!Object.hasOwn(languages,language)||!speakers.has(speaker))fail('Invalid language or voice.',400)
  if(!clip&&(typeof rawText!=='string'||!rawText.trim()||rawText.length>400))fail('Speak or enter a message (1 to 400 characters).',400)
  if(clip&&!await validWav(clip,1,25,2000000))fail('Record a clear voice question between 1 and 25 seconds.',400)
@@ -433,7 +477,7 @@ async function voiceAgent(req,key,db){
   const parsed=JSON.parse(String(form.get('history')||'[]'))
   if(Array.isArray(parsed))hist=parsed.slice(-4).filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').map(m=>({role:m.role,content:cleanPromptText(m.content.slice(0,250))}))
  }
- pipe.push('sarvam-105b')
+ pipe.push('sarvam-voice-agent (105b)')
  const chat=await sarvam(key,'v2/chat/completions',{
   model:'sarvam-105b',
   messages:[
@@ -442,14 +486,19 @@ async function voiceAgent(req,key,db){
    {role:'user',content:'<message>'+cleanPromptText(userText)+'</message>'}
   ]
  })
- const replyText=chat.choices?.[0]?.message?.content?.trim()
+ const replyText=cleanModelText(chat.choices?.[0]?.message?.content)
  if(!replyText)throw Error()
- let audio=null
+ let audio=null,transport='rest'
  if(speech.includes(language)){
-  pipe.push('bulbul:v3')
-  audio=(await sarvam(key,'text-to-speech',{model:'bulbul:v3',speaker,language_code:language+'-IN',text:replyText.slice(0,500),output_audio_codec:'mp3'})).audios?.[0]||null
+  const ttsText=clampTtsText(replyText)
+  if(wantWs){
+   audio=await streamTtsWs(key,{text:ttsText,language_code:language+'-IN',speaker})
+   if(audio)transport='ws'
+  }
+  if(!audio)audio=(await sarvam(key,'text-to-speech',{model:'bulbul:v3',speaker,language_code:language+'-IN',text:ttsText,output_audio_codec:'mp3'})).audios?.[0]||null
+  pipe.push(transport==='ws'?'bulbul:v3/ws':'bulbul:v3')
  }
- return json({userText,replyText,audio},200,{'X-Suno-Pipeline':pipe.join(' -> ')})
+ return json({userText,replyText,audio,transport,agent:{platform:'Sarvam Voice Agents (Samvaad)',wsStt:'wss://api.sarvam.ai/speech-to-text-realtime/ws',wsTts:'wss://api.sarvam.ai/text-to-speech/ws'}},200,{'X-Suno-Pipeline':pipe.join(' -> ')})
 }
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname

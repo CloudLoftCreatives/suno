@@ -1,9 +1,26 @@
+const ACCESS_KEY='suno-access-session',ACCESS_TTL=30*60*1000
 let live=false,locked=false,pendingFn=null
-const accessHdr=()=>locked?{'x-suno-code':$('pass').value.trim()}:{}
+function getSessionCode(){
+ try{
+  const s=JSON.parse(sessionStorage.getItem(ACCESS_KEY)||'null')
+  if(s?.code&&s?.expiresAt>Date.now())return s.code
+ }catch{}
+ return ''
+}
+function saveSessionCode(code){
+ if(!code)return
+ try{sessionStorage.setItem(ACCESS_KEY,JSON.stringify({code,expiresAt:Date.now()+ACCESS_TTL}))}catch{}
+}
+function clearSessionCode(){
+ try{sessionStorage.removeItem(ACCESS_KEY)}catch{}
+ $('pass').value=''
+}
+const currentCode=()=>getSessionCode()||$('pass').value.trim()
+const accessHdr=()=>locked?{'x-suno-code':currentCode()}:{}
 
 function showSuiteAccess(reason,err='',resume=null){
  if(resume!==null)pendingFn=resume
- $('accessMsg').textContent=reason||'Enter your access code to continue.'
+ $('accessMsg').textContent=reason||'Enter your access code once to unlock for 30 minutes.'
  $('accessErr').textContent=err||''
  $('accessErr').hidden=!err
  $('access').showModal?.()
@@ -13,7 +30,7 @@ function showSuiteAccess(reason,err='',resume=null){
 function hideSuiteAccess(){$('accessErr').textContent='';$('accessErr').hidden=true;$('access').close?.()}
 function requireUnlocked(reason,fn){
  if(!live){return false}
- if(locked&&!$('pass').value.trim()){showSuiteAccess(reason,'',fn);return true}
+ if(locked&&!currentCode()){showSuiteAccess(reason,'',fn);return true}
  return false
 }
 
@@ -52,9 +69,11 @@ else if(tabParam==='dub')openTab('tabDub')
 else if(tabParam==='agent')openTab('tabAgent')
 
 async function apiJson(url,init,retry){
+ const code=locked?currentCode():''
  const r=await fetch(url,{...init,headers:{...(init?.headers||{}),...accessHdr()}})
  const v=await r.json().catch(()=>({}))
- if(r.status===401){$('pass').value='';showSuiteAccess('Enter your access code to continue.','Invalid access code.',retry);return null}
+ if(r.status===401){clearSessionCode();showSuiteAccess('Enter your access code once to unlock for 30 minutes.','Invalid access code.',retry);return null}
+ if(locked&&code&&!getSessionCode())saveSessionCode(code)
  if(!r.ok)throw Error(v.error||'Request failed.')
  return v
 }
@@ -246,6 +265,7 @@ async function askAgent({wav=null,text=''}){
   else fd.set('text',text)
   fd.set('language',$('agentLang').value)
   fd.set('speaker',$('agentSpeaker').value)
+  fd.set('stream','ws')
   fd.set('history',JSON.stringify(agentHistory.slice(-4)))
   const res=await apiJson('/api/agent',{method:'POST',body:fd},()=>askAgent({wav,text}))
   if(!res)return
@@ -260,28 +280,30 @@ async function askAgent({wav=null,text=''}){
    $('agentAudio').play?.()?.catch(()=>{})
   }
   $('agentText').value=''
-  $('agentStatus').textContent='Reply spoken.'
+  $('agentStatus').textContent=res.transport==='ws'?'Reply spoken via Sarvam Realtime WebSocket.':'Reply spoken.'
  }catch(e){$('agentStatus').textContent=e.message}finally{$('agentSend').disabled=false;$('agentMic').disabled=false}
 }
 $('agentSend').onclick=()=>{const t=$('agentText').value.trim();if(!t){$('agentText').focus();return};askAgent({text:t})}
 $('agentText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('agentSend').click()}}
 document.querySelectorAll('.agent-prompts button').forEach(b=>b.onclick=()=>askAgent({text:b.dataset.q}))
 $('agentMic').onclick=async()=>{
- if(agentRec){clearInterval(agentTimer);agentRec=false;$('agentMic').textContent='Talk (15s)';if(agentMedia?.state==='recording')agentMedia.stop();return}
+ if(agentRec){
+  clearInterval(agentTimer);agentRec=false;$('agentMic').textContent='Talk (15s)'
+  const rec=agentMedia;agentMedia=null
+  if(rec){
+   try{const wav=await rec.stop();if(wav)await askAgent({wav})}
+   catch{$('agentStatus').textContent='Speak for at least 1 second.'}
+  }
+  return
+ }
  if(requireUnlocked('Enter your access code to continue.',()=>$('agentMic').click()))return
  let stream
  try{
   stream=await openMic(()=>{$('agentStatus').textContent='Allow microphone access to talk.'})
-  const parts=[];let left=15
-  agentMedia=new MediaRecorder(stream)
-  agentMedia.ondataavailable=e=>parts.push(e.data)
-  agentMedia.onstop=async()=>{
-   stream.getTracks().forEach(t=>t.stop())
-   try{const wav=await encodeMonoWav(new Blob(parts),{minSec:1,maxSec:15,sampleRate:16000});await askAgent({wav})}
-   catch{$('agentStatus').textContent='Speak for at least 1 second.'}
-  }
-  agentRec=true;$('agentMic').textContent='Stop (15s)';agentMedia.start()
+  let left=15
+  agentMedia=startAudioRecorder(stream,{minSec:1,maxSec:15,sampleRate:16000})
+  agentRec=true;$('agentMic').textContent='Stop (15s)'
   $('agentStatus').textContent='Talking… tap Stop when done.'
   agentTimer=setInterval(()=>{left--;$('agentMic').textContent=left>0?'Stop ('+left+'s)':'Stopping…';if(left<=0&&agentRec)$('agentMic').click()},1000)
- }catch{stream?.getTracks().forEach(t=>t.stop());$('agentStatus').textContent='Microphone unavailable.'}
+ }catch(e){stream?.getTracks().forEach(t=>t.stop());$('agentStatus').textContent=typeof micErrorMessage==='function'?micErrorMessage(e):'Microphone unavailable.'}
 }

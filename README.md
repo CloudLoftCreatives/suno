@@ -1,21 +1,24 @@
 # Suno · Uniting India by Removing Language Barriers
 
 **Live Website:** https://suno-voice.vercel.app/  
+**Send a Message Studio:** https://suno-voice.vercel.app/playground  
 **Sarvam AI Suite:** https://suno-voice.vercel.app/suite  
-**Repository:** https://github.com/CloudLoftCreatives/suno  
-**Demo Video (Unlisted YouTube):** _Add your unlisted YouTube link here before submitting_
+**Personal Voice Library:** https://suno-voice.vercel.app/my-voice  
+**Hackathon Track:** Resolution 06 · **Call Family More** (Sarvam AI Year-End Hackathon)  
+**Demo Walkthrough Video:** [Watch Walkthrough Video (Suno-Walkthrough.mp4)](Suno-Walkthrough.mp4)  
+**Repository:** https://github.com/CloudLoftCreatives/suno
 
-Suno is an accessible, zero-login multilingual voice, document, and AI assistant web platform built with **Sarvam AI** to unite India across **23 languages (22 Indian languages + English)**. Designed for parents, elders, families, schools, clinics, and everyday communities across states, anyone can speak, upload a notice, search saved messages by meaning, or talk to a regional-language voice assistant in one tap.
+**Suno** is an accessible, zero-login multilingual voice, document, and AI assistant web platform powered by **Sarvam AI** across **23 languages (22 Indian languages + English)**. Built for elders, parents, families, schools, clinics, and local communities across states, Suno lets anyone speak or type in their own language, hear translations in a standard or consented personal cloned voice, read photographed notices aloud, dub short videos, search past messages by meaning, or speak with a multilingual Voice Agent—and share the resulting audio to WhatsApp, Instagram, Messages, or any chat app.
 
 ---
 
 ## Screenshots
 
-| Home & Two-Way Studio | Prism Urgency Tagging & Embeddings Search |
+| Home & Two-Way Voice Studio | Message History & Semantic Search |
 | :---: | :---: |
-| ![Home hero](docs/screenshots/home.png) | ![Prism and Token Factory Embeddings Search](docs/screenshots/studio-search.png) |
+| ![Home hero](docs/screenshots/home.png) | ![Message history and semantic search](docs/screenshots/studio-search.png) |
 
-| Sarvam AI Suite (Document AI / PDF / Dubbing) | Multilingual Voice Call & Chat Assistant |
+| Sarvam AI Suite (Document AI / PDF / Dubbing) | Multilingual Voice Agent (Samvaad / Realtime WS) |
 | :---: | :---: |
 | ![Sarvam AI Suite Document AI](docs/screenshots/suite-docs.png) | ![Voice Agent spoken reply](docs/screenshots/suite-agent.png) |
 
@@ -23,80 +26,91 @@ Suno is an accessible, zero-login multilingual voice, document, and AI assistant
 
 ## Complete Sarvam AI Product Integration
 
-All live AI requests run strictly server-side inside [`server/app.js`](server/app.js) with constant-time demo access gating, same-origin enforcement, per-client rate limiting, and `X-Suno-Pipeline` diagnostics:
+All live AI requests run strictly server-side inside [`server/app.js`](server/app.js) with automatic transient-error retries (up to 3 attempts with `FormData` cloning), `sarvam-translate:v1` fallback, strict WAV/file validation, constant-time access-code verification, per-IP and daily quotas, and `X-Suno-Pipeline` trace headers:
 
-| Sarvam Product | Endpoint Used | How Suno Uses It | Where to Test |
+| Sarvam Product | Endpoints & Models Used | How Suno Uses It | Where to Test |
 | :--- | :--- | :--- | :--- |
-| **Speech Recognition (`saaras:v4`)** | `POST /speech-to-text` | Multilingual voice message transcription & English speech translation | `/` & `/playground` (**Speak**) |
-| **Sarvam Dictate (`dictate-v1`)** | `POST /v2/dictate` | Automatically cleans pauses, hesitations & fillers into clear text during speech | `/` & `/playground` (**Speak**) |
-| **Translate & Transliterate** | `POST /translate`, `/transliterate` | Native-script inter-Indic translation (23 languages) & Romanised Telugu | `/` & `/playground` |
-| **Sarvam 105B** | `POST /v2/chat/completions` | Code-mixed Hinglish / Tenglish translation & conversational agent reasoning | `/` & `/suite?tool=agent` |
-| **Bulbul v3 TTS** | `POST /text-to-speech` | Natural spoken MP3 output across 11 languages & 6 selectable AI voices | `/` & `/suite` |
-| **Instant Voice Cloning** | `POST /voices/clone` | Clone a consented 12s personal voice across 12 languages (saved in IndexedDB) | `/my-voice` |
-| **Sarvam Prism** | `POST /v2/systemone` | Classifies messages & notices (`Urgent`, `Family`, `School`, `Care`) | `/` & `/suite` |
-| **Token Factory Embeddings** | `POST /v2/embeddings` (`embeddinggemma-2`) | Semantic search across saved messages (e.g. searching `"doctor pills"` matches medicine notices) | `/playground` (**Saved & recent messages**) |
-| **Document AI** | `POST /doc-ai/v1/job/upload`, `/parse`, `/status`, `/results` | Photo/PDF notice extraction -> Prism urgency check -> spoken MP3 audio | `/suite` (**Document AI**) |
-| **Document Translation** | `POST /translate/document/jobs`, `/start`, `/live-status`, `/export` | Translates school circulars & PDF/DOCX notices while preserving layout | `/suite?tool=translate` |
-| **Content Studio Dubbing** | `POST /jobs`, `/start`, `/live-status`, `/export-status` | Dubs short videos & exports target-language video, audio & `.srt` subtitles | `/suite?tool=dub` |
-| **Voice Agents (Samvaad / Realtime)** | `POST /api/agent` (`dictate-v1 -> sarvam-105b -> bulbul:v3`) | Interactive call/chat assistant for schools, clinics & families; ready for Samvaad & WS streaming | `/suite?tool=agent` |
+| **Saaras (`saaras:v4`)** | `POST /speech-to-text`, `wss://api.sarvam.ai/speech-to-text-realtime/ws` | Multilingual voice-message transcription, auto language detection, and English speech translation | `/` & `/playground` (**Speak**) |
+| **Dictate (`dictate-v1`)** | `POST /v2/dictate` | Cleans pauses, hesitations, and code-mixed speech into crisp readable text | `/` & `/playground` (**Speak**) & `/suite?tool=agent` |
+| **Mayura / Sarvam Translate & Transliterate** | `POST /translate` (`sarvam-translate:v1`), `POST /transliterate` | Inter-Indic translation across all 23 languages plus Romanised Telugu transliteration | `/` & `/playground` |
+| **Sarvam 105B** | `POST /v2/chat/completions` (`sarvam-105b`) | Code-mixed Hinglish/Tenglish translation (with automatic translate fallback) and Voice Agent reasoning | `/` & `/suite?tool=agent` |
+| **Bulbul (`bulbul:v3`)** | `POST /text-to-speech`, `wss://api.sarvam.ai/text-to-speech/ws` | Natural MP3 speech generation across 11 languages & 14 selectable AI speakers | `/` & `/suite` |
+| **Content Studio (Voice Cloning & Dubbing)** | `POST /voices/clone`, `POST /jobs`, `/start`, `/live-status`, `/export-status` | Clones a consented 12s personal voice across 12 languages (including Assamese) and dubs short videos with `.mp4`, audio & `.srt` exports | `/my-voice` & `/suite?tool=dub` |
+| **Sarvam Prism (`sarvam-prism`)** | `POST /v2/systemone` | Scores urgency and classifies notices/messages (`Urgent`, `Family`, `School`, `Care`) | `/` & `/suite` |
+| **Token Factory (`embeddinggemma-2`)** | `POST /v2/embeddings` | Semantic search across saved **Message history** (e.g. searching `"medicine"` or `"doctor pills"` matches prescriptions) | `/playground` (**Message history**) |
+| **Document AI & Document Translation** | `POST /doc-ai/v1/job/*`, `POST /translate/document/jobs/*` | Extracts PDF/photo notices -> checks urgency -> creates spoken MP3; translates school circulars preserving layout | `/suite` (**Document AI** & **Document Translation**) |
+| **Voice Agents (Samvaad & Realtime WS)** | `POST /api/agent`, `POST /api/agent/session`, `wss://api.sarvam.ai/text-to-speech/ws` | Multi-turn spoken call/chat assistant with realtime WebSocket TTS streaming and REST fallback | `/suite?tool=agent` |
 
 ---
 
-## Core Experience & Accessibility
+## Every Feature on https://suno-voice.vercel.app/
 
-1. **Simple Elder-First Studio (`/` & `/playground`):**
-   - Clean **Speak** / **Text** input modes and **Audio** / **Text** output toggle with zero layout shift when switching controls.
-   - **23-Language UI Localization (`public/i18n.js`):** Switches buttons and prompts across all 22 Indian languages + English (with RTL layout for Urdu, Kashmiri, and Sindhi), plus spoken **Hear guide** audio in 11 languages.
-   - **Larger Text (`Aa`)**, speed selector (`0.5×` to `1.5×`), one-tap **Share audio**, **Download MP3**, and an Apple-style frosted **Demo Access** popup (`<dialog id="access">`) that resumes pending translations/recordings right after unlocking.
-2. **Personal Voice Library (`/my-voice`):**
-   - Guided 12-second regional-language scripts with real-time 20-bar waveform monitoring and progressive word highlighting. Multiple named voice profiles live locally in browser `IndexedDB` with zero server storage.
-3. **1-Line Website Embed (`public/widget.js`):**
-   - Embed `<script src="https://suno-voice.vercel.app/widget.js" data-target="#notice"></script>` on any public notice page (live demo at `/demo` and builder at `/developers`).
-4. **Upcoming WhatsApp Roadmap (`/docs#whatsapp`):**
-   - Native WhatsApp Business Cloud API webhook blueprint (`Speak -> Text` auto-transcription and interactive `Listen` message buttons).
+### 1. Elder-First Voice & Text Composer (`/` & `/playground`)
+- **Speak Mode (Default):** Record up to 25 seconds directly using Suno's Web Audio mono 16-bit PCM WAV recorder (`startAudioRecorder`) with a live 20-bar audio visualizer, progress gauge, inline custom waveform playback dock (`.suno-ap`), **Record again**, and **Clear**.
+- **Text Mode:** Type up to 500 characters in English, Indic scripts, or mixed Romanised Indian languages, with a zero-layout-shift switch between **Speak** and **Text**.
+- **Output & Voice Selection:**
+  - Toggle **Output** between **Audio** (filters language dropdown strictly to supported voice languages) and **Text** (shows all 23 languages: 22 scheduled Indian languages + English).
+  - Choose among **14 Sarvam AI voices** (`Shubh`, `Priya`, `Ritu`, `Ishita`, `Kabir`, `Anand`, `Rahul`, `Rohan`, `Amit`, `Dev`, `Kavya`, `Shreya`, `Kavitha`, `Shruti`) or any saved **Personal Voice**, with separate remembered language preferences per mode (`lang-speak`, `lang-type`).
+- **Draft Preservation:** Navigating to `/my-voice` preserves typed text and recorded WAV audio (`sessionStorage` + `IndexedDB`), and provides **← Back to message** to return right to your draft.
+- **Audio Player, Naming & Universal Sharing:** Custom waveform player with `0.5×`–`1.5×` playback speed, readable MP3 filenames derived from spoken/typed words, one-tap **Share audio** (native OS share sheet via `navigator.share({ files })` on mobile; clean MP3 download fallback on desktop), **Download audio**, **Copy**, and **Share text**.
+- **30-Minute Access Session & Countdown:** When `SUNO_ACCESS_CODE` is active, a frosted unlock modal validates the code once and keeps both the main studio and `/suite` unlocked for **30 minutes** via `sessionStorage` with a live ticking countdown pill (`Access key expires in MM:SS`, turning amber under 2 minutes).
+
+### 2. Full 23-Language UI & Accessibility
+- **23-Language Interface (`public/i18n.js`):** Switches labels, buttons, prompts, and direction (`rtl` for Urdu, Kashmiri, Sindhi) across all 22 scheduled Indian languages + English.
+- **Hear Guide & Larger Text (`Aa`):** Spoken audio walkthrough (`Hear guide` with Start/Stop toggle) in 11 voice languages + `Larger text` mode persisted in browser preferences.
+
+### 3. Personal Voice Cloning Library (`/my-voice`)
+- Guided 12-second reading prompts across 12 languages with **↻ Another script**, live waveform monitor, progressive spoken-word highlighting, explicit consent verification, and multi-profile local management (**Save voice**, **Rename**, **Use**, inline playback, **Delete** with confirmation dialog) stored strictly inside the user's browser `IndexedDB`.
+
+### 4. Message History & AI Meaning Search (`/playground` & `/`)
+- Persists up to 50 recent translations and their generated `.mp3` / `.wav` audio blobs in `IndexedDB` (`suno-history-audio`) alongside **Urgent** badges (`sarvam-prism`), date filters (`Today`, `Last 7 days`, `All dates`), pagination (4 per page), `Create audio ▶` upgrade for text-only entries, **Semantic Search** via `embeddinggemma-2`, and **Share audio** / **Download audio** / **Copy**.
+
+### 5. Sarvam AI Suite (`/suite`)
+- **Document AI (`/suite`):** Upload a school/clinic photo or PDF (`<= 3.5 MB`) or load the built-in sample circular to extract text, classify urgency, translate, and listen to spoken MP3 audio.
+- **Document Translation (`/suite?tool=translate`):** Upload `.pdf`, `.docx`, `.txt`, `.md`, or `.html` documents (or use the sample circular) to translate while preserving formatting.
+- **Video Dubbing (`/suite?tool=dub`):** Upload short clips (`.mp4`, `.webm`, `.mov`, `.mp3`, `.wav`, `.m4a`) with progress tracking to export dubbed video, audio, and `.srt` subtitles with voice cloning.
+- **Voice Agent (`/suite?tool=agent`):** Interactive call/chat assistant with `Talk (15s)` PCM recording, preset quick queries, multi-turn history, speaker & language choice, and Sarvam Realtime WebSocket (`wss://api.sarvam.ai/text-to-speech/ws`) TTS synthesis with automatic REST fallback.
+
+### 6. Website Embed, School Demo, Guides & Mobile Optimization
+- **1-Line Embed Widget (`/developers`, `/docs`, `public/widget.js`, `/demo`):** Any website can add `<script src="https://suno-voice.vercel.app/widget.js" data-target="#notice"></script>` to attach a **Listen with Suno** button that opens pre-filled speech generation in Suno (demonstrated cross-origin at `/demo` on `http://localhost:4174`).
+- **Pages Across the Site:** `/` (Home + Studio), `/playground` (Full Studio + History), `/my-voice` (Voice Library), `/suite` (4-Tool AI Suite), `/languages` (Interactive 23-Language Directory), `/families` (Use Cases & WhatsApp Workflow), `/developers` (Interactive Snippet Builder), `/docs` (Integration & WhatsApp Business Cloud API Roadmap `/docs#whatsapp`), `/demo` (Neem Grove School Demo), `/help`, `/feedback`, `/privacy`, `/terms`, `/sitemap`.
+- **Responsive Mobile & Tablet UI:** Optimized across `360px`–`1120px` phones and iPads with responsive header drawer (`max-width: 1120px`), portrait-tablet composer wrapping, right-edge clamped custom dropdowns, `16px` mobile inputs to prevent iOS zoom, and `touch-action: manipulation`.
 
 ---
 
-## Quick Verification for Hackathon Judges
+## Quick Verification Guide
 
-1. **Multilingual UI & Spoken Voice Guide:** Visit https://suno-voice.vercel.app/, switch **App language** (23 Indian languages + English), and tap **Hear guide** to hear spoken guidance in your selected language.
-2. **Live AI (Speak, Dictate, Prism, Embeddings, Cloning):** Tap **Speak** or **Text**, enter the organizer access code when clicking **Create audio ▶** or **Translate**, filter/search **Message history** by meaning (`"doctor pills"`) or date, or clone a 12s voice at `/my-voice`.
-3. **Sarvam AI Suite (`/suite`):** Test **Document AI** (click **Load sample notice image** -> **Extract & Create audio ▶**), **Document Translation**, **Video Dubbing**, and **Voice Agent** (`/suite?tool=agent`).
+1. Visit **https://suno-voice.vercel.app/** (or **/playground**): switch **App language**, tap **Hear guide**, or switch between **Speak** and **Text**.
+2. Tap **Create audio ▶** (or **Translate**), enter the demo access code once (unlocked for 30 minutes across the session), listen/adjust speed (`0.5×`–`1.5×`), and test **Share audio** / **Download audio**.
+3. Open **Message history** below the composer to replay saved audio or search past messages by meaning (`"medicine"`).
+4. Visit **/my-voice** to record and manage local 12-second cloned voices, **/suite** to test Document AI, Document Translation, Video Dubbing, and Voice Agent, and **/developers** + **/demo** to test the 1-line website embed.
 
 ---
 
-## Run Locally
+## Run Locally & Test
 
-Requires **Node.js 22.13+** (tested on Node 24) with **zero third-party npm dependencies**:
+Requires **Node.js 22.13+** (tested on Node `v24.14.1`) with **zero third-party npm dependencies**:
 
 ```sh
 npm test
 npm start
 ```
 
-- Opens Suno at `http://localhost:4173` and the separate school widget demo at `http://localhost:4174`.
-- First run creates `.env` from `.env.example`. Add your `SARVAM_API_KEY` from https://dashboard.sarvam.ai/ and restart. Leave `SUNO_ACCESS_CODE` blank locally to test unlocked, or set a 16+ character code to test the unlock modal. Never commit `.env`.
-
-### Recording Your 2-Minute Unlisted YouTube Demo Video
-1. Open https://suno-voice.vercel.app/ (desktop or mobile screen recording with mic on).
-2. Show switching **App language** (e.g. Telugu/Hindi) + playing a sample without login (15s).
-3. Record live voice in **Speak** (`Clean elder speech`), show **Prism** urgency badge + **Saved messages** semantic search (`"doctor pills"`) (35s).
-4. Open **`/suite`**: extract & speak a school notice with **Document AI**, show **Document Translation** / **Video Dubbing**, and ask **Voice Agent** a question in a regional language (50s).
-5. Upload to YouTube as **Unlisted** and replace the placeholder link at the top of `README.md`.
+- **Local servers:** Suno starts on `http://localhost:4173` and the cross-origin school portal demo starts on `http://localhost:4174`.
+- **Environment variables:** First run initializes `.env` from `.env.example`. Set `SARVAM_API_KEY` from https://dashboard.sarvam.ai/. Leave `SUNO_ACCESS_CODE` blank locally to run unlocked, or set a 16+ character secret to enforce the demo lock dialog (`SUNO_OPEN_DEMO=true` allows open public deployments without an access code). Never commit `.env`.
+- **Test coverage (`npm test`):** Builds `dist/server/index.js`, validates the ESM bundle, checks all 14 HTML routes & 560+ links/assets, verifies 23 translation / 11 standard / 12 personal-voice API combinations, tests all AI Suite flows (Dictate, Prism, Embeddings, Document AI, Document Translation, Dubbing, Voice Agent), checks `widget.js` cross-origin handoff, and enforces security invariants (`401`/`403`/`413`/`415`/`429` quotas, WAV header checks, SQLite feedback persistence).
 
 ---
 
 ## Deploy on Vercel or Node.js
 
-Run `npm run build` to build the standalone bundle `dist/server/index.js`.
-
-- **Vercel (`vercel.json` + `api/index.js`):** Import repo, set `SARVAM_API_KEY` and a 16+ character `SUNO_ACCESS_CODE` in Environment Variables, and deploy with `npm run vercel-build`.
-- **Node.js Host:** Set `NODE_ENV=production`, `PORT=4173`, `SARVAM_API_KEY`, and optionally `SUNO_ACCESS_CODE` and `PUBLIC_ORIGIN`, then run `npm start` (stores feedback & rate limits in `.suno/private.sqlite` via `node:sqlite`).
+- **Vercel (`vercel.json` + `api/index.js`):** Build with `npm run vercel-build` (`60s` function `maxDuration`). Set `SARVAM_API_KEY` and `SUNO_ACCESS_CODE` (16+ chars) or `SUNO_OPEN_DEMO=true`.
+- **Node.js Server:** Set `NODE_ENV=production`, `PORT=4173`, `SARVAM_API_KEY`, and `PUBLIC_ORIGIN`, then run `npm start` (`node:sqlite` persists quotas & feedback in `.suno/private.sqlite`).
 
 ---
 
-## Security & Architecture Highlights
+## Security & Privacy Architecture
 
-- Strict CSP (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`), `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Permissions-Policy: microphone=(self)`.
-- Same-origin + `Sec-Fetch-Site` validation on all `/api/*` `POST` and job polling `GET` routes, plus constant-time `timingEqual()` verification of `x-suno-code`.
-- Streaming byte limits (`bounded`), RIFF/WAVE mono 16-bit PCM header validation, strict file extension/size checks (<= 3.5 MB), `<message>` prompt-injection delimiting, and per-client IP + global daily quotas backed by `node:sqlite`.
+- **Strict Headers & CSP:** `script-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Permissions-Policy: microphone=(self)`.
+- **API Guardrails:** Same-origin & `Sec-Fetch-Site` enforcement on all `/api/*` `POST` and job status `GET` routes, constant-time `timingEqual()` verification of `x-suno-code`, streaming byte limits (`bounded`), strict RIFF/WAVE mono 16-bit PCM header validation, `<= 3.5 MB` upload validation, `<message>` prompt-injection tags, and per-client + daily quotas via `node:sqlite`.
+- **Zero Server Voice Storage:** Personal 12s recordings, saved history messages, and generated audio live locally in the user's browser `IndexedDB` and never leave the device except for consented AI synthesis.
