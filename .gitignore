@@ -7,7 +7,6 @@ site.tar.gz
 node_modules/
 *.wav
 *.mp3
-!public/samples/*.mp3
 suno-feedback-*.json
 !.env.example
 .suno/

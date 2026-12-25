@@ -7,7 +7,7 @@ for(const path of ['/','/app.js','/style.css','/family.webp','/widget.js'])asser
 const html=await (await call('/playground')).text(),directory=await (await call('/languages')).text(),code=await (await call('/app.js')).text()
 for(const [,id] of code.matchAll(/\$\('([^']+)'\)/g))assert(html.includes('id="'+id+'"'),id)
 let rows=Function('$',code.split('let live')[0]+';return notes')(()=>({textContent:'School notice'}))
-assert(rows.length===4&&rows.every(r=>r.length===24&&r.every(Boolean)))
+assert(rows.length===4&&rows.every(r=>typeof r==='string'&&r.length>0))
 assert.equal((await (await call('/api/status')).json()).live,false)
 const data=new FormData(),send=(env={},origin=root)=>call('/api/speak',{method:'POST',body:data,headers:{origin}},env),env={SARVAM_API_KEY:'test',LOCAL_RUNNER:true,DB:mockDB}
 assert.equal((await send()).status,503);assert.equal((await send(env,'https://elsewhere.test')).status,403)

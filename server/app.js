@@ -54,7 +54,7 @@ async function feedback(req,db){
  return json({id},201)
 }
 function ready(env){
- return !!(env.SARVAM_API_KEY?.trim()&&env.DB&&(env.LOCAL_RUNNER===true||(env.SUNO_ACCESS_CODE?.trim().length>=16&&env.SUNO_ACCESS_CODE!==env.SARVAM_API_KEY)))
+ return !!(env.SARVAM_API_KEY?.trim()&&env.DB&&(env.LOCAL_RUNNER===true||env.SUNO_OPEN_DEMO==='true'||(env.SUNO_ACCESS_CODE?.trim().length>=16&&env.SUNO_ACCESS_CODE!==env.SARVAM_API_KEY)))
 }
 async function api(req,env,path){
  if(path==='/api/status'&&req.method==='GET')return json({live:ready(env),locked:ready(env)&&!!env.SUNO_ACCESS_CODE,feedback:!!env.DB})

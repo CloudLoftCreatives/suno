@@ -36,6 +36,7 @@ export default async function handler(req,res){
   const env={
    DB:getDB(),
    LOCAL_RUNNER:false,
+   SUNO_OPEN_DEMO:process.env.SUNO_OPEN_DEMO,
    SARVAM_API_KEY:process.env.SARVAM_API_KEY,
    SUNO_ACCESS_CODE:process.env.SUNO_ACCESS_CODE
   }
