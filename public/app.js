@@ -4,7 +4,7 @@ const notes=[
 ["Please take your evening medicine after dinner and drink warm water.", "অনুগ্রহ করে রাতের খাবারের পর সন্ধ্যার ওষুধ খেয়ে নেবেন এবং হালকা গরম জল খাবেন।", "Please take your evening medicine after dinner and drink warm water.", "કૃપા કરીને રાત્રિભોજન પછી તમારી સાંજની દવા લો અને હુંફાળું પાણી પીવો.", "कृपया रात के खाने के बाद अपनी शाम की दवा लें और गर्म पानी पिएं।", "ದಯವಿಟ್ಟು ರಾತ್ರಿ ಊಟದ ನಂತರ ಸಂಜೆಯ ಔಷಧಿಯನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ ಮತ್ತು ಬೆಚ್ಚಗಿನ ನೀರು ಕುಡಿಯಿರಿ.", "ദയവായി രാത്രി ഭക്ഷണത്തിന് ശേഷം വൈകുന്നേരത്തെ മരുന്ന് കഴിക്കുകയും ചെറുചൂടുവെള്ളം കുടിക്കുകയും ചെയ്യുക.", "कृपया रात्रीच्या जेवणानंतर संध्याकाळचे औषध घ्या आणि कोमट पाणी प्या.", "ଦୟାକରି ରାତି ଖାଇବା ପରେ ସନ୍ଧ୍ୟାର ଔଷଧ ଖାଆନ୍ତୁ ଏବଂ ଉଷୁମ ପାଣି ପିଅନ୍ତୁ।", "ਕਿਰਪਾ ਕਰਕੇ ਰਾਤ ਦੇ ਖਾਣੇ ਤੋਂ ਬਾਅਦ ਆਪਣੀ ਸ਼ਾਮ ਦੀ ਦਵਾਈ ਲਓ ਅਤੇ ਕੋਸਾ ਪਾਣੀ ਪੀਓ।", "தயவுசெய்து இரவு உணவிற்குப் பிறகு மாலை மருந்தை எடுத்துக்கொண்டு வெதுவெதுப்பான தண்ணீர் குடிக்கவும்.", "దయచేసి రాత్రి భోజనం తర్వాత మీ సాయంత్రం మందు వేసుకొని గోరువెచ్చని నీరు త్రాగండి.", "অনুগ্ৰহ কৰি ৰাতিৰ আহাৰৰ পিছত সন্ধিয়াৰ ঔষধ খাব আৰু কুহুমীয়া গৰম পানী খাব।", "अनानै मोनाबिलि जानायनि उनाव गावनि बेरामनि मुलिखौ जा आरो गुदुं दै लों।", "कृपा करियै रात दे खाने दे बाद अपनी शाम दी दवाई खाओ ते कोसा पानी पिओ।", "مهربٲنی کٔرِتھ کھیوٚو شامُک دَوا راتہِ کھٮ۪نہٕ پتہٕ تہٕ چیوٚو گَرَم آب۔", "कृपा करून रातीच्या जेवणां उपरांत सांजेचें वखद घेयात आनी कोमट उदक पियात.", "कृपा कऽ कऽ रातिक भोजन केर बाद साँझक दबाइ खाउ आ हल्का गरम पानि पीउ।", "ꯆꯥꯅꯕꯤꯗꯨꯅꯥ ꯅꯨꯃꯤꯗꯥꯡꯒꯤ ꯆꯥꯛ ꯆꯥꯔꯕꯥ ꯃꯇꯨꯡꯗꯥ ꯅꯨꯃꯤꯠ ꯌꯨꯡꯕꯒꯤ ꯍꯤꯗꯥꯛ ꯆꯥꯕꯤꯌꯨ ꯑꯃꯁꯨꯡ ꯑꯁꯥꯕꯥ ꯏꯁꯤꯡ ꯊꯛꯄꯤꯌꯨ꯫", "कृपया बेलुकाको खाना पछि साँझको औषधि खानुहोस् र मनतातो पानी पिउनुहोस्।", "कृपया रात्रिभोजनानन्तरं सायंकालिकम् औषधं सेवतां कोष्णं जलं च पिबतु।", "ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱧᱤᱫᱟᱹ ᱫᱟᱠᱟ ᱡᱚᱢ ᱛᱟᱭᱚᱢ ᱟᱹᱭᱩᱵ ᱨᱟᱱ ᱡᱚᱢ ᱢᱮ ᱟᱨ ᱞᱚᱞᱚ ᱫᱟᱜ ᱧᱩᱭ ᱢᱮ।", "مهرباني ڪري رات جي ماني کان پوءِ شام جي دوا کائو ۽ نيم گرم پاڻي پيئو.", "براہ کرم رات کے کھانے کے بعد شام کی دوا لے لیں اور نیم گرم پانی پی لیں۔"],
 ["The parent teacher meeting is on Saturday at 10 am in Room 4.", "অভিভাবক-শিক্ষক সভা শনিবার সকাল ১০টায় ৪ নম্বর ঘরে অনুষ্ঠিত হবে।", "The parent teacher meeting is on Saturday at 10 am in Room 4.", "વાલી-શિક્ષક મીટિંગ શનિવારે સવારે ૧૦ વાગ્યે રૂમ નંબર ૪ માં છે.", "अभिभावक-शिक्षक बैठक शनिवार को सुबह 10 बजे कमरा नंबर 4 में है।", "ಪೋಷಕರು ಮತ್ತು ಶಿಕ್ಷಕರ ಸಭೆಯು ಶನಿವಾರ ಬೆಳಿಗ್ಗೆ ೧೦ ಗಂಟೆಗೆ ಕೊಠಡಿ ೪ ರಲ್ಲಿ ನಡೆಯಲಿದೆ.", "രക്ഷാകർത്തൃ-അധ്യാപക യോഗം ശനിയാഴ്ച രാവിലെ 10 മണിക്ക് റൂം 4-ൽ ആണ്.", "पालक-शिक्षक सभा शनिवारी सकाळी १० वाजता खोली क्रमांक ४ मध्ये आहे.", "ଅଭିଭାବକ-ଶିକ୍ଷକ ବୈଠକ ଶନିବାର ସକାଳ ୧୦ଟାରେ ରୁମ୍ ନମ୍ବର ୪ରେ ଅଛି।", "ਮਾਪੇ-ਅਧਿਆਪਕ ਮੀਟਿੰਗ ਸ਼ਨੀਵਾਰ ਸਵੇਰੇ 10 ਵਜੇ ਕਮਰਾ ਨੰਬਰ 4 ਵਿੱਚ ਹੈ।", "பெற்றோர் ஆசிரியர் சந்திப்பு சனிக்கிழமை காலை 10 மணிக்கு அறை எண் 4 இல் நடைபெறும்.", "తల్లిదండ్రుల ఉపాధ్యాయ సమావేశం శనివారం ఉదయం 10 గంటలకు గది నంబర్ 4లో జరుగుతుంది.", "অভিভাৱক-শিক্ষকৰ সভা শনিবাৰে পুৱা ১০ বজাত ৪ নম্বৰ কোঠাত অনুষ্ঠিত হ’ব।", "बिमा-बिफा आरो फोरोंगिरिनि जथुमआ सुनिबार फुंनि १० रिंगायाव खथा नम्बर ४ आव जागोन।", "माता-पिता ते अध्यापक मीटिंग शनिवार सवेरे 10 बजे कमरा नंबर 4 च ऐ।", "والدین تہٕ اُستادَن ہُنٛد میٹِنٛگ چھُ بٹوارِ صُبح ۱۰ بجے کمرہ نمبر ۴ منز۔", "पालक-शिक्षक बसका शेनवारा सकाळीं १० वरांचेर कूड ४ हांगा आसा.", "माता-पिता आ शिक्षक केर बैठक शनिदिन भोरे १० बजे कमरा संख्या ४ मे अछि।", "ꯃꯃꯥ-ꯃꯄꯥ ꯑꯃꯁꯨꯡ ꯑꯣꯖꯥꯒꯤ ꯃꯤꯐꯝ ꯊꯥꯡꯖ ꯑꯌꯨꯛ ꯄꯨꯡ ꯱꯰ ꯗꯥ ꯀꯥ ꯃꯁꯤꯡ ꯴ ꯗꯥ ꯂꯩꯒꯅꯤ꯫", "अभिभावक-शिक्षक बैठक शनिबार बिहान १० बजे कोठा नम्बर ४ मा हुनेछ।", "अभिभावक-शिक्षक-सभा शनिवासरे प्रातः दशवादने चतुर्थकक्षे भविष्यति।", "ᱟᱭᱳ-ᱵᱟᱵᱟ ᱟᱨ ᱢᱟᱪᱮᱛ ᱫᱩᱯᱲᱩᱵ ᱫᱚ ᱥᱩᱱᱩᱢ ᱢᱟᱦᱟᱸ ᱥᱮᱛᱟᱜ ᱑᱐ ᱴᱟᱲᱟᱝ ᱨᱮ ᱔ ᱱᱚᱢᱵᱚᱨ ᱠᱟᱹᱢᱨᱟᱹ ᱨᱮ ᱦᱩᱭᱩᱜᱼᱟ।", "والدين ۽ استادن جو گڏجاڻي ڇنڇر صبح 10 وڳي ڪمرو نمبر 4 ۾ آهي.", "والدین اور اساتذہ کی میٹنگ ہفتے کی صبح 10 بجے کمرہ نمبر 4 میں ہے۔"]
 ]
-let live=false,locked=false,epoch=0,mp3,mode='speak',recordedWav=null,transcribedOut=null,sttRecording=false,draftMsg='',pendingAction=null
+let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttRecording=false,draftMsg='',pendingAction=null
 /** Open the Apple-style access code dialog and remember the action to resume. */
 function showAccess(reason,error='',resume=null){
  if(resume!==null)pendingAction=resume
@@ -120,6 +120,11 @@ function setMode(next){
  $('chooseType').setAttribute('aria-pressed',mode==='type')
  $('speakBox').hidden=mode!=='speak'
  $('typeBox').hidden=mode!=='type'
+ if(resultMode&&resultMode!==mode){
+  $('result').hidden=$('player').hidden=$('shareTip').hidden=true
+  $('audio').pause();$('audio').removeAttribute('src')
+  if(!jobs.size)$('note').textContent=''
+ }
  if(mode==='speak'&&!sttRecording)$('sttBtn').hidden=!!recordedWav
  syncVoiceChoice()
  syncBelowCompose()
@@ -200,37 +205,95 @@ $('copyText').onclick=async()=>{
 }
 
 const threadUrls=[],turns=[]
-const SAVED_KEY='suno-saved-msgs'
+const SAVED_KEY='suno-saved-msgs',PAGE_SIZE=4
+let historyOpen=false,historyPage=1,searchMatches=null,searchScores=null
+const dayKey=ts=>{
+ const d=new Date(ts||Date.now())
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
+}
+const fmtStamp=ts=>{
+ if(!ts)return ''
+ const d=new Date(ts),today=dayKey(Date.now()),k=dayKey(ts)
+ const hm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+ if(k===today)return 'Today, '+hm
+ const yest=dayKey(Date.now()-86400000)
+ if(k===yest)return 'Yesterday, '+hm
+ return d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+hm
+}
 function loadSavedTurns(){
  try{
   const list=JSON.parse(localStorage.getItem(SAVED_KEY)||'[]')
-  if(Array.isArray(list))for(const it of list.slice(0,20))if(it?.targetText)turns.push({...it,id:it.id||('m'+Math.random().toString(36).slice(2,9))})
+  if(Array.isArray(list))for(const it of list.slice(0,50))if(it?.targetText)turns.push({...it,ts:it.ts||Date.now(),id:it.id||('m'+Math.random().toString(36).slice(2,9))})
  }catch{}
 }
 function persistTurns(){
  try{
-  const compact=turns.slice(0,20).map(({id,kind,lang,sourceText,targetText,category,sig})=>({id,kind,lang,sourceText,targetText,category,sig}))
+  const compact=turns.slice(0,50).map(({id,ts,kind,lang,sourceText,targetText,category,sig})=>({id,ts,kind,lang,sourceText,targetText,category,sig}))
   localStorage.setItem(SAVED_KEY,JSON.stringify(compact))
  }catch{}
 }
 loadSavedTurns()
-function visibleTurns(){
- const activeCur=turns[0]&&!$('result').hidden&&$('spoken').textContent===turns[0].targetText
- return activeCur?turns.slice(1):turns
+function syncDateOptions(){
+ const sel=$('historyDate')
+ if(!sel||typeof document.createElement!=='function')return
+ const prev=sel.value||'all'
+ const days=[...new Set(turns.map(t=>dayKey(t.ts)))]
+ sel.textContent=''
+ const add=(v,lbl)=>{const o=document.createElement('option');o.value=v;o.textContent=lbl;sel.append(o)}
+ add('all','All dates')
+ add('today','Today')
+ add('7d','Last 7 days')
+ const today=dayKey(Date.now()),yest=dayKey(Date.now()-86400000)
+ for(const k of days){
+  if(k===today||k===yest)continue
+  const [y,m,d]=k.split('-').map(Number)
+  add(k,new Date(y,m-1,d).toLocaleDateString([],{month:'short',day:'numeric'}))
+ }
+ sel.value=[...sel.options].some(o=>o.value===prev)?prev:'all'
+ if(typeof syncSunoSelect==='function')syncSunoSelect(sel)
 }
-function renderTurnList(list,scores=null){
+function filteredTurns(){
+ const base=searchMatches||turns
+ const f=$('historyDate')?.value||'all'
+ if(f==='all')return base
+ if(f==='today'){const tk=dayKey(Date.now());return base.filter(t=>dayKey(t.ts)===tk)}
+ if(f==='7d'){const cut=Date.now()-7*86400000;return base.filter(t=>(t.ts||0)>=cut)}
+ return base.filter(t=>dayKey(t.ts)===f)
+}
+function setHistoryOpen(open){
+ historyOpen=Boolean(open)
+ $('historyBody').hidden=!historyOpen
+ $('historyToggle')?.setAttribute('aria-expanded',String(historyOpen))
+ if($('historyToggleLabel'))$('historyToggleLabel').textContent=historyOpen?'Hide':'View'
+ if(historyOpen){syncDateOptions();renderTurnList()}
+}
+function renderTurnList(){
  if(typeof document.createElement!=='function'||typeof $('threadList')?.append!=='function')return
  while(threadUrls.length)URL.revokeObjectURL(threadUrls.pop())
- if(!list.length){$('thread').hidden=true;$('threadList').textContent='';return}
- if($('searchWrap'))$('searchWrap').hidden=list.length<2&&!scores&&!$('searchQuery')?.value.trim()
+ $('thread').hidden=!turns.length
+ if($('historyCount'))$('historyCount').textContent=String(turns.length)
+ if(!turns.length){$('threadList').textContent='';return}
+ syncDateOptions()
+ const list=filteredTurns()
+ const totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE))
+ if(historyPage>totalPages)historyPage=totalPages
+ if(historyPage<1)historyPage=1
+ const pageItems=list.slice((historyPage-1)*PAGE_SIZE,historyPage*PAGE_SIZE)
  $('threadList').textContent=''
- for(const t of list.slice(0,12)){
+ if(!pageItems.length){
+  const empty=document.createElement('p')
+  empty.className='hint'
+  empty.textContent='No messages match this date or search.'
+  $('threadList').append(empty)
+ }
+ for(const t of pageItems){
   const item=document.createElement('div')
   item.className='turn '+t.kind
   const head=document.createElement('div')
   head.className='turn-head'
   const meta=document.createElement('small')
-  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+(t.kind==='voice-in'?(say('speak')||'Voice'):(say('type')||'Text'))
+  const stamp=fmtStamp(t.ts)
+  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+(t.kind==='voice-in'?(say('speak')||'Voice'):(say('type')||'Text'))+(stamp?' · '+stamp:'')
   head.append(meta)
   const badges=document.createElement('div')
   badges.className='pair'
@@ -240,7 +303,7 @@ function renderTurnList(list,scores=null){
    cat.textContent=t.category
    badges.append(cat)
   }
-  const sc=scores?.get(t.id)
+  const sc=searchScores?.get(t.id)
   if(typeof sc==='number'){
    const sp=document.createElement('span')
    sp.className='score-pill'
@@ -283,9 +346,18 @@ function renderTurnList(list,scores=null){
   item.append(act)
   $('threadList').append(item)
  }
- $('thread').hidden=false
+ if($('historyPager')){
+  $('historyPager').hidden=list.length<=PAGE_SIZE
+  $('historyPage').textContent='Page '+historyPage+' of '+totalPages+' ('+list.length+')'
+  $('historyPrev').disabled=historyPage<=1
+  $('historyNext').disabled=historyPage>=totalPages
+ }
 }
-renderTurnList(visibleTurns())
+renderTurnList()
+$('historyToggle').onclick=()=>setHistoryOpen(!historyOpen)
+$('historyDate').onchange=()=>{historyPage=1;renderTurnList()}
+$('historyPrev').onclick=()=>{if(historyPage>1){historyPage--;renderTurnList()}}
+$('historyNext').onclick=()=>{historyPage++;renderTurnList()}
 function shareBlob(blob,url){
  return async()=>{
   try{
@@ -303,21 +375,24 @@ function shareBlob(blob,url){
 function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  const sig=kind+'|'+lang+'|'+targetText
  if(turns[0]?.sig===sig)return turns[0]
- const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind,lang,sourceText,targetText,audioBlob,sampleUrl,sig}
+ const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),kind,lang,sourceText,targetText,audioBlob,sampleUrl,sig}
  turns.unshift(entry)
- if(turns.length>20)turns.length=20
+ if(turns.length>50)turns.length=50
+ historyPage=1
  persistTurns()
- renderTurnList(visibleTurns())
+ renderTurnList()
  return entry
 }
 $('clearThread').onclick=()=>{
  while(threadUrls.length)URL.revokeObjectURL(threadUrls.pop())
  turns.length=0
+ searchMatches=null;searchScores=null;historyPage=1
  persistTurns()
  $('searchQuery').value=''
  $('searchStatus').hidden=true
  $('searchReset').hidden=true
  $('threadList').textContent=''
+ setHistoryOpen(false)
  $('thread').hidden=true
 }
 function showPrism(cat,urgent){
@@ -338,13 +413,13 @@ async function runPrism(text,turnEntry){
   const v=await r.json()
   if(v.category){
    showPrism(v.category,v.urgent)
-   if(turnEntry){turnEntry.category=v.urgent?'urgent':v.category;persistTurns();renderTurnList(visibleTurns())}
+   if(turnEntry){turnEntry.category=v.urgent?'urgent':v.category;persistTurns();renderTurnList()}
   }
  }catch{}
 }
 async function runSemanticSearch(){
  const q=$('searchQuery').value.trim()
- if(!q){$('searchReset').hidden=true;$('searchStatus').hidden=true;renderTurnList(visibleTurns());return}
+ if(!q){searchMatches=null;searchScores=null;historyPage=1;$('searchReset').hidden=true;$('searchStatus').hidden=true;renderTurnList();return}
  if(!turns.length)return
  if(live&&locked&&!$('pass').value.trim()){
   showAccess('Enter your access code to continue.','',()=>runSemanticSearch())
@@ -352,10 +427,11 @@ async function runSemanticSearch(){
  }
  if(!live){
   const ql=q.toLowerCase()
-  const filtered=turns.filter(t=>(t.targetText+' '+(t.sourceText||'')).toLowerCase().includes(ql))
-  $('searchStatus').textContent='Showing text matches ('+filtered.length+'). Connect a Sarvam API key for AI meaning search.'
+  searchMatches=turns.filter(t=>(t.targetText+' '+(t.sourceText||'')).toLowerCase().includes(ql))
+  searchScores=null;historyPage=1
+  $('searchStatus').textContent='Showing '+searchMatches.length+' match(es). Connect a Sarvam API key for AI meaning search.'
   $('searchStatus').hidden=false;$('searchReset').hidden=false
-  renderTurnList(filtered)
+  renderTurnList()
   return
  }
  $('searchBtn').disabled=true
@@ -363,24 +439,26 @@ async function runSemanticSearch(){
  $('searchStatus').hidden=false
  try{
   const headers={'Content-Type':'application/json',...(locked?{'x-suno-code':$('pass').value.trim()}:{})}
-  const r=await fetch('/api/search',{method:'POST',headers,body:JSON.stringify({query:q,items:turns.slice(0,20).map(t=>({id:t.id,text:(t.sourceText?t.sourceText+' | ':'')+t.targetText}))})})
+  const r=await fetch('/api/search',{method:'POST',headers,body:JSON.stringify({query:q,items:turns.slice(0,25).map(t=>({id:t.id,text:(t.sourceText?t.sourceText+' | ':'')+t.targetText}))})})
   const v=await r.json()
   if(r.status===401){$('pass').value='';showAccess('Enter your access code to continue.','Invalid access code.',()=>runSemanticSearch());return}
   if(!r.ok)throw Error(v.error||'Search failed.')
-  const scores=new Map((v.matches||[]).map(m=>[m.id,m.score]))
+  searchScores=new Map((v.matches||[]).map(m=>[m.id,m.score]))
   const ranked=(v.matches||[]).filter(m=>m.score>=25).map(m=>turns.find(t=>t.id===m.id)).filter(Boolean)
-  const list=ranked.length?ranked:(v.matches||[]).slice(0,3).map(m=>turns.find(t=>t.id===m.id)).filter(Boolean)
-  $('searchStatus').textContent='Ranked '+list.length+' message(s) by meaning.'
+  searchMatches=ranked.length?ranked:(v.matches||[]).slice(0,3).map(m=>turns.find(t=>t.id===m.id)).filter(Boolean)
+  historyPage=1
+  $('searchStatus').textContent='Ranked '+searchMatches.length+' message(s) by meaning.'
   $('searchReset').hidden=false
-  renderTurnList(list,scores)
+  renderTurnList()
  }catch(e){
   $('searchStatus').textContent=e.message
  }finally{$('searchBtn').disabled=false}
 }
 $('searchBtn').onclick=runSemanticSearch
-$('searchReset').onclick=()=>{$('searchQuery').value='';$('searchStatus').hidden=true;$('searchReset').hidden=true;renderTurnList(visibleTurns())}
+$('searchReset').onclick=()=>{searchMatches=null;searchScores=null;historyPage=1;$('searchQuery').value='';$('searchStatus').hidden=true;$('searchReset').hidden=true;renderTurnList()}
 $('searchQuery').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runSemanticSearch()}}
 function showTranslation(text,lang,label='Translation'){
+ resultMode=mode
  $('resultLabel').textContent=label
  $('prismBadge').hidden=true;$('prismBadge').textContent=''
  $('pipelineTag').textContent='';$('pipelineTag').hidden=true
@@ -432,6 +510,7 @@ function refresh(keepOutput=false){
  $('make').textContent=makeLabel()
  syncVoiceLabel()
  if(!keepOutput){
+  resultMode=null
   for(const job of jobs.values())job.ctrl.abort()
   jobs.clear()
   renderJobs()
