@@ -133,8 +133,6 @@ $('chooseSpeak').onclick=()=>{
  if(sttRecording){stopStt();return}
  if($('msg').value){draftMsg=$('msg').value;$('msg').value=''}
  setMode('speak')
- if(!locked||$('pass').value.trim())startStt()
- else showAccess('Enter your access code to continue.','',()=>startStt())
 }
 $('chooseType').onclick=()=>{
  if(sttRecording)stopStt()
@@ -805,10 +803,6 @@ $('sttAgain').onclick=()=>{
 }
 async function startStt(){
  if(sttRecording){stopStt();return}
- if(live&&locked&&!$('pass').value.trim()){
-  showAccess('Enter your access code to continue.','',()=>startStt())
-  return
- }
  $('note').textContent=''
  let stream
  try{
@@ -831,6 +825,7 @@ async function startStt(){
     $('sttAgain').hidden=false
     $('speakBox').hidden=false
     if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
+    if(locked&&!$('pass').value.trim()){$('note').textContent='Recording ready. Tap '+makeLabel().replace(' ▶','')+' to continue.';return}
     $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
     const v=await transcribeWav(wav)
     if(voiceMode()!=='text')await generateSpeechFor(v.translated,$('lang').value,'ready')
