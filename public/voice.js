@@ -2,7 +2,8 @@ let clip,media,timer,take
 const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
 function stop(){$('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);if(media?.state==='recording')media.stop();media?.stream.getTracks().forEach(t=>t.stop())}
-$('consent').onchange=()=>{$('loadVoice').disabled=$('record').disabled=!$('consent').checked;if(!$('consent').checked)$('remove').click()}
+$('consent').onchange=()=>{$('loadVoice').disabled=$('record').disabled=!$('consent').checked;if($('consent').checked)$('recStatus').textContent='Ready. Tap Record 12 seconds (or load a saved profile).';else{$('remove').click();$('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'}}
+if(!$('consent').checked)$('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'
 function resetClip(){if($('persistRow'))$('persistRow').hidden=true;if(take)URL.revokeObjectURL(take);take=null;clip=null;$('sample').removeAttribute('src');$('sample').hidden=$('use').hidden=$('remove').hidden=true;if(!standalone)choose()}
 $('remove').onclick=()=>{stop();resetClip();$('recStatus').textContent='Recording removed.'}
 $('use').onclick=async()=>{if(standalone){

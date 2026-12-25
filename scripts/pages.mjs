@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 const view=name=>readFileSync('views/'+name+'.html','utf8').trim()
 const titles={
  home:['Home','Your words, their language.','Translate messages into 22 Indian languages and English, with two-way AI speech and voice cloning in 12 languages.'],
- playground:['Playground','Two-way voice & text studio','Type, paste, or speak a message. Translate into 23 languages with AI speech or voice-to-text.'],
+ playground:['Voice studio','Two-way voice & text studio','Type, paste, or speak a message. Translate into 23 languages with AI speech or voice-to-text.'],
  'my-voice':['My voice','A voice they know','Record a 12-second sample in your regional language to create named local voice profiles.'],
  languages:['Languages','Find any Indian language','23 text languages. 11 languages with standard speech. My voice adds Assamese.'],
  families:['Use cases','Speak across every state','Built for families, elders, clinics, schools, and local businesses communicating across languages.'],

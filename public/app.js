@@ -50,6 +50,7 @@ function showTranslation(text,lang,label='Ready to share',pipeline=''){
 
 function refresh(){
  pending?.abort();$('cancel').hidden=true;$('shareTip').hidden=true;epoch++;$('make').disabled=false;$('make').textContent=live?($('voice').selectedIndex===2?'Translate text':'Create voice message ▶'):'Preview translation'
+ $('manageVoice').hidden=$('voice').selectedIndex!==1
  $('resultLabel').textContent='Ready to share'
  $('result').hidden=$('player').hidden=true;$('audio').pause();$('audio').removeAttribute('src')
  if(mp3)URL.revokeObjectURL(mp3)
@@ -126,6 +127,7 @@ $('make').onclick=async()=>{
 $('rate').onchange=()=>$('audio').playbackRate=Number($('rate').value)
 
 $('voice').onchange=()=>{refresh();if($('voice').selectedIndex===1&&!clip)$('modal').showModal()}
+$('manageVoice').onclick=()=>$('modal').showModal()
 $('modal').querySelector('.close').onclick=()=>$('modal').close()
 $('modal').onclose=()=>{stop();if(!clip&&$('voice').selectedIndex===1)choose()}
 

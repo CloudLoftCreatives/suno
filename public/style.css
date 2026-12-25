@@ -168,7 +168,9 @@ dialog .pill,.sheet .pill{white-space:normal}
 .quick{text-align:center;scroll-margin-top:90px;margin-top:clamp(24px,4vw,58px)}.quick h2{font-size:clamp(36px,4vw,54px);margin:0 0 26px}.quick .studio{margin-top:0}.quick .sheet #note{font-size:15px;color:#525970}.quick>.hint{margin-top:18px}.hero .pair{position:relative;z-index:1}
 .advanced{padding:0;border:0;margin:0 0 12px}
 .advanced summary{font-size:15px;color:#3e5693}
-#access{display:block;margin:10px 0}
+#access{display:block;margin:10px 0 14px;background:#f5f8ff;border:1px solid #d5e0f7;border-radius:14px;padding:12px 14px;font-weight:600;color:#273b73}
+#access small{font-weight:500;text-transform:none;letter-spacing:0;color:#526186}
+#manageVoice{min-height:50px}
 #pass{display:block;width:100%;font:inherit;border-radius:12px;border:1px solid var(--rule);padding:12px;margin-top:6px}
 #thanks{overflow-wrap:anywhere}
 #result:focus{outline:0}
