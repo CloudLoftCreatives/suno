@@ -6,7 +6,7 @@ const get=(path,opts)=>app.fetch(new Request(new URL(path,root),opts),{})
 const read=async path=>(await get(path)).text()
 const xml=await read('/sitemap.xml')
 const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
-assert.equal(urls.length,14)
+assert.equal(urls.length,13)
 assert((await read('/robots.txt')).includes(root+'/sitemap.xml'))
 const titles=new Set()
 let links=0
@@ -33,7 +33,6 @@ for(const url of urls){
  const scripts=[...html.matchAll(/<script src="(.*?)"/g)].map(m=>m[1])
  const context=vm.createContext({})
  for(const src of scripts)new vm.Script(await read(src))
- if(url.endsWith('/demo'))continue
  const node=()=>({selectedIndex:0,textContent:'',value:'',dataset:{},options:[{},{},{}],classList:{toggle(){},contains(){return false}},setAttribute(){},removeAttribute(){},pause(){},focus(){},querySelector(){return node()},addEventListener(){}})
  const nodes=Object.fromEntries(names.map(name=>[name,node()]))
  const document={getElementById:id=>nodes[id]||null,body:node(),addEventListener(){},querySelector:node,querySelectorAll:()=>[]}

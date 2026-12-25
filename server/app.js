@@ -509,7 +509,7 @@ export default {async fetch(req,env){
   }
  }
  const url=new URL(req.url)
- const aliases={'/index.html':'/','/school.html':'/demo','/guide.html':'/docs','/studio':'/playground','/faq':'/help','/favicon.ico':'/favicon.svg'}
+ const aliases={'/index.html':'/','/guide.html':'/docs','/studio':'/playground','/faq':'/help','/favicon.ico':'/favicon.svg'}
  const clean=path.replace(/\/+$/,'')||'/'
  const canonical=aliases[clean]||clean
  if(canonical!==path&&assets.has(canonical))return Response.redirect(url.origin+canonical+url.search,308)

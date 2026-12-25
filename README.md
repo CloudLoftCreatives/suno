@@ -71,9 +71,9 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 - **Video Dubbing (`/suite?tool=dub`):** Upload short clips (`.mp4`, `.webm`, `.mov`, `.mp3`, `.wav`, `.m4a`) with progress tracking to export dubbed video, audio, and `.srt` subtitles with voice cloning.
 - **Voice Agent (`/suite?tool=agent`):** Interactive call/chat assistant with `Talk (15s)` PCM recording, preset quick queries, multi-turn history, speaker & language choice, and Sarvam Realtime WebSocket (`wss://api.sarvam.ai/text-to-speech/ws`) TTS synthesis with automatic REST fallback.
 
-### 6. Website Embed, School Demo, Guides & Mobile Optimization
-- **1-Line Embed Widget (`/developers`, `/docs`, `public/widget.js`, `/demo`):** Any website can add `<script src="https://suno-voice.vercel.app/widget.js" data-target="#notice"></script>` to attach a **Listen with Suno** button that opens pre-filled speech generation in Suno (demonstrated cross-origin at `/demo` on `http://localhost:4174`).
-- **Pages Across the Site:** `/` (Home + Studio), `/playground` (Full Studio + History), `/my-voice` (Voice Library), `/suite` (4-Tool AI Suite), `/languages` (Interactive 23-Language Directory), `/families` (Use Cases & WhatsApp Workflow), `/developers` (Interactive Snippet Builder), `/docs` (Integration & WhatsApp Business Cloud API Roadmap `/docs#whatsapp`), `/demo` (Neem Grove School Demo), `/help`, `/feedback`, `/privacy`, `/terms`, `/sitemap`.
+### 6. Website Embed, Guides & Mobile Optimization
+- **1-Line Embed Widget (`/developers`, `/docs`, `public/widget.js`):** Any website can add `<script src="https://suno-voice.vercel.app/widget.js" data-target="#notice"></script>` to attach a **Listen with Suno** button that opens pre-filled speech generation in Suno.
+- **Pages Across the Site:** `/` (Home + Studio), `/playground` (Full Studio + History), `/my-voice` (Voice Library), `/suite` (4-Tool AI Suite), `/languages` (Interactive 23-Language Directory), `/families` (Use Cases & WhatsApp Workflow), `/developers` (Interactive Snippet Builder), `/docs` (Integration & WhatsApp Business Cloud API Roadmap `/docs#whatsapp`), `/help`, `/feedback`, `/privacy`, `/terms`, `/sitemap`.
 - **Responsive Mobile & Tablet UI:** Optimized across `360px`–`1120px` phones and iPads with responsive header drawer (`max-width: 1120px`), portrait-tablet composer wrapping, right-edge clamped custom dropdowns, `16px` mobile inputs to prevent iOS zoom, and `touch-action: manipulation`.
 
 ---
@@ -83,7 +83,7 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 1. Visit **https://suno-voice.vercel.app/** (or **/playground**): switch **App language**, tap **Hear guide**, or switch between **Speak** and **Text**.
 2. Tap **Create audio ▶** (or **Translate**), enter the demo access code once (unlocked for 30 minutes across the session), listen/adjust speed (`0.5×`–`1.5×`), and test **Share audio** / **Download audio**.
 3. Open **Message history** below the composer to replay saved audio or search past messages by meaning (`"medicine"`).
-4. Visit **/my-voice** to record and manage local 12-second cloned voices, **/suite** to test Document AI, Document Translation, Video Dubbing, and Voice Agent, and **/developers** + **/demo** to test the 1-line website embed.
+4. Visit **/my-voice** to record and manage local 12-second cloned voices, **/suite** to test Document AI, Document Translation, Video Dubbing, and Voice Agent, and **/developers** to build and test the 1-line website embed.
 
 ---
 
@@ -96,9 +96,9 @@ npm test
 npm start
 ```
 
-- **Local servers:** Suno starts on `http://localhost:4173` and the cross-origin school portal demo starts on `http://localhost:4174`.
+- **Local server:** Suno runs on `http://localhost:4173`.
 - **Environment variables:** First run initializes `.env` from `.env.example`. Set `SARVAM_API_KEY` from https://dashboard.sarvam.ai/. Leave `SUNO_ACCESS_CODE` blank locally to run unlocked, or set a 16+ character secret to enforce the demo lock dialog (`SUNO_OPEN_DEMO=true` allows open public deployments without an access code). Never commit `.env`.
-- **Test coverage (`npm test`):** Builds `dist/server/index.js`, validates the ESM bundle, checks all 14 HTML routes & 560+ links/assets, verifies 23 translation / 11 standard / 12 personal-voice API combinations, tests all AI Suite flows (Dictate, Prism, Embeddings, Document AI, Document Translation, Dubbing, Voice Agent), checks `widget.js` cross-origin handoff, and enforces security invariants (`401`/`403`/`413`/`415`/`429` quotas, WAV header checks, SQLite feedback persistence).
+- **Test coverage (`npm test`):** Builds `dist/server/index.js`, validates the ESM bundle, checks all 13 HTML routes & 550+ links/assets, verifies 23 translation / 11 standard / 12 personal-voice API combinations, tests all AI Suite flows (Dictate, Prism, Embeddings, Document AI, Document Translation, Dubbing, Voice Agent), checks `widget.js` handoff, and enforces security invariants (`401`/`403`/`413`/`415`/`429` quotas, WAV header checks, SQLite feedback persistence).
 
 ---
 

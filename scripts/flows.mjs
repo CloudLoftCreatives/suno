@@ -4,7 +4,7 @@ import app from '../dist/server/index.js'
 import vm from 'node:vm'
 const origin='https://demo.test'
 const request=(path,init)=>app.fetch(new Request(origin+path,init),{SARVAM_API_KEY:'dummy',DB:mockDB,LOCAL_RUNNER:true})
-for(const path of ['/demo','/docs','/playground','/families','/developers','/privacy','/my-voice','/feedback','/site.js'])assert.equal((await request(path)).status,200)
+for(const path of ['/docs','/playground','/families','/developers','/privacy','/my-voice','/feedback','/site.js'])assert.equal((await request(path)).status,200)
 let button,opened
 const document={currentScript:{src:origin+'/widget.js',dataset:{target:'#meeting',lang:'hi'},after:b=>button=b},createElement:()=>({style:{}}),querySelector:s=>s==='#meeting'?{innerText:'Saturday at 10 am'}:null}
 vm.runInNewContext(await (await request('/widget.js')).text(),{document,URL,URLSearchParams,window:{open:url=>opened=new URL(url)}})

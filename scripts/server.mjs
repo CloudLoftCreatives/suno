@@ -8,11 +8,7 @@ const port=Number(process.env.PORT||4173)
 const prod=process.env.NODE_ENV==='production'||!!process.env.HOST
 const hostBind=process.env.HOST||(prod?'0.0.0.0':'127.0.0.1')
 const origin=process.env.PUBLIC_ORIGIN||'http://localhost:'+port
-const school=readFileSync('public/school.html','utf8').replaceAll('src="/widget.js"', 'src="'+origin+'/widget.js"').replaceAll('href="/docs"', 'href="'+origin+'/docs"').replaceAll('href="/developers"', 'href="'+origin+'/developers"').replaceAll('href="/"', 'href="'+origin+'/"')
 const listen=(p,handler)=>http.createServer(handler).listen(p,hostBind,()=>console.log(prod?'Listening on '+hostBind+':'+p:'http://localhost:'+p))
-if(!prod){
- listen(port+1,(_,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','SAMEORIGIN');res.end(school)})
-}
 listen(port,async(req,res)=>{
  try{
  const host=req.headers.host
