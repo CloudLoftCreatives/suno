@@ -37,7 +37,7 @@ for(const url of urls){
  const node=()=>({selectedIndex:0,textContent:'',value:'',dataset:{},options:[{},{},{}],classList:{toggle(){},contains(){return false}},setAttribute(){},removeAttribute(){},pause(){},focus(){},querySelector(){return node()},addEventListener(){}})
  const nodes=Object.fromEntries(names.map(name=>[name,node()]))
  const document={getElementById:id=>nodes[id]||null,body:node(),addEventListener(){},querySelector:node,querySelectorAll:()=>[]}
- Object.assign(context,{document,navigator:{},location:new URL(url+'?lang=hi'),addEventListener(){},URLSearchParams,FormData,AbortController,File,atob,URL:{createObjectURL:()=>'blob:1',revokeObjectURL(){}},scrollY:0,fetch:async u=>u==='/api/status'?({json:async()=>({live:true,locked:false})}):({ok:true,status:200,headers:{get:()=>'sarvam-105b -> bulbul:v3'},json:async()=>({audio:'YWJj',translated:'माँ, कैसी हो?'})})})
+ Object.assign(context,{document,navigator:{},location:new URL(url+'?lang=hi'),addEventListener(){},URLSearchParams,scrollY:0,fetch:async()=>({json:async()=>({live:false})})})
  for(const src of scripts.filter(s=>!s.startsWith('/widget.js')))vm.runInContext(await read(src),context,{filename:src})
  if(url.endsWith('/playground')){
   assert.equal(nodes.lang.value,'hi')

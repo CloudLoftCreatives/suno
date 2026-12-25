@@ -6,7 +6,7 @@ const titles={
  'my-voice':['My voice','A voice they know','Record a 12-second sample in your regional language to unlock personal speech in 12 voice languages.'],
  languages:['Languages','23 text & 12 voice languages','Browse all 23 supported languages (22 Indian languages + English) and 12 AI voice languages.'],
  families:['Use cases','Speak across every state','Built for families, elders, clinics, schools, and local businesses communicating across 23 languages.'],
- developers:['Developers','Give your website a voice','Let visitors turn public text into a voice note in their preferred language.'],
+ developers:['Developers','Embed Suno on any website','Add a 1-line Listen button for 23 text and 12 voice languages, or connect the WhatsApp Business API.'],
  docs:['Integration guide','Listen with Suno','Embed a language and speech shortcut on your website with a single script.'],
  demo:['School demo','School notices','Try the Listen with Suno widget on a sample school website.'],
  help:['Help centre','How can we help?','Answers about language support, audio playback, voice recording and sharing.'],
