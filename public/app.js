@@ -144,6 +144,7 @@ function setMode(next){
  }
  if(mode==='speak'&&!sttRecording)$('sttBtn').hidden=!!recordedWav
  syncVoiceChoice()
+ syncMakeReady()
 }
 $('chooseSpeak').onclick=()=>{
  if(sttRecording){stopStt();return}
@@ -510,6 +511,9 @@ function renderJobs(){
  }
 }
 
+function syncMakeReady(){
+ $('make').disabled=mode==='speak'?(!recordedWav||sttRecording):!$('msg').value.trim()
+}
 function makeLabel(){
  return voiceMode()==='text'?(say('translate')||'Translate'):(say('createAudio')||'Create audio')+' ▶'
 }
@@ -518,7 +522,7 @@ function syncVoiceLabel(){
 }
 function refresh(keepOutput=false){
  epoch++
- $('make').disabled=false
+ syncMakeReady()
  $('make').textContent=makeLabel()
  syncVoiceLabel()
  if(!keepOutput){
@@ -758,6 +762,7 @@ function resetSpeakTile(){
  $('sttStopIco').hidden=true
  $('sttBtnLabel').textContent=say('speakSub')||'Record your message'
  $('sttBtn').hidden=!!recordedWav
+ syncMakeReady()
 }
 function stopStt(){
  clearInterval(sttTimer)
@@ -772,6 +777,7 @@ $('sttBtn').onclick=()=>{if(sttRecording)stopStt();else startStt()}
 $('sttAgain').onclick=()=>{
  recordedWav=null;transcribedOut=null
  $('sttAgain').hidden=true
+ syncMakeReady()
  startStt()
 }
 async function startStt(){
@@ -792,6 +798,7 @@ async function startStt(){
     $('note').textContent='Preparing recording…'
     const wav=await encodeMonoWav(new Blob(parts),{minSec:1,maxSec:25,sampleRate:16000})
     recordedWav=wav
+    syncMakeReady()
     if(sttUrl)URL.revokeObjectURL(sttUrl)
     sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
     $('liveCaption').hidden=true
@@ -804,11 +811,13 @@ async function startStt(){
     if(voiceMode()!=='text')await generateSpeechFor(v.translated,$('lang').value,'ready')
     else $('note').textContent=langName($('lang').value)+' ready.'
    }catch(e){
+    syncMakeReady()
     $('speakBox').hidden=mode!=='speak'
     $('note').textContent=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
    }
   }
   sttRecording=true
+  syncMakeReady()
   $('speakBox').hidden=false
   $('chooseSpeak').classList.toggle('recording',true)
   $('speakMicIco').hidden=false
