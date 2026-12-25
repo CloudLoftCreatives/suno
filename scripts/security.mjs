@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict'
+import app from '../dist/server/index.js'
+import {database} from './database.mjs'
+const DB=database(true)
+const env={DB,SARVAM_API_KEY:'fake-test',SUNO_ACCESS_CODE:'test-only-access-0000'}
+const origin='https://demo.test'
+const call=(path,init={},config=env)=>app.fetch(new Request(origin+path,init),config)
+const post=(body,headers={},path='/api/speak')=>call(path,{method:'POST',body,headers:{origin,...headers}})
+const form=new FormData()
+form.set('text','Hello');form.set('language','te');form.set('source','english')
+const access={'x-suno-code':env.SUNO_ACCESS_CODE}
+assert.equal((await (await call('/api/status',{}, {...env,SUNO_ACCESS_CODE:''})).json()).live,false)
+assert.equal((await post(form)).status,401)
+assert.equal((await post(form,{origin:'https://other.example'})).status,403)
+assert.equal((await post(form,{...access,'sec-fetch-site':'cross-site'})).status,403)
+assert.equal((await post('bad',access)).status,415)
+assert.equal((await post(form,{...access,'content-length':'5000000'})).status,413)
+form.append('language','hi');assert.equal((await post(form,access)).status,400)
+form.set('language','te');form.set('sample',new Blob(['bad'],{type:'audio/wav'}),'clip.wav');form.set('consent','yes')
+assert.equal((await post(form,access)).status,400)
+form.delete('sample');form.delete('consent')
+const submit=comments=>post(JSON.stringify({comments,language:'te',outcome:'Yes'}),{'content-type':'application/json'},'/api/feedback')
+assert.equal((await submit(' ')).status,400)
+assert.equal((await submit('x'.repeat(601))).status,400)
+const sent=await submit("I'd like a replay button.")
+assert.equal(sent.status,201)
+assert.equal(DB.feedback()[0].id,(await sent.json()).id)
+assert.equal((await call('/api/feedback')).status,405)
+assert.equal((await call('/.env')).status,404)
+assert.equal((await call('/.suno/private.sqlite')).status,404)
+const page=await call('/')
+assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'self'/)
+assert(!(await page.text()).includes(env.SARVAM_API_KEY))
+globalThis.fetch=async url=>Response.json(url.endsWith('/translate')?{translated_text:'hello'}:{audios:['test']})
+for(let i=0;i<12;i++)assert.equal((await post(form,access)).status,200)
+assert.equal((await post(form,access)).status,429)
+DB.close()
+console.log('Access, limits, WAV validation, origin checks, private paths and feedback persistence passed.')

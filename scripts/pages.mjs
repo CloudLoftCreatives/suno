@@ -1,0 +1,46 @@
+import {readFileSync} from 'node:fs'
+const view=name=>readFileSync('views/'+name+'.html','utf8').trim()
+const titles={
+ home:['Home','Your words, their language.','Translate family messages into 22 Indian languages and English, with AI voice notes in 12 languages.'],
+ playground:['Playground','Write a message for home','Type, paste or try an example. Choose how your family will receive it.'],
+ 'my-voice':['My voice','A voice they know','Make a 12-second recording to use for personal AI speech.'],
+ languages:['Languages','Find your family’s language','23 text languages. 11 languages with standard speech. My voice adds Assamese.'],
+ families:['For families','A little closer to home','Send a voice note in the language your family speaks, wherever you are.'],
+ developers:['Developers','Give your website a voice','Let visitors turn public text into a voice note in their preferred language.'],
+ docs:['Integration guide','Listen with Suno','Embed a language and speech shortcut on your website with a single script.'],
+ demo:['School demo','School notices','Try the Listen with Suno widget on a sample school website.'],
+ help:['Help centre','How can we help?','Answers about language support, audio playback, voice recording and sharing.'],
+ feedback:['Feedback','How did it go?','Tell the demo organiser what worked and what needs attention.'],
+ terms:['Terms of use','Terms of use','Please read these guidelines before sharing AI-generated speech.'],
+ privacy:['Privacy and consent','Your voice, your choice','See how Suno handles messages, recordings, storage and sharing.'],
+ sitemap:['Site map','Explore Suno','Every page, in one place.'],
+ '404':['Page not found','We lost that page','The address may have changed. Try the links below.']
+}
+const groups={'Product':['home','playground','my-voice','languages'],'Explore':['families','developers','docs','demo'],'Support':['help','feedback','privacy','terms','sitemap']}
+const url=name=>name==='home'?'/':'/'+name
+const link=(name,current,cls='')=>`<a href="${url(name)}" class="${cls}"${name===current?' aria-current="page"':''}>${titles[name][0]}</a>`
+const list=(current,map=false)=>Object.entries(groups).map(([key,items])=>`<div><small>${key}</small>${items.map(k=>link(k,current)+(map?'<p>'+titles[k][2]+'</p>':'')).join('')}</div>`).join('')
+const scripts={home:['app','voice'],playground:['app','voice'],'my-voice':['voice'],feedback:['feedback'],docs:['snippet'],developers:['snippet'],languages:['languages']}
+function render(name){
+ const [label,heading,desc]=titles[name],home=name==='home'
+ const body=name==='sitemap'?'<div class="map">'+list(name,true)+'</div>':name==='404'?'<div class="pair"><a class="pill dark" href="/">Go home</a>'+link('sitemap',name,'pill')+'</div>':view(name)
+ const title=home?'Suno — '+heading:label+' · Suno'
+ const path=url(name)
+ return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#fffaf7">
+<link rel="icon" href="/favicon.svg"><link rel="canonical" href="__BASE__${path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="__BASE__/family.webp"><meta property="og:url" content="__BASE__${path}"><meta property="og:type" content="website">
+<link rel="stylesheet" href="/style.css">${home?'<link rel="preload" href="/family.webp" as="image">':''}
+</head><body class="page-${name}"><a class="skip" href="#main">Skip to content</a>
+${home?'<div class="announcement"><span>✦</span>22 Indian languages + English <a href="/languages">Explore all →</a><span>✦</span></div>':''}
+<header><div class="bar">${view('logo')}
+<nav id="nav" aria-label="Main">${['families','languages','developers','docs','help'].map(k=>link(k,name)).join('')}${link('playground',name,'mobile')}${link('my-voice',name,'mobile')}${link('demo',name,'mobile')}${link('feedback',name,'mobile')}${link('sitemap',name,'mobile')}</nav>
+<div class="actions">${link('my-voice',name,'pill')}<a href="/playground" class="pill dark"${name==='playground'?' aria-current="page"':''}>${name==='playground'?'Studio':'Open studio'}</a><button id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false">☰</button></div></div></header>
+<main id="main">${home?body.replace('__STUDIO__',view('playground')):`<section class="wrap content"><div class="intro"><small><a href="/">Suno</a> &nbsp; / &nbsp; ${label}</small><h1>${heading}</h1><p>${desc}</p></div>${['docs','privacy','help','terms'].includes(name)?'<div class="prose">'+body+'</div>':body}</section>`}</main>
+<footer><div class="foot"><div>${view('logo')}<p>Voice AI for Indian families</p><button class="pill" id="textSize" aria-pressed="false">Larger text</button></div>${list(name)}</div><div class="legal">© 2026 Suno <span>Built with Sarvam AI</span></div></footer>
+${(home||name==='playground')?view('recorder'):''}
+<script src="/site.js"></script>${(scripts[name]||[]).map(x=>'<script src="/'+x+'.js"></script>').join('')}</body></html>`
+}
+export const pages=Object.fromEntries(Object.keys(titles).filter(k=>k!=='demo').map(k=>[url(k),render(k)]))
+pages['/demo']=readFileSync('public/school.html','utf8').replace('<title>','<link rel="icon" href="/favicon.svg"><link rel="canonical" href="__BASE__/demo"><title>')
+export const sitemap='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+Object.keys(pages).filter(p=>p!=='/404').map(p=>'<url><loc>__BASE__'+p+'</loc></url>').join('')+'</urlset>'

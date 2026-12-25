@@ -1,0 +1,13 @@
+dist/
+site.tar.gz
+
+.env*
+.vercel/
+
+node_modules/
+*.wav
+*.mp3
+suno-feedback-*.json
+!.env.example
+.suno/
+*.sqlite*

@@ -1,0 +1,20 @@
+<h2>1. Website widget (1-line embed)</h2>
+<p>Place the script after the public text you want visitors to hear. The snippet below automatically uses this host’s origin. For production visitors, deploy Suno over HTTPS.</p>
+<article class="code"><pre id="code">&lt;p id="notice"&gt;Saturday at 10 am&lt;/p&gt;
+&lt;script src="https://your-suno-host.example/widget.js"
+  data-target="#notice"&gt;&lt;/script&gt;</pre><button class="pill" id="copy">Copy snippet</button></article>
+<p>Add <code>data-lang="hi"</code> for Hindi, <code>data-lang="te"</code> for Telugu, or choose any language in the <a href="/developers">snippet builder</a>. Omit <code>data-lang</code> to respect the visitor’s saved preference. Each script inserts a <strong>Listen with Suno</strong> button right after itself, reads 1–500 visible characters from <code>data-target</code>, and opens the Suno studio in a new tab.</p>
+<p>Serve over HTTPS or localhost and allow the Suno origin in your Content-Security-Policy (<code>script-src</code>). Message text passes through the URL fragment (and is cleared on load), so never attach confidential records or personal data. Keep <code>SARVAM_API_KEY</code> strictly on Suno’s server.</p>
+<p>To test two separate origins locally, run <code>npm start</code> and open Suno at <code>http://localhost:4173</code> and the demo school portal at <code>http://localhost:4174</code>.</p>
+<div class="pair links"><a class="pill dark" href="/demo">Open school demo</a><a class="pill" href="/developers">Snippet builder</a></div>
+
+<h2>2. Check your website integration</h2>
+<p>Open your page and click <strong>Listen with Suno</strong>. A new tab should open with the exact notice pre-filled. When live speech is configured, clicking Create voice message generates the MP3; otherwise, the built-in examples preview translated text. If the button says <em>Select 1–500 visible characters</em>, verify that <code>data-target</code> points to a unique ID containing 1–500 characters and does not wrap the button itself.</p>
+
+<h2 id="whatsapp">3. WhatsApp integration blueprint</h2>
+<p>Once your website deployment is live, you can connect the exact same translation and speech pipeline to WhatsApp so that any incoming text message is converted into a voice note in the recipient’s chosen language:</p>
+<div class="cards"><article><small>Step 01 &nbsp; Receive</small><h3>WhatsApp webhook</h3><p>Listen for incoming text messages on your WhatsApp Business Cloud API webhook, along with the user’s preferred target language (for example, <code>te</code> or <code>hi</code>).</p></article><article><small>Step 02 &nbsp; Convert</small><h3>Call Sarvam / Suno</h3><p>Send the text to Sarvam’s <code>/transliterate</code>, <code>/translate</code>, or <code>/v2/chat/completions</code> + <code>/text-to-speech</code> (<code>bulbul:v3</code>) or <code>/voices/clone</code> (with explicit user consent).</p></article><article><small>Step 03 &nbsp; Reply</small><h3>Send WhatsApp audio</h3><p>Upload the returned MP3 buffer to the WhatsApp Media API and send an <code>audio</code> message back to the thread—plus the translated text for easy reading.</p></article></div>
+<p><strong>Security &amp; consent rules for WhatsApp:</strong> Validate webhook signatures (<code>X-Hub-Signature-256</code>), enforce per-sender rate limits, require explicit opt-in before storing or cloning anyone’s voice, and disclose AI-generated audio to recipients. See <a href="/privacy">Privacy and consent</a> and <a href="/terms">Terms of use</a>.</p>
+
+<h2>4. Server API reference</h2>
+<p><code>GET /api/status</code> returns <code>{ live, locked, feedback }</code>. <code>POST /api/speak</code> accepts <code>multipart/form-data</code> from the same origin with fields: <code>text</code> (1–500 chars), <code>language</code> (one of 23 codes), <code>source</code> (<code>auto</code> | <code>english</code> | <code>roman-te</code> | <code>mixed</code>), optional <code>mode=text</code>, and optional 10–15s mono 16-bit PCM <code>sample</code> WAV with <code>consent=yes</code>. When <code>SUNO_ACCESS_CODE</code> is set, pass it in the <code>x-suno-code</code> header.</p>

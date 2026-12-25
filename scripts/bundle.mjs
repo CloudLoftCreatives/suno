@@ -1,0 +1,22 @@
+import {readFileSync,appendFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {pages,sitemap} from './pages.mjs'
+let output='\nconst assets=new Map()\n'
+function add(path,body,type){
+ const etag='"'+createHash('sha256').update(body).digest('hex').slice(0,20)+'"'
+ if(!path.endsWith('.xml')&&!path.endsWith('.txt')&&type!=='text/html; charset=utf-8')versions.set(path,etag.slice(1,-1))
+ const source=typeof body==='string'?JSON.stringify(body):'Uint8Array.from(atob("'+body.toString('base64')+'"),c=>c.charCodeAt(0))'
+ output+='assets.set('+JSON.stringify(path)+',['+source+','+JSON.stringify(type)+','+JSON.stringify(etag)+'])\n'
+}
+const versions=new Map()
+add('/sitemap.xml',sitemap,'application/xml; charset=utf-8')
+add('/robots.txt','User-agent: *\nDisallow: /api/\nSitemap: __BASE__/sitemap.xml\n','text/plain; charset=utf-8')
+for(const file of ['site.js','app.js','style.css','voice.js','languages.js','feedback.js','snippet.js','widget.js','favicon.svg','family.webp']){
+ const ext=file.split('.').pop()
+ add('/'+file,readFileSync('public/'+file,ext==='webp'?null:'utf8'),{js:'application/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'}[ext])
+}
+for(const [path,html] of Object.entries(pages)){
+ const content=html.replace(/(href|src)="(\/[^"]+\.(?:js|css|webp|svg))"/g,(match,attr,file)=>versions.has(file)?attr+'="'+file+'?v='+versions.get(file)+'"':match)
+ add(path,content,'text/html; charset=utf-8')
+}
+appendFileSync('dist/server/index.js',output)

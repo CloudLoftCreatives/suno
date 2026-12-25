@@ -1,0 +1,19 @@
+{
+  "name": "suno-family-voice",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "vercel-build": "node scripts/build.mjs",
+    "validate": "node scripts/validate-artifact.mjs",
+    "start": "node scripts/build.mjs && node --env-file-if-exists=.env scripts/server.mjs",
+    "test": "node scripts/build.mjs && node scripts/validate-artifact.mjs && node scripts/check.mjs && node scripts/flows.mjs && node scripts/routes.mjs && node scripts/local-check.mjs && node scripts/security.mjs",
+    "prestart": "node scripts/setup.mjs",
+    "inbox": "node scripts/inbox.mjs",
+    "test:live": "node scripts/build.mjs && node --env-file=.env scripts/live-check.mjs"
+  }
+}
