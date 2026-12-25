@@ -1,4 +1,4 @@
-import {mockDB} from './fixture.mjs'
+import {mockDB,wav} from './fixture.mjs'
 import assert from 'node:assert/strict'
 import app from '../dist/server/index.js'
 import vm from 'node:vm'
@@ -32,3 +32,23 @@ for(const [source,text,expected] of [['auto','Amma ela unnav','/transliterate'],
  assert.deepEqual(calls,[expected,'/text-to-speech'])
 }
 console.log('Routes, widget handoff, transliteration, English and mixed-language flows passed with mock APIs.')
+globalThis.fetch=async(url,opt)=>{
+ const path=new URL(url).pathname
+ if(path==='/speech-to-text'){
+  assert.equal(opt.headers['api-subscription-key'],'dummy')
+  return Response.json({transcript:'Amma, I have arrived.',language_code:'te-IN'})
+ }
+ if(path==='/translate'){
+  const body=JSON.parse(opt.body)
+  assert.equal(body.source_language_code,'te-IN');assert.equal(body.target_language_code,'hi-IN')
+  return Response.json({translated_text:'माँ, मैं पहुँच गया हूँ।'})
+ }
+ throw Error(path)
+}
+const sttEn=new FormData();sttEn.set('audio',wav(),'voice.wav');sttEn.set('language','en')
+const resEn=await (await request('/api/transcribe',{method:'POST',body:sttEn,headers:{origin}})).json()
+assert.equal(resEn.translated,'Amma, I have arrived.');assert.equal(resEn.detected,'te-IN')
+const sttHi=new FormData();sttHi.set('audio',wav(),'voice.wav');sttHi.set('language','hi')
+const resHi=await (await request('/api/transcribe',{method:'POST',body:sttHi,headers:{origin}})).json()
+assert.equal(resHi.translated,'माँ, मैं पहुँच गया हूँ।')
+console.log('Voice-to-text transcription and translation flows passed with mock APIs.')

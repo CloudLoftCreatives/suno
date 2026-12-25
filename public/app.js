@@ -109,3 +109,92 @@ $('shareText').onclick=async()=>{
  try{await navigator.share({text:$('spoken').textContent})}catch(e){if(e.name!=='AbortError')$('note').textContent='Copy the translation to share it manually.'}
 }
 $('msg').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('make').click()}
+
+let sttMedia,sttTimer,sttUrl
+function stopStt(){
+ clearInterval(sttTimer)
+ $('sttStop').hidden=true;$('sttProgress').hidden=true
+ if(sttMedia?.state==='recording')sttMedia.stop()
+ sttMedia?.stream.getTracks().forEach(t=>t.stop())
+}
+function setMode(voiceMode){
+ if(!voiceMode)stopStt()
+ $('textPanel').hidden=voiceMode;$('voicePanel').hidden=!voiceMode
+ $('modeText').classList.toggle('chosen',!voiceMode);$('modeVoice').classList.toggle('chosen',voiceMode)
+ $('modeText').setAttribute('aria-selected',String(!voiceMode));$('modeVoice').setAttribute('aria-selected',String(voiceMode))
+}
+$('modeText').onclick=()=>setMode(false)
+$('modeVoice').onclick=()=>setMode(true)
+async function encodeSpeechWav(blob){
+ const ctx=new AudioContext()
+ let decoded
+ try{decoded=await ctx.decodeAudioData(await blob.arrayBuffer())}finally{await ctx.close()}
+ if(decoded.duration<1)throw Error('short')
+ const maxDur=Math.min(decoded.duration,25),rate=16000
+ let buf=decoded
+ if(typeof OfflineAudioContext==='function'&&decoded.sampleRate!==rate){
+  const off=new OfflineAudioContext(1,Math.ceil(maxDur*rate),rate)
+  const src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start(0,0,maxDur)
+  buf=await off.startRendering()
+ }
+ const sRate=buf.sampleRate,samples=buf.getChannelData(0).slice(0,Math.floor(sRate*25))
+ const bytes=new ArrayBuffer(44+samples.length*2),view=new DataView(bytes)
+ const tag=(at,s)=>[...s].forEach((x,i)=>view.setUint8(at+i,x.charCodeAt()))
+ tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data')
+ for(const [at,n] of [[4,bytes.byteLength-8],[16,16],[24,sRate],[28,sRate*2],[40,bytes.byteLength-44]])view.setUint32(at,n,true)
+ for(const [at,n] of [[20,1],[22,1],[32,2],[34,16]])view.setUint16(at,n,true)
+ samples.forEach((x,i)=>view.setInt16(44+i*2,32767*Math.max(-1,Math.min(1,x)),true))
+ return new Blob([bytes],{type:'audio/wav'})
+}
+$('sttRecord').onclick=async()=>{
+ if(live&&!$('access').hidden&&!$('pass').value.trim()){$('pass').focus();$('sttStatus').textContent='Enter your access code above first.';return}
+ $('sttRecord').disabled=true;$('sttResult').hidden=true;$('sttStatus').textContent='Allow microphone access to record your voice message.'
+ let stream
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true})
+  const parts=[];let elapsed=0
+  sttMedia=new MediaRecorder(stream)
+  sttMedia.ondataavailable=e=>parts.push(e.data)
+  sttMedia.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop())
+   $('sttStop').hidden=true;$('sttProgress').hidden=true
+   try{
+    $('sttStatus').textContent='Preparing voice message…'
+    const wav=await encodeSpeechWav(new Blob(parts))
+    if(sttUrl)URL.revokeObjectURL(sttUrl)
+    sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
+    if(!live){$('sttStatus').textContent='Voice recorded. Connect a Sarvam API key to transcribe and translate speech.';return}
+    $('sttStatus').textContent='Transcribing and translating…'
+    const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',$('sttLang').value)
+    const r=await fetch('/api/transcribe',{method:'POST',headers:$('access').hidden?{}:{'x-suno-code':$('pass').value.trim()},body:fd})
+    const v=await r.json()
+    if(r.status===401){$('pass').value='';$('pass').focus()}
+    if(!r.ok)throw Error(v.error||'Could not transcribe voice message.')
+    const outLang=$('sttLang').value
+    $('sttDetected').textContent=v.detected&&v.detected!=='unknown'?'Translated from '+v.detected:'Translated voice message'
+    $('sttTranslated').textContent=v.translated;$('sttTranslated').lang=outLang==='od'?'or':outLang
+    $('sttOriginal').hidden=!v.transcript||v.transcript===v.translated
+    $('sttOriginal').textContent=v.transcript?'Original speech: '+v.transcript:''
+    $('sttWa').href='https://wa.me/?text='+encodeURIComponent(v.translated)
+    $('sttResult').hidden=false;$('sttResult').focus()
+    $('sttStatus').textContent='Voice message converted to text.'
+   }catch(e){
+    $('sttStatus').textContent=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
+   }finally{$('sttRecord').disabled=false}
+  }
+  $('sttStop').hidden=false;$('sttProgress').value=0;$('sttProgress').hidden=false
+  sttMedia.start();$('sttStatus').textContent='Recording · 25s left (click Stop & translate when done)'
+  sttTimer=setInterval(()=>{
+   elapsed++;$('sttProgress').value=elapsed
+   const left=25-elapsed
+   $('sttStatus').textContent=left>0?'Recording · '+left+'s left':'Finishing recording…'
+   if(left<=0)stopStt()
+  },1000)
+ }catch{
+  stopStt();stream?.getTracks().forEach(t=>t.stop());$('sttRecord').disabled=false
+  $('sttStatus').textContent='Microphone unavailable. Allow microphone access and try again.'
+ }
+}
+$('sttStop').onclick=stopStt
+$('sttCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('sttTranslated').textContent);$('sttCopy').textContent='Copied ✓';setTimeout(()=>{$('sttCopy').textContent='Copy text'},2000)}catch{$('sttStatus').textContent='Select the translated text to copy it.'}}
+addEventListener('pagehide',stopStt)
