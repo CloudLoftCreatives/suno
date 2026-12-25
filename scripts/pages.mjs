@@ -24,7 +24,7 @@ const scripts={home:['i18n','app','voice'],playground:['i18n','app','voice'],'my
 function render(name){
  const [label,heading,desc]=titles[name],home=name==='home'
  const body=name==='sitemap'?'<div class="map">'+list(name,true)+'</div>':name==='404'?'<div class="pair"><a class="pill dark" href="/">Go home</a>'+link('sitemap',name,'pill')+'</div>':view(name)
- const title=home?'Suno · '+heading:label+' · Suno'
+ const title=home?'Suno · Uniting India by removing language barriers':label+' · Suno'
  const path=url(name)
  return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
