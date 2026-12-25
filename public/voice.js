@@ -195,33 +195,34 @@ async function voiceStore(action,blob,name='me'){
 }
 let savedList=[],activeProfile=null
 const libraryUrls=[]
-function rebuildVoiceSelect(){
+ function rebuildVoiceSelect(){
  if(standalone||typeof document.createElement!=='function')return
  const v=$('voice')
  if(!v)return
  const prefVoice=getPref('voice'),prefSpeaker=getPref('sarvam-speaker')
- const prev=(prefVoice==='standard'||!prefVoice)&&prefSpeaker?prefSpeaker:(v.value||(v.selectedIndex===2?'text':v.selectedIndex===1?'own':'standard'))
+ const prev=prefVoice==='text'?'text':((prefVoice==='standard'||!prefVoice)&&prefSpeaker?prefSpeaker:(v.value||(v.selectedIndex===2?'text':v.selectedIndex===1?'own':'standard')))
  v.textContent=''
  const addOpt=(parent,val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;parent.append(o);return o}
  const myLabel=typeof tr==='function'?tr('myVoice'):'My voice'
  const gOwn=document.createElement('optgroup')
- gOwn.label='★ '+(myLabel||'My voice')+' (Output)'
+ gOwn.label='★ '+(myLabel||'My voice')
  if(savedList.length){
   for(const item of savedList){
-   addOpt(gOwn,'profile:'+item.key,'★ Audio · '+(item.key==='me'?myLabel:item.label))
+   addOpt(gOwn,'profile:'+item.key,'★ '+(item.key==='me'?myLabel:item.label))
   }
  }else{
-  addOpt(gOwn,'own','Audio · '+myLabel+' (Cloned)')
+  addOpt(gOwn,'own',myLabel+' (Cloned)')
  }
  v.append(gOwn)
  const gSarvam=document.createElement('optgroup')
- gSarvam.label='Sarvam AI audio'
- addOpt(gSarvam,'standard','Audio · Shubh (Default)')
- for(const [id,name] of [['priya','Audio · Priya (Female)'],['ritu','Audio · Ritu (Female)'],['ishita','Audio · Ishita (Female)'],['kabir','Audio · Kabir (Male)'],['anand','Audio · Anand (Male)']]){
+ gSarvam.label='Sarvam AI voices'
+ addOpt(gSarvam,'standard','Shubh (Default)')
+ for(const [id,name] of [['priya','Priya (Female)'],['ritu','Ritu (Female)'],['ishita','Ishita (Female)'],['kabir','Kabir (Male)'],['anand','Anand (Male)']]){
   addOpt(gSarvam,'sarvam:'+id,name)
  }
  v.append(gSarvam)
- addOpt(v,'text',typeof tr==='function'?tr('textOnly'):'Text only')
+ const textOpt=addOpt(v,'text',typeof tr==='function'?tr('textOnly'):'Text only')
+ textOpt.hidden=true
  if(prev==='own'&&activeProfile)v.value='profile:'+activeProfile.key
  else if([...v.options].some(o=>o.value===prev))v.value=prev
  else v.value='standard'

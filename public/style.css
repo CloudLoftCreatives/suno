@@ -449,3 +449,11 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .suno-opt.own{color:#92400e;border-left:3px solid #d97706;padding-left:10px}
 .suno-opt.own.selected{background:#fff3e0;color:#7c2d12}
 .suno-opt:disabled{opacity:.42;cursor:not-allowed}
+.out-pick{flex:0 0 auto!important;min-width:170px}
+.field-lbl{display:block;font-size:15px}
+.out-tabs{display:inline-flex;align-items:center;gap:4px;padding:4px;margin-top:8px;height:50px;background:#f4f7ff;border:1px solid #dfe1ea;border-radius:14px}
+.out-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:10px;font-size:15px;font-weight:500;color:var(--muted);white-space:nowrap;transition:background .18s,color .18s,box-shadow .18s}
+.out-tab .ico{width:16px;height:16px;flex:none}
+.out-tab.chosen{background:#ffffff;color:#1d3573;font-weight:600;box-shadow:0 2px 6px rgba(25,31,52,.1)}
+.out-tab:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:640px){.out-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.out-tab{width:100%}}
