@@ -210,7 +210,7 @@ dialog .pill,.sheet .pill{white-space:normal}
 .prose details summary{font-weight:600;color:var(--ink)}
 @media(max-width:760px){.prose .cards{grid-template-columns:1fr}.steps-bar{justify-content:flex-start;text-align:left;gap:6px 16px;font-size:13px}}
 :root{--ink:#191f34;--muted:#515c74;--blue:#364e91;--rule:#dfe4ee;--paper:#fdfdfd;color-scheme:light only}
-html,body{background:#fdfdfd;color:#191f34;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+html,body{width:100%;max-width:100%;background:#fdfdfd;color:#191f34;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif}
 header{background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(25,31,52,.07);margin-bottom:0!important}
 header.solid{background:rgba(255,255,255,.94);box-shadow:0 2px 14px rgba(25,31,52,.07)}
@@ -250,7 +250,10 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
  .hero .pair{flex-direction:column;align-items:stretch;width:100%;max-width:340px;margin:0 auto!important}
  .hero .pair .pill{width:100%}
  .hero .scene{margin-top:20px!important;border-radius:16px}
- .quick .studio{margin:0!important}
+ .quick .studio{margin:0!important;max-width:100%!important}
+ .quick .settings,.settings{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .quick .settings label,.settings label,.quick #make,#manageVoice{width:100%!important;min-width:0!important}
+ .sheet,.studio,.quick,.wrap,header,footer,select,textarea,input{max-width:100%!important;min-width:0!important}
 }
 .prose{max-width:860px}
 .policy-cards{margin:12px 0 36px;text-align:left}
