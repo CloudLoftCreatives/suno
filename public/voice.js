@@ -3,18 +3,48 @@ const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
 function stop(){$('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);if(media?.state==='recording')media.stop();media?.stream.getTracks().forEach(t=>t.stop())}
 $('consent').onchange=()=>{$('loadVoice').disabled=$('record').disabled=!$('consent').checked;if(!$('consent').checked)$('remove').click()}
-function resetClip(){$('persist').hidden=true;if(take)URL.revokeObjectURL(take);take=null;clip=null;$('sample').removeAttribute('src');$('sample').hidden=$('use').hidden=$('remove').hidden=true;if(!standalone)choose()}
+function resetClip(){$('persist').hidden=true;if(take)URL.revokeObjectURL(take);take=null;clip=null;$('sample').removeAttribute('src');$('sample').hidden=$('use').hidden=$('remove').hidden=true;if(!standalone){choose();if($('lang'))$('lang').addEventListener('change',()=>showPrompt($('lang').value))}}
 $('remove').onclick=()=>{stop();resetClip();$('recStatus').textContent='Recording removed.'}
 $('use').onclick=async()=>{if(standalone){
  if(!clip||!$('consent').checked)return
  try{await voiceStore('save',clip);location.assign('/playground?voice=saved')}catch{failed()}
  return
 }$('voice').selectedIndex=1;$('modal').close();refresh();$('make').focus()}
+const prompts=[
+ ['en','“Hello! It’s almost dinner time, and I’m making your favourite dish tonight. Come home safely when you can, and call me to tell me all about your day.”'],
+ ['en','“Good morning! Just a quick reminder that our meeting starts at ten o’clock on Saturday morning. Please bring your notes and call me if you need directions.”'],
+ ['hi','“नमस्ते! आज शाम का खाना तैयार है और मैं आपकी पसंदीदा सब्ज़ी बना रही हूँ। जब समय मिले तो आराम से घर आ जाइए और दिन भर की बातें बताइए।”'],
+ ['te','“నమస్కారం! ఈరోజు సాయంత్రం భోజనం సిద్ధంగా ఉంది, మీకు ఇష్టమైన వంట చేస్తున్నాను. వీలైనప్పుడు జాగ్రత్తగా ఇంటికి రండి, మీ రోజంతా ఎలా గడిచిందో చెప్పండి.”'],
+ ['ta','“வணக்கம்! இன்று இரவு உணவு தயாராக உள்ளது, உங்களுக்குப் பிடித்த சமையல் செய்கிறேன். நேரம் கிடைக்கும்போது பத்திரமாக வீட்டிற்கு வாருங்கள், உங்கள் நாள் எப்படிப் போனது என்று சொல்லுங்கள்.”'],
+ ['kn','“ನಮಸ್ಕಾರ! ಇಂದು ರಾತ್ರಿ ಊಟ ಸಿದ್ಧವಾಗಿದೆ, ನಿಮಗೆ ಇಷ್ಟವಾದ ಅಡುಗೆ ಮಾಡುತ್ತಿದ್ದೇನೆ. ಸಮಯ ಸಿಕ್ಕಾಗ ಜೋಪಾನವಾಗಿ ಮನೆಗೆ ಬನ್ನಿ, ನಿಮ್ಮ ದಿನ ಹೇಗಿತ್ತು ಎಂದು ಹೇಳಿ.”'],
+ ['ml','“നമസ്കാരം! ഇന്ന് രാത്രി ഭക്ഷണം തയ്യാറാണ്, നിങ്ങൾക്ക് ഇഷ്ടമുള്ള വിഭവം ഉണ്ടാക്കുന്നുണ്ട്. സമയം കിട്ടുമ്പോൾ സുരക്ഷಿತമായി വീട്ടിലേക്ക് വരൂ, ഇന്നത്തെ വിശേഷങ്ങൾ പറയൂ.”'],
+ ['bn','“নমস্কার! আজ রাতের খাবার তৈরি হচ্ছে, তোমার পছন্দের রান্না করছি। সময় পেলে সাবধানে বাড়ি এসো, আর সারাদিন কেমন কাটল আমাকে বলো।”'],
+ ['mr','“नमस्कार! आज रात्रीचे जेवण तयार होत आहे, मी तुमची आवडती भाजी बनवत आहे. वेळ मिळेल तेव्हा काळजीपूर्वक घरी या आणि दिवसभराच्या गप्पा सांगा.”'],
+ ['gu','“નમસ્તે! આજે સાંજનું ભોજન તૈયાર થઈ રહ્યું છે, હું તમારી મનપસંદ વાનગી બનાવું છું. સમય મળે ત્યારે સાચવીને ઘરે આવજો અને દિવસભરની વાતો કહેજો.”'],
+ ['pa','“ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਅੱਜ ਸ਼ਾਮ ਦਾ ਖਾਣਾ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ, ਮੈਂ ਤੁਹਾਡੀ ਮਨਪਸੰਦ ਸਬਜ਼ੀ ਬਣਾ ਰਹੀ ਹਾਂ। ਸਮਾਂ ਮਿਲੇ ਤਾਂ ਧਿਆਨ ਨਾਲ ਘਰ ਆ ਜਾਣਾ ਤੇ ਸਾਰੇ ਦਿਨ ਦੀ ਗੱਲ ਦੱਸਣਾ।”'],
+ ['od','“ନମସ୍କାର! ଆଜି ରାତିର ଖାଇବା ପ୍ରସ୍ତୁତ ହେଉଛି, ମୁଁ ଆପଣଙ୍କ ପସନ୍ଦର ରୋଷେଇ କରୁଛି। ସମୟ ମିଳିଲେ ସାବଧାନରେ ଘରକୁ ଆସନ୍ତୁ ଏବଂ ଦିନସାରା କଥା କୁହନ୍ତୁ।”'],
+ ['as','“নমস্কাৰ! আজি ৰাতিৰ আহাৰ সাজু হৈছে, মই আপোনাৰ প্রিয় খাদ্য বনাই আছোঁ। সময় পালে সাৱধানে ঘৰলৈ আহিব আৰু দিনটোৰ কথা ক’ব।”']
+]
+let promptIdx=0
+function showPrompt(lang){
+ if(lang){const match=prompts.findIndex(p=>p[0]===lang);if(match>=0)promptIdx=match}
+ if($('promptText')){$('promptText').textContent=prompts[promptIdx][1];$('promptText').lang=prompts[promptIdx][0]==='od'?'or':prompts[promptIdx][0]}
+}
+if($('shufflePrompt'))$('shufflePrompt').onclick=()=>{promptIdx=(promptIdx+1)%prompts.length;showPrompt()}
+showPrompt(!standalone?$('lang')?.value:getPref('lang')||'en')
+
 async function toWav(blob){
- const ctx=new AudioContext();let b
- try{b=await ctx.decodeAudioData(await blob.arrayBuffer())}finally{await ctx.close()}
- if(b.duration<10)throw Error()
- const samples=b.getChannelData(0).slice(0,b.sampleRate*14),bytes=new ArrayBuffer(44+samples.length*2),view=new DataView(bytes)
+ const ctx=new AudioContext();let decoded
+ try{decoded=await ctx.decodeAudioData(await blob.arrayBuffer())}finally{await ctx.close()}
+ if(decoded.duration<10)throw Error()
+ const maxDur=Math.min(decoded.duration,14),rate=24000
+ let b=decoded
+ if(typeof OfflineAudioContext==='function'&&decoded.sampleRate!==rate){
+  const off=new OfflineAudioContext(1,Math.ceil(maxDur*rate),rate)
+  const src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start(0,0,maxDur)
+  b=await off.startRendering()
+ }
+ const samples=b.getChannelData(0).slice(0,Math.floor(b.sampleRate*14)),bytes=new ArrayBuffer(44+samples.length*2),view=new DataView(bytes)
  const tag=(at,s)=>[...s].forEach((x,i)=>view.setUint8(at+i,x.charCodeAt()))
  tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data')
  for(const [at,n] of [[4,bytes.byteLength-8],[16,16],[24,b.sampleRate],[28,b.sampleRate*2],[40,bytes.byteLength-44]])view.setUint32(at,n,true)
@@ -93,5 +123,5 @@ $('forget').onclick=async()=>{
 $('modal').addEventListener('close',()=>{$('sample').pause();$('savedAudio').pause()})
 
 addEventListener('pagehide',stop)
-if(!standalone)choose()
+if(!standalone){choose();if($('lang'))$('lang').addEventListener('change',()=>showPrompt($('lang').value))}
 $('endTake').onclick=stop
