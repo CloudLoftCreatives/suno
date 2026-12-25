@@ -138,8 +138,7 @@ let savedList=[],activeProfile=null
 function activeVoiceLabel(){
  const base=typeof tr==='function'?tr('myVoice'):'My voice'
  if($('voice')?.options?.[1]){
-  const tag=activeProfile?(activeProfile.key==='me'?'Saved':activeProfile.label):''
-  $('voice').options[1].textContent=tag?base+' · '+tag:base
+  $('voice').options[1].textContent=activeProfile&&activeProfile.key!=='me'?activeProfile.label:base
  }
  if($('manageVoice')){
   $('manageVoice').textContent=activeProfile&&activeProfile.key!=='me'?activeProfile.label+' · Edit':'Edit sample'
@@ -160,7 +159,8 @@ function selectSaved(key,announce=false){
 function displaySaved(list,prefer){
  savedList=Array.isArray(list)?list:[]
  const sel=$('savedSelect')
- const target=prefer||getPref('voice-key')||'me'
+ const savedKey=getPref('voice-key')
+ const target=prefer||(savedKey&&savedList.some(x=>x.key===savedKey)?savedKey:'')||savedList.find(x=>x.key!=='me')?.key||savedList[0]?.key
  if(sel&&typeof document.createElement==='function'){
   sel.textContent=''
   for(const item of savedList){
