@@ -1,4 +1,4 @@
-let clip,media,timer,take
+let clip,media,timer,take,takeKey=null
 const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
 if(typeof applyI18n==='function')applyI18n()
@@ -16,7 +16,7 @@ if(!$('consent').checked)$('recStatus').textContent='Step 1: Tick the consent bo
 function resetClip(){
  if($('persistRow'))$('persistRow').hidden=true
  if(take)URL.revokeObjectURL(take)
- take=null;clip=null
+ take=null;clip=null;takeKey=null
  $('sample').pause();$('sample').removeAttribute('src')
  $('sample').hidden=$('use').hidden=$('remove').hidden=true
  $('record').hidden=false
@@ -24,23 +24,34 @@ function resetClip(){
  if(!standalone)choose()
 }
 $('remove').onclick=()=>{stop();resetClip();$('recStatus').textContent='Ready. Tap Record 12 seconds.'}
+async function saveCurrentTake(explicitName){
+ const name=explicitName||$('voiceName')?.value.trim()||takeKey||activeProfile?.key||'me'
+ if(takeKey&&takeKey!==name){
+  try{await voiceStore('delete',null,takeKey)}catch{}
+ }
+ await voiceStore('save',clip,name)
+ takeKey=name
+ storePref('voice-key',name)
+ return name
+}
 $('use').onclick=async()=>{
  if(!clip||!$('consent').checked)return
- const name=$('voiceName')?.value.trim()||activeProfile?.key||'me'
+ let chosen='me'
  try{
-  await voiceStore('save',clip,name)
-  storePref('voice-key',name)
-  storePref('voice','1')
+  chosen=await saveCurrentTake()
+  storePref('voice','own')
   const list=await voiceStore('list')
-  displaySaved(list,name)
+  displaySaved(list,chosen)
  }catch{}
  if(standalone){
   location.assign('/playground?voice=saved')
   return
  }
- $('voice').selectedIndex=1
- storePref('voice','1')
- $('modal').close();refresh();$('make').focus()
+ storePref('voice','own')
+ $('modal').close()
+ if(typeof setVoiceKind==='function')setVoiceKind('own')
+ refresh(true)
+ $('make').focus()
 }
 const prompts=[
  ['en','“Hello! It’s almost dinner time, and I’m making your favourite dish tonight. Come home safely when you can, and call me to tell me all about your day.”'],
@@ -51,7 +62,7 @@ const prompts=[
  ['kn','“ನಮಸ್ಕಾರ! ಇಂದು ರಾತ್ರಿ ಊಟ ಸಿದ್ಧವಾಗಿದೆ, ನಿಮಗೆ ಇಷ್ಟವಾದ ಅಡುಗೆ ಮಾಡುತ್ತಿದ್ದೇನೆ. ಸಮಯ ಸಿಕ್ಕಾಗ ಜೋಪಾನವಾಗಿ ಮನೆಗೆ ಬನ್ನಿ, ನಿಮ್ಮ ದಿನ ಹೇಗಿತ್ತು ಎಂದು ಹೇಳಿ.”'],
  ['ml','“നമസ്കാരം! ഇന്ന് രാത്രി ഭക്ഷണം തയ്യാറാണ്, നിങ്ങൾക്ക് ഇഷ്ടമുള്ള വിഭവം ഉണ്ടാക്കുന്നുണ്ട്. സമയം കിട്ടുമ്പോൾ സുരക്ഷಿತമായി വീട്ടിലേക്ക് വരൂ, ഇന്നത്തെ വിശേഷങ്ങൾ പറയൂ.”'],
  ['bn','“নমস্কার! আজ রাতের খাবার তৈরি হচ্ছে, তোমার পছন্দের রান্না করছি। সময় পেলে সাবধানে বাড়ি এসো, আর সারাদিন কেমন কাটল আমাকে বলো।”'],
- ['mr','“नमस्कार! आज रात्रीचे जेवण तयार होत आहे, मी तुमची आवडती भाजी बनवत आहे. वेळ मिळेल तेव्हा काळजीपूर्वक घरी या आणि दिवसभराच्या गप्पा सांगा.”'],
+ ['mr','“नमस्कार! आज रात्रीचे जेवण तयार होत आहे, मी तुमची आवडती भाजी बनवत आहे। वेळ मिळेल तेव्हा काळजीपूर्वक घरी या आणि दिवसभराच्या गप्पा सांगा.”'],
  ['gu','“નમસ્તે! આજે સાંજનું ભોજન તૈયાર થઈ રહ્યું છે, હું તમારી મનપસંદ વાનગી બનાવું છું. સમય મળે ત્યારે સાચવીને ઘરે આવજો અને દિવસભરની વાતો કહેજો.”'],
  ['pa','“ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਅੱਜ ਸ਼ਾਮ ਦਾ ਖਾਣਾ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ, ਮੈਂ ਤੁਹਾਡੀ ਮਨਪਸੰਦ ਸਬਜ਼ੀ ਬਣਾ ਰਹੀ ਹਾਂ। ਸਮਾਂ ਮਿਲੇ ਤਾਂ ਧਿਆਨ ਨਾਲ ਘਰ ਆ ਜਾਣਾ ਤੇ ਸਾਰੇ ਦਿਨ ਦੀ ਗੱਲ ਦੱਸਣਾ।”'],
  ['od','“ନମସ୍କାର! ଆଜି ରାତିର ଖାଇବା ପ୍ରସ୍ତୁତ ହେଉଛି, ମୁଁ ଆପଣଙ୍କ ପସନ୍ଦର ରୋଷେଇ କରୁଛି। ସମୟ ମିଳିଲେ ସାବଧାନରେ ଘରକୁ ଆସନ୍ତୁ ଏବଂ ଦିନସାରା କଥା କୁହନ୍ତୁ।”'],
@@ -88,7 +99,7 @@ async function toWav(blob){
  samples.forEach((x,i)=>view.setInt16(44+i*2,32767*Math.max(-1,Math.min(1,x)),true))
  return new Blob([bytes],{type:'audio/wav'})
 }
- $('record').onclick=async()=>{
+$('record').onclick=async()=>{
  $('record').disabled=true;$('recStatus').textContent='Allow microphone access to start.'
  let stream
  try{
@@ -98,6 +109,7 @@ async function toWav(blob){
  media.ondataavailable=e=>parts.push(e.data)
  media.onstop=async()=>{try{if(left>0){$('recStatus').textContent='Recording cancelled.';return}
  let wav=await toWav(new Blob(parts));if(!$('consent').checked||!active())return
+ takeKey=null
  activateClip(wav,true)
  $('recStatus').textContent='Ready · Preview your voice above, name it, and tap Save voice.'}catch{$('recStatus').textContent='Could not read the recording. Speak steadily for all 12 seconds.'}finally{$('record').disabled=!$('consent').checked;$('consent').disabled=false}}
  $('endTake').hidden=false;$('elapsed').value=0;$('elapsed').hidden=false;media.start();$('consent').disabled=true;$('recStatus').textContent='Recording · 12s'
@@ -133,7 +145,19 @@ async function voiceStore(action,blob,name='me'){
    const table=tx.objectStore('samples')
    if(action==='list'){
     const keysReq=table.getAllKeys(),valsReq=table.getAll()
-    tx.oncomplete=()=>{db.close();resolve(keysReq.result.map((k,i)=>({key:String(k),label:k==='me'?'My voice':String(k),blob:toBlob(valsReq.result[i])})).filter(x=>x.blob))}
+    tx.oncomplete=async()=>{
+     db.close()
+     const items=keysReq.result.map((k,i)=>({key:String(k),label:k==='me'?'My voice':String(k),blob:toBlob(valsReq.result[i])})).filter(x=>x.blob)
+     // Deduplicate default 'me' copy if an identical custom-named clip already exists
+     const meItem=items.find(x=>x.key==='me')
+     const namedDup=meItem&&items.find(x=>x.key!=='me'&&x.blob.size===meItem.blob.size)
+     if(namedDup){
+      try{await voiceStore('delete',null,'me')}catch{}
+      resolve(items.filter(x=>x.key!=='me'))
+      return
+     }
+     resolve(items)
+    }
     tx.onabort=()=>{db.close();reject(tx.error)}
     return
    }
@@ -145,10 +169,28 @@ async function voiceStore(action,blob,name='me'){
 }
 let savedList=[],activeProfile=null
 const libraryUrls=[]
-function activeVoiceLabel(){
- const base=typeof tr==='function'?tr('myVoice'):'My voice'
- if($('voice')?.options?.[1])$('voice').options[1].textContent=base
- if($('voiceBar'))$('voiceBar').hidden=standalone||$('voice')?.selectedIndex!==1||!savedList.length
+function rebuildVoiceSelect(){
+ if(standalone||typeof document.createElement!=='function')return
+ const v=$('voice')
+ if(!v)return
+ const prev=v.value||(v.selectedIndex===2?'text':v.selectedIndex===1?'own':'standard')
+ v.textContent=''
+ const addOpt=(val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;v.append(o);return o}
+ addOpt('standard',typeof tr==='function'?tr('stdVoice'):'Standard voice')
+ const myLabel=typeof tr==='function'?tr('myVoice'):'My voice'
+ if(savedList.length){
+  for(const item of savedList){
+   addOpt('profile:'+item.key,item.key==='me'?myLabel:myLabel+' · '+item.label)
+  }
+  addOpt('manage','+ Add / manage voices…')
+ }else{
+  addOpt('own',myLabel)
+ }
+ addOpt('text',typeof tr==='function'?tr('textOnly'):'Text only')
+ if(prev==='own'&&activeProfile)v.value='profile:'+activeProfile.key
+ else if([...v.options].some(o=>o.value===prev))v.value=prev
+ else v.value='standard'
+ syncVoiceChoice()
 }
 function renderSavedCards(){
  const box=$('savedList')
@@ -190,35 +232,36 @@ function selectSaved(key,announce=false){
  const entry=savedList.find(x=>x.key===key)||savedList[0]
  activeProfile=entry||null
  $('stored').hidden=!savedList.length
- if($('profilePick')&&entry)$('profilePick').value=entry.key
  if($('savedSelect')&&entry)$('savedSelect').value=entry.key
  renderSavedCards()
- if(!entry){activeVoiceLabel();resetClip();return}
+ if(!entry){rebuildVoiceSelect();resetClip();return}
  storePref('voice-key',entry.key)
  $('consent').checked=true
  activateClip(entry.blob,false)
- activeVoiceLabel()
- if(!standalone){choose();if(getPref('voice')==='1'){$('voice').selectedIndex=1;refresh()}}
- if(announce)$('recStatus').textContent='Using voice "'+entry.label+'".'
+ rebuildVoiceSelect()
+ if(!standalone&&(getPref('voice')==='own'||getPref('voice')==='1')){
+  $('voice').value='profile:'+entry.key
+  refresh(true)
+ }
+ if(announce)$('recStatus').textContent='Selected "'+entry.label+'".'
 }
 function displaySaved(list,prefer){
  savedList=Array.isArray(list)?list:[]
- const sel=$('savedSelect'),pick=$('profilePick')
+ const sel=$('savedSelect')
  const savedKey=getPref('voice-key')
  const target=prefer||(savedKey&&savedList.some(x=>x.key===savedKey)?savedKey:'')||savedList.find(x=>x.key!=='me')?.key||savedList[0]?.key
- for(const box of [sel,pick]){
-  if(box&&typeof document.createElement==='function'){
-   box.textContent=''
-   for(const item of savedList){
-    const o=document.createElement('option');o.value=item.key;o.textContent=item.label;box.append(o)
-   }
-   if(target&&savedList.some(x=>x.key===target))box.value=target
+ if(sel&&typeof document.createElement==='function'){
+  sel.textContent=''
+  for(const item of savedList){
+   const o=document.createElement('option');o.value=item.key;o.textContent=item.label;sel.append(o)
   }
+  if(target&&savedList.some(x=>x.key===target))sel.value=target
  }
  selectSaved(target)
 }
 async function deleteProfile(key){
  try{
+  if(takeKey===key)takeKey=null
   await voiceStore('delete',null,key)
   const list=await voiceStore('list')
   displaySaved(list)
@@ -226,7 +269,6 @@ async function deleteProfile(key){
  }catch{failed()}
 }
 if($('savedSelect'))$('savedSelect').onchange=()=>selectSaved($('savedSelect').value,true)
-if($('profilePick'))$('profilePick').onchange=()=>selectSaved($('profilePick').value,true)
 const failed=()=>{$('recStatus').textContent='Device storage unavailable. Check browser permissions.'}
 voiceStore('list').then(list=>{
  displaySaved(list)
@@ -239,10 +281,8 @@ voiceStore('list').then(list=>{
 }).catch(failed)
 $('persist').onclick=async()=>{
  if(!clip||!$('consent').checked)return
- const blob=clip,raw=$('voiceName')?.value.trim(),key=raw||'me'
  try{
-  await voiceStore('save',blob,key)
-  storePref('voice-key',key)
+  const key=await saveCurrentTake()
   const list=await voiceStore('list')
   displaySaved(list,key)
   $('voiceName').value=''

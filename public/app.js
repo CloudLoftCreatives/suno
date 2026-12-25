@@ -15,13 +15,42 @@ function langName(code){
  return opt?opt.textContent.split(' · ')[0]:code.toUpperCase()
 }
 
+function voiceMode(){
+ const v=$('voice'),val=v.value
+ if(val==='text'||(!val&&v.selectedIndex===2))return 'text'
+ if(val==='manage')return 'manage'
+ if(val==='own'||val?.startsWith('profile:')||(!val&&v.selectedIndex===1))return 'own'
+ return 'standard'
+}
+function setVoiceKind(kind){
+ const v=$('voice')
+ const opts=[...v.options]
+ if(!opts.length){v.selectedIndex=kind==='text'?2:kind==='own'?1:0;return}
+ const match=kind==='text'?opts.findIndex(o=>o.value==='text'):kind==='own'?opts.findIndex(o=>o.value?.startsWith('profile:')||o.value==='own'):opts.findIndex(o=>o.value==='standard')
+ if(match>=0)v.selectedIndex=match
+ else v.selectedIndex=kind==='text'?2:kind==='own'?1:0
+}
 function syncVoiceChoice(){
  const v=$('voice'),i=langIndex[$('lang').value]
- const savedVoice=Number(getPref('voice'))
- const want=Number.isInteger(savedVoice)&&savedVoice>=0&&savedVoice<=2?savedVoice:v.selectedIndex
- v.options[0].disabled=i>11
- v.options[1].disabled=i>12
- v.selectedIndex=i>12?2:i===12?(clip?1:2):want===2?2:(want===1&&clip)?1:0
+ const opts=[...v.options]
+ const savedVoice=getPref('voice')
+ const wantText=savedVoice==='text'||savedVoice==='2'||voiceMode()==='text'
+ const wantOwn=savedVoice==='own'||savedVoice==='1'||voiceMode()==='own'
+ for(const o of opts){
+  if(o.value==='standard'||(!o.value&&o===opts[0]))o.disabled=i>11
+  else if(o.value!=='text'&&o.value!=='manage'&&o!==opts[2])o.disabled=i>12
+ }
+ if(!opts.some(o=>o.value)){
+  v.options[0].disabled=i>11
+  v.options[1].disabled=i>12
+  v.selectedIndex=i>12?2:i===12?(clip?1:2):wantText?2:(wantOwn&&clip)?1:0
+  return
+ }
+ if(i>12)setVoiceKind('text')
+ else if(i===12)setVoiceKind(clip?'own':'text')
+ else if(wantText)setVoiceKind('text')
+ else if(wantOwn&&clip)setVoiceKind('own')
+ else setVoiceKind('standard')
 }
 function choose(){
  syncVoiceChoice()
@@ -212,10 +241,10 @@ function renderJobs(){
 }
 
 function makeLabel(){
- return $('voice').selectedIndex===2?(say('translate')||'Translate'):(say('createAudio')||'Create audio')+' ▶'
+ return voiceMode()==='text'?(say('translate')||'Translate'):(say('createAudio')||'Create audio')+' ▶'
 }
 function syncVoiceLabel(){
- if(typeof activeVoiceLabel==='function')activeVoiceLabel()
+ if(typeof rebuildVoiceSelect==='function')rebuildVoiceSelect()
 }
 function refresh(keepOutput=false){
  epoch++
@@ -289,7 +318,7 @@ function attachShare(audioSource){
 }
 
 async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
- const own=$('voice').selectedIndex===1
+ const own=voiceMode()==='own'
  if(own&&!clip){$('modal').showModal();return}
  if(own&&!$('consent').checked){$('modal').showModal();return}
  const id=++jobSeq
@@ -301,7 +330,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
  data.set('text',msg)
  data.set('source',sourceOverride||$('format').value)
  data.set('language',lang)
- if($('voice').selectedIndex===2)data.set('mode','text')
+ if(voiceMode()==='text')data.set('mode','text')
  if(own){data.set('sample',clip,'sample.wav');data.set('consent','yes')}
  try{
   const r=await fetch('/api/speak',{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body:data,signal:ctrl.signal})
@@ -352,7 +381,7 @@ $('make').onclick=async()=>{
   if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
   try{
    const v=await transcribeWav(recordedWav)
-   if($('voice').selectedIndex!==2)await generateSpeechFor(v.translated,lang,'ready')
+   if(voiceMode()!=='text')await generateSpeechFor(v.translated,lang,'ready')
   }catch(e){$('note').textContent=e.message}
   return
  }
@@ -377,7 +406,7 @@ $('make').onclick=async()=>{
   }
   const translated=sample?.[lang]||row[langIndex[lang]]
   const sampleIdx=idx>=0?idx:sample?.idx
-  const hasMp3=$('voice').selectedIndex!==2&&sampleIdx>=0&&['te','hi','en'].includes(lang)
+  const hasMp3=voiceMode()!=='text'&&sampleIdx>=0&&['te','hi','en'].includes(lang)
   showTranslation(translated,lang,langName(lang))
   if(hasMp3){
    const url='/samples/'+sampleIdx+'-'+lang+'.mp3'
@@ -399,13 +428,17 @@ $('make').onclick=async()=>{
 $('rate').onchange=()=>$('audio').playbackRate=Number($('rate').value)
 
 $('voice').onchange=()=>{
- storePref('voice',String($('voice').selectedIndex))
+ const vm=voiceMode()
+ if(vm==='manage'){$('modal').showModal();setVoiceKind(clip?'own':'standard');return}
+ if($('voice').value?.startsWith('profile:')&&typeof selectSaved==='function'){
+  selectSaved($('voice').value.slice(8),false)
+ }
+ storePref('voice',vm)
  refresh(true)
- if($('voice').selectedIndex===1&&!clip)$('modal').showModal()
+ if(vm==='own'&&!clip)$('modal').showModal()
 }
-$('manageVoice').onclick=()=>$('modal').showModal()
 $('modal').querySelector('.close').onclick=()=>$('modal').close()
-$('modal').onclose=()=>{stop();if(!clip&&$('voice').selectedIndex===1)choose()}
+$('modal').onclose=()=>{stop();if(!clip&&voiceMode()==='own')choose()}
 
 $('format').onchange=()=>{
  const sum=document.querySelector('.advanced summary')
@@ -498,7 +531,7 @@ async function startStt(){
     if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
     $('note').textContent='Understanding your voice and preparing audio…'
     const v=await transcribeWav(wav)
-    if($('voice').selectedIndex!==2)await generateSpeechFor(v.translated,$('lang').value,'ready')
+    if(voiceMode()!=='text')await generateSpeechFor(v.translated,$('lang').value,'ready')
    }catch(e){
     $('speakBox').hidden=mode!=='speak'&&!recordedWav
     $('note').textContent=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
