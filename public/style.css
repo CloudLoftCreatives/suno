@@ -248,3 +248,6 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .pill.mic:hover{background:#edf2ff;color:#172758}
 .two-way-note{font-size:14px!important;color:#525d78;margin:0 0 14px!important}
 @media(max-width:600px){.msg-tools{width:100%;justify-content:flex-start}.two-way-tag{display:none}}
+.read-prompt{background:linear-gradient(150deg,#eff4ff,#fff6ee);border:1px solid #d7e1f7;border-radius:16px;padding:16px 18px;margin:14px 0 18px}
+.read-prompt p{font-family:"New York",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;color:var(--ink);margin:6px 0}
+.prompt-tip{display:block;font-size:13px;color:var(--muted);margin-top:6px}
