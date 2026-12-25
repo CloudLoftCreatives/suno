@@ -112,11 +112,11 @@ async function toWav(blob){
  return new Blob([bytes],{type:'audio/wav'})
 }
 $('record').onclick=async()=>{
- $('record').disabled=true;$('recStatus').textContent='Allow microphone access to start.'
+ $('record').disabled=true;$('recStatus').textContent=''
  let stream
  try{
- stream=await navigator.mediaDevices.getUserMedia({audio:true})
- if(!active()||!$('consent').checked){stream.getTracks().forEach(t=>t.stop());$('record').disabled=!$('consent').checked;return}
+  stream=await openMic(()=>{$('recStatus').textContent='Allow microphone access to start.'})
+  if(!active()||!$('consent').checked){stream.getTracks().forEach(t=>t.stop());$('record').disabled=!$('consent').checked;return}
  resetClip();let parts=[],left=12;media=new MediaRecorder(stream)
  media.ondataavailable=e=>parts.push(e.data)
  media.onstop=async()=>{voiceMon?.stop();voiceMon=null;resetPromptHighlight();try{if(left>0){$('record').hidden=false;$('recStatus').textContent='Recording cancelled.';return}

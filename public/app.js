@@ -506,10 +506,10 @@ $('sttAgain').onclick=()=>{
 async function startStt(){
  if(sttRecording){stopStt();return}
  if(live&&locked&&!$('pass').value.trim()){$('access').hidden=false;$('pass').focus();$('note').textContent='Paste demo access code above, then tap Record your message.';return}
- $('note').textContent='Allow microphone access to speak your message.'
+ $('note').textContent=''
  let stream
  try{
-  stream=await navigator.mediaDevices.getUserMedia({audio:true})
+  stream=await openMic(()=>{$('note').textContent='Allow microphone access to speak your message.'})
   const parts=[];let elapsed=0
   sttMedia=new MediaRecorder(stream)
   sttMedia.ondataavailable=e=>parts.push(e.data)

@@ -116,6 +116,18 @@ function startLiveMonitor(stream,opts={}){
  }
 }
 
+async function openMic(onWait){
+ let perm=null
+ try{perm=await navigator.permissions?.query?.({name:'microphone'})}catch{}
+ if(perm?.state==='denied')throw new DOMException('Microphone permission denied','NotAllowedError')
+ const timer=perm?.state!=='granted'&&typeof setTimeout==='function'?setTimeout(()=>onWait?.(),250):null
+ try{
+  return await navigator.mediaDevices.getUserMedia({audio:true})
+ }finally{
+  if(timer!==null&&typeof clearTimeout==='function')clearTimeout(timer)
+ }
+}
+
 function syncSunoSelect(sel){
  if(!sel||typeof document.createElement!=='function'||sel.hidden)return
  if(!sel.dataset.sunoInit){
