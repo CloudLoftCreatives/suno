@@ -1,4 +1,4 @@
-let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttPending=null,sttRecording=false,pendingAction=null
+let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttPending=null,sttRecording=false,pendingAction=null,draftReady=false
 const ownClip=()=>typeof clip!=='undefined'?clip:null
 /** Open the Apple-style access code dialog and remember the action to resume. */
 function showAccess(reason,error='',resume=null){
@@ -178,11 +178,11 @@ function setMode(next){
  syncTextReady()
 }
 $('chooseSpeak').onclick=()=>{
- if(sttRecording){stopStt();return}
+ if(sttRecording)return
  setMode('speak')
 }
 $('chooseType').onclick=()=>{
- if(sttRecording)stopStt()
+ if(sttRecording)return
  setMode('type')
  refresh(true)
  $('msg').focus()
@@ -414,6 +414,22 @@ function shareBlob(blob,url){
   $('note').textContent='MP3 downloaded. Attach it in any app or chat.'
  }
 }
+function shareWhatsAppAudio(file){
+ return async()=>{
+  const mobile=typeof navigator!=='undefined'&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')
+  if(mobile&&navigator.canShare?.({files:[file]})){
+   try{await navigator.share({files:[file],title:'Suno voice message'});return}catch(e){if(e.name==='AbortError')return}
+  }
+  const dlUrl=mp3||URL.createObjectURL(file)
+  const a=document.createElement('a')
+  a.href=dlUrl
+  a.download='suno-ai-voice.mp3'
+  a.click()
+  window.open?.('https://wa.me/','_blank','noopener,noreferrer')
+  $('shareTip').hidden=false
+  $('note').textContent='suno-ai-voice.mp3 downloaded. Drag or attach it inside your WhatsApp chat.'
+ }
+}
 function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  const sig=kind+'|'+lang+'|'+targetText
  if(turns[0]?.sig===sig)return turns[0]
@@ -446,10 +462,10 @@ function showPrism(cat,urgent){
  b.className='prism-badge '+(urgent?'urgent':cat)
  b.hidden=false
 }
-async function runPrism(text,turnEntry){
+async function runPrism(text,turnEntry,accessCode=''){
  if(!live||!text||typeof fetch!=='function')return
  try{
-  const headers={'Content-Type':'application/json',...(locked?{'x-suno-code':$('pass').value.trim()}:{})}
+  const headers={'Content-Type':'application/json',...(locked&&accessCode?{'x-suno-code':accessCode}:{})}
   const r=await fetch('/api/classify',{method:'POST',headers,body:JSON.stringify({text:text.slice(0,500)})})
   if(!r.ok)return
   const v=await r.json()
@@ -459,11 +475,17 @@ async function runPrism(text,turnEntry){
   }
  }catch{}
 }
+function consumeAccessCode(){
+ const c=$('pass').value.trim()
+ $('pass').value=''
+ return c
+}
 async function runSemanticSearch(){
  const q=$('searchQuery').value.trim()
  if(!q){searchMatches=null;searchScores=null;historyPage=1;$('searchReset').hidden=true;$('searchStatus').hidden=true;renderTurnList();return}
  if(!turns.length)return
- if(live&&locked&&!$('pass').value.trim()){
+ const code=locked?consumeAccessCode():''
+ if(live&&locked&&!code){
   showAccess('Enter your access code to continue.','',()=>runSemanticSearch())
   return
  }
@@ -480,9 +502,9 @@ async function runSemanticSearch(){
  $('searchStatus').textContent='Searching by meaning…'
  $('searchStatus').hidden=false
  try{
-  const headers={'Content-Type':'application/json',...(locked?{'x-suno-code':$('pass').value.trim()}:{})}
+  const headers={'Content-Type':'application/json',...(locked?{'x-suno-code':code}:{})}
   const r=await fetch('/api/search',{method:'POST',headers,body:JSON.stringify({query:q,items:turns.slice(0,25).map(t=>({id:t.id,text:(t.sourceText?t.sourceText+' | ':'')+t.targetText}))})})
-  const v=await r.json()
+  const v=await r.json().catch(()=>({}))
   if(r.status===401){$('pass').value='';showAccess('Enter your access code to continue.','Invalid access code.',()=>runSemanticSearch());return}
   if(!r.ok)throw Error(v.error||'Search failed.')
   searchScores=new Map((v.matches||[]).map(m=>[m.id,m.score]))
@@ -626,7 +648,7 @@ async function draftDb(action,wav=null){
 }
 function saveDraftMeta(){
  try{
-  if(typeof sessionStorage==='undefined')return
+  if(typeof sessionStorage==='undefined'||!draftReady)return
   const msg=$('msg')?.value||''
   if(!recordedWav&&!msg.trim()){sessionStorage.removeItem(DRAFT_KEY);return}
   sessionStorage.setItem(DRAFT_KEY,JSON.stringify({
@@ -679,10 +701,12 @@ async function restoreComposeDraft(){
  if(fromSaved&&(recordedWav||$('msg')?.value.trim())){
   $('note').textContent='Saved voice ready with your message.'
  }
+ draftReady=true
 }
 const hash=new URLSearchParams(location.hash.slice(1))
 const fromWidget=hash.get('text')
 if(fromWidget){
+ draftReady=true
  try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(DRAFT_KEY)}catch{}
  draftDb('clear')
  setMode('type');input(fromWidget);history.replaceState(null,'',location.pathname+location.search)
@@ -756,11 +780,13 @@ $('clear').onclick=()=>{
 function attachShare(audioSource){
  const isBlob=typeof audioSource!=='string'
  $('share').onclick=shareBlob(isBlob?audioSource:null,isBlob?null:audioSource)
+ if($('waAudio'))$('waAudio').onclick=isBlob?shareWhatsAppAudio(audioSource):shareBlob(null,audioSource)
 }
 
 /** Send an authenticated same-origin FormData request and handle 401 access prompts. */
-async function postApi(endpoint,body,signal,retryFn){
- const r=await fetch(endpoint,{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body,signal})
+async function postApi(endpoint,body,signal,retryFn,accessCode=''){
+ const hdrs=locked?{'x-suno-code':accessCode}:{}
+ const r=await fetch(endpoint,{method:'POST',headers:hdrs,body,signal})
  const v=await r.json().catch(()=>({}))
  if(r.status===401){$('pass').value='';showAccess('Enter your access code to continue.','Invalid access code. Please try again.',retryFn);throw Object.assign(Error(v.error||'Enter access code.'),{accessPrompt:true})}
  if(!r.ok)throw Error(v.error||'Please try again.')
@@ -768,7 +794,7 @@ async function postApi(endpoint,body,signal,retryFn){
  return v
 }
 
-async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
+async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,accessCode=''){
  const own=voiceMode()==='own',textOut=voiceMode()==='text',hasClip=ownClip()
  if(own&&(!hasClip||!$('consent').checked)){await openVoiceLibrary();return}
  const id=++jobSeq
@@ -784,14 +810,14 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
  else if(!own)data.set('speaker',selectedSpeaker())
  if(own){data.set('sample',hasClip,'sample.wav');data.set('consent','yes')}
  try{
-  const v=await postApi('/api/speak',data,ctrl.signal,()=>generateSpeechFor(msg,lang,sourceOverride))
+  const v=await postApi('/api/speak',data,ctrl.signal,()=>generateSpeechFor(msg,lang,sourceOverride,consumeAccessCode()),accessCode)
   if(!jobs.has(id))return
   jobs.delete(id);renderJobs()
   if(!v.audio){
    $('player').hidden=true
    showTranslation(v.translated,lang,langName(lang))
    const entry=addTurn('text-out',lang,v.translated,null,null,msg)
-   runPrism(msg,entry)
+   runPrism(msg,entry,accessCode)
    $('note').textContent=langName(lang)+' ready.'
    return
   }
@@ -801,7 +827,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
   $('audio').src=$('save').href=mp3;$('audio').playbackRate=Number($('rate').value)
   showTranslation(v.translated,lang,langName(lang));$('player').hidden=false;$('audio').play?.()?.catch(()=>{})
   const entry=addTurn('text-out',lang,v.translated,file,null,msg)
-  runPrism(msg,entry)
+  runPrism(msg,entry,accessCode)
   $('shareTip').hidden=true;$('share').hidden=false
   attachShare(file)
   $('note').textContent=langName(lang)+' audio ready.'
@@ -814,17 +840,17 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
  }
 }
 
-async function transcribeWav(wav,retryFn=null){
+async function transcribeWav(wav,retryFn=null,accessCode=''){
  const outLang=$('lang').value
  const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang);fd.set('dictate','yes')
- const v=await postApi('/api/transcribe',fd,undefined,retryFn||(()=>transcribeWav(wav)))
+ const v=await postApi('/api/transcribe',fd,undefined,retryFn||(()=>transcribeWav(wav,null,consumeAccessCode())),accessCode)
  transcribedOut={lang:outLang,transcript:v.transcript,translated:v.translated}
  saveDraftMeta()
  const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+')':'Voice message'
  if(v.transcript){$('liveCaption').textContent=label+': '+v.transcript;$('liveCaption').hidden=false}
  showTranslation(v.translated,outLang,label)
  const entry=addTurn('voice-in',outLang,v.translated,null,null,v.transcript)
- runPrism(v.transcript,entry)
+ runPrism(v.transcript,entry,accessCode)
  return v
 }
 
@@ -832,7 +858,6 @@ async function transcribeWav(wav,retryFn=null){
 async function handleSpeakGo(){
  stopGuide()
  const lang=$('lang').value
- const needCode=live&&locked&&!$('pass').value.trim()
  if(sttRecording){$('note').textContent='Tap Stop when you finish speaking.';return}
  if(!recordedWav){
   setGoPrompt('Record your message first.')
@@ -840,26 +865,26 @@ async function handleSpeakGo(){
   return
  }
  setGoPrompt('')
- if(needCode){showAccess('Enter your access code to continue.','',()=>handleSpeakGo());return}
  if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
+ const code=locked?consumeAccessCode():''
+ if(locked&&!code){showAccess('Enter your access code to continue.','',()=>handleSpeakGo());return}
  const btn=$('makeSpeak')
  btn.setAttribute('aria-busy','true')
  btn.textContent=voiceMode()==='text'?'Translating…':'Creating audio…'
  try{
-  if(sttPending)await sttPending
   if(!transcribedOut){
    $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
-   const v=await transcribeWav(recordedWav,()=>handleSpeakGo())
-   if(voiceMode()!=='text')await generateSpeechFor(v.translated,lang,'ready')
+   const v=await transcribeWav(recordedWav,()=>handleSpeakGo(),code)
+   if(voiceMode()!=='text')await generateSpeechFor(v.translated,lang,'ready',code)
    else $('note').textContent=langName(lang)+' ready.'
   }else if(transcribedOut.lang===lang&&voiceMode()==='text'){
    showTranslation(transcribedOut.translated,lang,langName(lang))
    $('player').hidden=true
    $('note').textContent=langName(lang)+' ready.'
   }else if(transcribedOut.lang===lang){
-   await generateSpeechFor(transcribedOut.translated,lang,'ready')
+   await generateSpeechFor(transcribedOut.translated,lang,'ready',code)
   }else{
-   await generateSpeechFor(transcribedOut.transcript,lang)
+   await generateSpeechFor(transcribedOut.transcript,lang,null,code)
   }
  }catch(e){
   $('note').textContent=e.message
@@ -874,16 +899,16 @@ async function handleSpeakGo(){
 async function handleTextGo(){
  stopGuide()
  const msg=$('msg').value.trim(),lang=$('lang').value
- const needCode=live&&locked&&!$('pass').value.trim()
  if(!msg){
   setGoPrompt('Write your message first.')
   try{$('msg').focus({preventScroll:true})}catch{$('msg').focus()}
   return
  }
  setGoPrompt('')
- if(needCode){showAccess('Enter your access code to continue.','',()=>handleTextGo());return}
  if(!live){$('note').textContent='Connect a Sarvam API key to translate and generate speech.';return}
- await generateSpeechFor(msg,lang)
+ const code=locked?consumeAccessCode():''
+ if(locked&&!code){showAccess('Enter your access code to continue.','',()=>handleTextGo());return}
+ await generateSpeechFor(msg,lang,null,code)
 }
 
 $('makeSpeak').onclick=()=>handleSpeakGo()
@@ -962,13 +987,7 @@ async function stopStt(){
   $('speakBox').hidden=mode!=='speak'
   setSttStatus('')
   if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
-  if(locked&&!$('pass').value.trim()){$('note').textContent='Recording ready. Tap '+makeLabel().replace(' ▶','')+' to continue.';return}
-  $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
-  sttPending=transcribeWav(wav,()=>handleSpeakGo())
-  const v=await sttPending
-  sttPending=null
-  if(voiceMode()!=='text')await generateSpeechFor(v.translated,$('lang').value,'ready')
-  else $('note').textContent=langName($('lang').value)+' ready.'
+  $('note').textContent='Recording ready. Choose language & voice, then tap '+makeLabel().replace(' ▶','')+'.'
  }catch(e){
   sttPending=null
   syncSpeakReady()

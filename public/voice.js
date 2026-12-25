@@ -1,6 +1,15 @@
 let clip,media,timer,take,takeKey=null,voiceMon
 const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
+if($('backToCompose')){
+ let backHref='/playground'
+ try{
+  const rt=typeof sessionStorage!=='undefined'?JSON.parse(sessionStorage.getItem('suno-draft')||'null')?.returnTo:null
+  if(params.get('from')==='home'||rt?.startsWith('/?'))backHref='/#message'
+  else if(rt)backHref='/playground'
+ }catch{}
+ $('backToCompose').href=backHref
+}
 if(typeof applyI18n==='function')applyI18n()
 function stop(cancelled=false){
  $('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);voiceMon?.stop();voiceMon=null;resetPromptHighlight()
