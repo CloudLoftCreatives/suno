@@ -670,7 +670,9 @@ async function restoreComposeDraft(){
   sttUrl=URL.createObjectURL(wav)
   $('sttPreview').src=sttUrl
   $('sttPreview').hidden=false
+  $('sttDock').hidden=false
   $('sttAgain').hidden=false
+  $('sttClear').hidden=false
   $('speakBox').hidden=mode!=='speak'
   syncSpeakReady()
  }
@@ -953,8 +955,10 @@ async function stopStt(){
   syncSpeakReady()
   if(sttUrl)URL.revokeObjectURL(sttUrl)
   sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
+  $('sttDock').hidden=false
   $('liveCaption').hidden=true
   $('sttAgain').hidden=false
+  $('sttClear').hidden=false
   $('speakBox').hidden=mode!=='speak'
   setSttStatus('')
   if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
@@ -975,18 +979,22 @@ async function stopStt(){
   if(!e.accessPrompt&&recordedWav)setGoPrompt(em)
  }
 }
-$('sttBtn').onclick=()=>{if(sttRecording)stopStt();else startStt()}
-$('sttAgain').onclick=()=>{
+if(typeof mountAudioPlayer==='function')mountAudioPlayer($('sttPreview'),$('sttPlayerSlot'))
+function clearSpeakTake(){
  recordedWav=null;transcribedOut=null;sttPending=null
  saveDraftMeta();draftDb('clear')
  if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
  $('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true
+ $('sttDock').hidden=true
  $('liveCaption').textContent='';$('liveCaption').hidden=true
  $('sttAgain').hidden=true
+ $('sttClear').hidden=true
  setSttStatus('')
  syncSpeakReady()
- startStt()
 }
+$('sttBtn').onclick=()=>{if(sttRecording)stopStt();else startStt()}
+$('sttClear').onclick=()=>{clearSpeakTake();$('note').textContent='';try{$('sttBtn').focus({preventScroll:true})}catch{$('sttBtn').focus()}}
+$('sttAgain').onclick=()=>{clearSpeakTake();startStt()}
 async function startStt(){
  if(sttRecording){stopStt();return}
  $('note').textContent=''

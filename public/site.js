@@ -331,7 +331,7 @@ function syncSunoSelect(sel){
  }
  addItems(sel,menu)
 }
-if(typeof document.addEventListener==='function'){
+ if(typeof document.addEventListener==='function'){
  document.addEventListener('click',e=>{
   if(!e.target?.closest?.('.suno-select'))closeSunoMenus(false)
  })
@@ -341,4 +341,106 @@ if(typeof document.addEventListener==='function'){
  document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('select').forEach(s=>{if(!s.hidden)syncSunoSelect(s)})
  })
+}
+
+function fmtAudioTime(sec){
+ if(!Number.isFinite(sec)||sec<0)return '0:00'
+ const t=Math.round(sec),m=Math.floor(t/60),s=t%60
+ return m+':'+String(s).padStart(2,'0')
+}
+
+/** Upgrade a native <audio> element with a fluid Suno waveform scrubber player inside hostEl. */
+function mountAudioPlayer(audioEl,hostEl){
+ if(!audioEl||!hostEl||typeof document.createElement!=='function')return null
+ if(audioEl.dataset.sunoAp)return null
+ audioEl.dataset.sunoAp='1'
+ audioEl.controls=false
+ audioEl.classList?.add?.('sr-audio')
+ const wrap=document.createElement('div')
+ wrap.className='suno-ap'
+ const playBtn=document.createElement('button')
+ playBtn.type='button'
+ playBtn.className='ap-play'
+ playBtn.setAttribute('aria-label','Play voice message')
+ const svgNs='http://www.w3.org/2000/svg'
+ const mkSvg=(paths,hidden=false)=>{
+  const s=document.createElementNS(svgNs,'svg')
+  s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true')
+  if(hidden)s.hidden=true
+  for(const [tag,attrs] of paths){
+   const n=document.createElementNS(svgNs,tag)
+   for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v)
+   s.append(n)
+  }
+  return s
+ }
+ const icoPlay=mkSvg([['path',{d:'M7 5.5v13l11-6.5-11-6.5Z',fill:'currentColor'}]],false)
+ icoPlay.setAttribute('class','ap-ico-play')
+ const icoPause=mkSvg([['rect',{x:'6.5',y:'5',width:'4',height:'14',rx:'1.3',fill:'currentColor'}],['rect',{x:'13.5',y:'5',width:'4',height:'14',rx:'1.3',fill:'currentColor'}]],true)
+ icoPause.setAttribute('class','ap-ico-pause')
+ playBtn.append(icoPlay,icoPause)
+
+ const track=document.createElement('div')
+ track.className='ap-track'
+ const barsEl=document.createElement('div')
+ barsEl.className='ap-bars'
+ barsEl.setAttribute('aria-hidden','true')
+ const heights=[.34,.58,.86,.48,.96,.7,.42,.82,1,.64,.44,.9,.74,.5,.88,.62,.38,.78,.56,.42,.72,.38]
+ const bars=heights.map(h=>{
+  const b=document.createElement('span')
+  b.className='ap-bar'
+  b.style.height=Math.round(h*100)+'%'
+  barsEl.append(b)
+  return b
+ })
+ const range=document.createElement('input')
+ range.type='range';range.className='ap-range';range.min='0';range.max='1000';range.value='0'
+ range.setAttribute('aria-label','Seek audio playback')
+ track.append(barsEl,range)
+
+ const timeEl=document.createElement('span')
+ timeEl.className='ap-time'
+ timeEl.textContent='0:00'
+
+ wrap.append(playBtn,track,timeEl)
+ hostEl.textContent=''
+ hostEl.append(wrap)
+
+ const sync=()=>{
+  const dur=Number.isFinite(audioEl.duration)&&audioEl.duration>0?audioEl.duration:0
+  const cur=Number.isFinite(audioEl.currentTime)?audioEl.currentTime:0
+  const ratio=dur?Math.max(0,Math.min(1,cur/dur)):0
+  const playing=!audioEl.paused&&!audioEl.ended
+  wrap.classList.toggle('playing',playing)
+  icoPlay.hidden=playing
+  icoPause.hidden=!playing
+  playBtn.setAttribute('aria-label',playing?'Pause':'Play voice message')
+  range.value=String(Math.round(ratio*1000))
+  const activeIdx=Math.floor(ratio*bars.length)
+  bars.forEach((b,i)=>{
+   b.classList.toggle('lit',dur>0&&(playing||cur>0.05)&&i/bars.length<=ratio)
+   b.classList.toggle('now',playing&&i===activeIdx)
+  })
+  timeEl.textContent=playing||cur>0.05?(fmtAudioTime(cur)+(dur?' / '+fmtAudioTime(dur):'')):(dur?fmtAudioTime(dur):'0:00')
+ }
+
+ playBtn.onclick=()=>{
+  if(!audioEl.src)return
+  if(audioEl.paused){
+   document.querySelectorAll('audio').forEach(a=>{if(a!==audioEl&&!a.paused)a.pause()})
+   audioEl.play?.().catch(()=>{})
+  }else{
+   audioEl.pause()
+  }
+ }
+ range.oninput=()=>{
+  const dur=Number.isFinite(audioEl.duration)&&audioEl.duration>0?audioEl.duration:0
+  if(dur)audioEl.currentTime=(Number(range.value)/1000)*dur
+  sync()
+ }
+ ['play','pause','ended','timeupdate','loadedmetadata','durationchange','emptied'].forEach(ev=>{
+  audioEl.addEventListener(ev,sync)
+ })
+ sync()
+ return {sync}
 }

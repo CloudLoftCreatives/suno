@@ -22,12 +22,13 @@ function stop(cancelled=false){
  })
 }
 if($('endTake'))$('endTake').onclick=()=>stop(true)
+if(typeof mountAudioPlayer==='function'&&$('sample')&&$('samplePlayerSlot'))mountAudioPlayer($('sample'),$('samplePlayerSlot'))
 $('consent').onchange=()=>{
  $('record').disabled=!$('consent').checked
  if($('consent').checked){
   $('recStatus').textContent=clip?'Saved voice ready. Press play or tap Use voice.':'Ready. Tap Record 12 seconds.'
  }else{
-  $('remove').click()
+  stop(true);resetClip()
   $('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'
  }
 }
@@ -38,11 +39,14 @@ function resetClip(){
  take=null;clip=null;takeKey=null
  $('sample').pause();$('sample').removeAttribute('src')
  $('sample').hidden=$('use').hidden=$('remove').hidden=true
+ if($('clearSample'))$('clearSample').hidden=true
+ if($('sampleDock'))$('sampleDock').hidden=true
  $('record').hidden=false
  $('record').disabled=!$('consent').checked
  if(!standalone)choose()
 }
-$('remove').onclick=()=>{stop();resetClip();$('recStatus').textContent='Ready. Tap Record 12 seconds.'}
+if($('clearSample'))$('clearSample').onclick=()=>{stop(true);resetClip();$('recStatus').textContent='Ready. Tap Record 12 seconds.'}
+$('remove').onclick=()=>{stop(true);resetClip();$('record').click()}
 async function saveCurrentTake(explicitName){
  const fallback=!savedList.some(x=>x.key==='me')?'me':'Voice '+(savedList.length+1)
  const name=explicitName||$('voiceName')?.value.trim()||takeKey||fallback
@@ -164,6 +168,8 @@ function activateClip(blob,isNew=false){
  $('sample').src=take
  $('sample').load?.()
  $('sample').hidden=!isNew
+ if($('sampleDock'))$('sampleDock').hidden=!isNew
+ if($('clearSample'))$('clearSample').hidden=!isNew
  if($('persistRow'))$('persistRow').hidden=!isNew
  if($('remove'))$('remove').hidden=false
  if($('use'))$('use').hidden=false
@@ -299,11 +305,13 @@ function renderSavedCards(){
   btns.append(useBtn,renBtn,delBtn)
   head.append(title,btns)
   const au=document.createElement('audio')
-  au.controls=true
   const u=URL.createObjectURL(item.blob)
   libraryUrls.push(u)
   au.src=u
-  card.append(head,au)
+  const slot=document.createElement('div')
+  card.append(head,au,slot)
+  if(typeof mountAudioPlayer==='function')mountAudioPlayer(au,slot)
+  else au.controls=true
   box.append(card)
  }
 }
