@@ -476,7 +476,7 @@ function shareBlob(blob,url,filename='voice-message.mp3'){
   try{
    const b=blob||await (await fetch(url)).blob()
    const file=new File([b],filename,{type})
-   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:filename.replace(/\.[^.]+$/,'').replaceAll('-',' ')});return}
+   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}
   }catch(e){if(e.name==='AbortError')return}
   const ownUrl=!url&&blob?URL.createObjectURL(blob):null
   const a=document.createElement('a')
