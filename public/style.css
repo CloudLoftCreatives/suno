@@ -604,3 +604,17 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .saved-card .suno-ap{padding:4px 2px 0;min-height:40px}
 .saved-card .ap-play{width:36px;height:36px}
 @media(max-width:600px){.rec-dock{flex-direction:column;align-items:stretch;gap:10px}.rec-player-slot{flex:none;width:100%}.rec-actions{display:grid;grid-template-columns:1fr 1fr}.pill.rec-redo,.pill.rec-clear{justify-content:center;width:100%;white-space:nowrap;padding:0 12px}}
+
+/* Universal Primary Share & 30-Minute Session Key Countdown */
+#share.primary-share,.turn-actions-top .pill.primary-share{background:linear-gradient(155deg,#2b438c,#171e36);color:#ffffff;box-shadow:0 4px 14px rgba(34,53,115,.22),inset 0 0 0 1px rgba(255,255,255,.14)}
+#share.primary-share:hover,.turn-actions-top .pill.primary-share:hover{color:#ffffff;box-shadow:0 7px 20px rgba(34,53,115,.3);transform:translateY(-1px)}
+.ui-tools{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.session-pill{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:4px 6px 4px 12px;border-radius:999px;background:linear-gradient(145deg,#f4f8ff,#eef9f3);border:1px solid #cae2d4;color:#145234;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(20,82,52,.07)}
+.session-pill.warn{background:linear-gradient(145deg,#fff9f2,#fff2e6);border-color:#f6cca6;color:#9a3c0c}
+.session-dot{width:8px;height:8px;border-radius:999px;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18);flex:none;animation:sessionPulse 2s infinite ease-in-out}
+.session-pill.warn .session-dot{background:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,.2)}
+#sessionLeft{font-variant-numeric:tabular-nums;white-space:nowrap}
+.session-lock{min-height:28px;padding:0 11px;border-radius:999px;border:1px solid rgba(20,82,52,.16);background:rgba(255,255,255,.88);color:inherit;font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.session-lock:hover{background:#ffffff;border-color:rgba(20,82,52,.32)}
+@keyframes sessionPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.72}}
+@media(max-width:600px){.ui-tools{justify-content:space-between;width:100%}.session-pill{flex:1;justify-content:space-between}}

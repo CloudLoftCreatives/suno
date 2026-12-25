@@ -421,7 +421,7 @@ function renderTurnList(){
    const fname=audioFilename(t.sourceText||t.targetText,ext)
    if(t.audioBlob){
     const sh=document.createElement('button')
-    sh.type='button';sh.className='pill wa'
+    sh.type='button';sh.className='pill primary-share'
     sh.textContent=say('shareAudio')||'Share audio'
     sh.onclick=shareBlob(t.audioBlob,u,fname)
     btns.append(sh)
@@ -439,9 +439,6 @@ function renderTurnList(){
   cp.onclick=async()=>{
    try{await navigator.clipboard.writeText(t.targetText);cp.textContent='✓';setTimeout(()=>{cp.textContent=say('copy')||'Copy'},1500)}catch{}
   }
-  const wa=document.createElement('a')
-  wa.className='pill';wa.href='https://wa.me/?text='+encodeURIComponent(t.targetText)
-  wa.target='_blank';wa.rel='noopener noreferrer';wa.textContent='WhatsApp'
   if(!t.audioBlob&&!t.sampleUrl){
    const mk=document.createElement('button')
    mk.type='button';mk.className='pill'
@@ -457,7 +454,7 @@ function renderTurnList(){
    }
    act.append(mk)
   }
-  act.append(cp,wa)
+  act.append(cp)
   item.append(act)
   $('threadList').append(item)
  }
@@ -548,7 +545,64 @@ async function runPrism(text,turnEntry,accessCode=''){
   }
  }catch{}
 }
+const ACCESS_KEY='suno-access-session',ACCESS_TTL=30*60*1000
+let sessionTimerId=null
+function loadAccessSession(){
+ try{
+  if(typeof sessionStorage==='undefined')return null
+  const raw=JSON.parse(sessionStorage.getItem(ACCESS_KEY)||'null')
+  if(!raw?.code||!raw?.expiresAt)return null
+  if(Date.now()>=raw.expiresAt){sessionStorage.removeItem(ACCESS_KEY);return null}
+  return raw
+ }catch{return null}
+}
+function saveAccessSession(code){
+ if(!code)return
+ try{
+  if(typeof sessionStorage!=='undefined')sessionStorage.setItem(ACCESS_KEY,JSON.stringify({code,expiresAt:Date.now()+ACCESS_TTL}))
+ }catch{}
+ syncSessionUi()
+}
+function clearAccessSession(msg=''){
+ try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(ACCESS_KEY)}catch{}
+ if($('pass'))$('pass').value=''
+ if(sessionTimerId){clearInterval(sessionTimerId);sessionTimerId=null}
+ const box=$('sessionTimer')
+ if(box){box.hidden=true;box.classList.remove('warn')}
+ if(msg&&$('note'))$('note').textContent=msg
+}
+function formatCountdown(ms){
+ const total=Math.max(0,Math.ceil(ms/1000))
+ const m=String(Math.floor(total/60)).padStart(2,'0')
+ const s=String(total%60).padStart(2,'0')
+ return m+':'+s
+}
+function syncSessionUi(){
+ const box=$('sessionTimer'),lbl=$('sessionLeft')
+ if(!box||!lbl)return
+ if(!locked){clearAccessSession();return}
+ const s=loadAccessSession()
+ if(!s){
+  box.hidden=true
+  box.classList.remove('warn')
+  if(sessionTimerId){clearInterval(sessionTimerId);sessionTimerId=null}
+  return
+ }
+ const tick=()=>{
+  const cur=loadAccessSession()
+  if(!cur){clearAccessSession('Access key expired after 30 minutes. Enter it again to continue.');return}
+  const left=cur.expiresAt-Date.now()
+  lbl.textContent='Access key expires in '+formatCountdown(left)
+  box.classList.toggle('warn',left<=120000)
+  box.hidden=false
+ }
+ tick()
+ if(!sessionTimerId)sessionTimerId=setInterval(tick,1000)
+}
+$('lockSession')?.addEventListener?.('click',()=>clearAccessSession('Access key locked. Enter it again to continue.'))
 function consumeAccessCode(){
+ const saved=loadAccessSession()
+ if(saved?.code)return saved.code
  const c=$('pass').value.trim()
  $('pass').value=''
  return c
@@ -559,7 +613,7 @@ async function runSemanticSearch(){
  if(!turns.length)return
  const code=locked?consumeAccessCode():''
  if(live&&locked&&!code){
-  showAccess('Enter your access code to continue.','',()=>runSemanticSearch())
+  showAccess('Enter your access code once to unlock for 30 minutes.','',()=>runSemanticSearch())
   return
  }
  if(!live){
@@ -578,8 +632,9 @@ async function runSemanticSearch(){
   const headers={'Content-Type':'application/json',...(locked?{'x-suno-code':code}:{})}
   const r=await fetch('/api/search',{method:'POST',headers,body:JSON.stringify({query:q,items:turns.slice(0,25).map(t=>({id:t.id,text:(t.sourceText?t.sourceText+' | ':'')+t.targetText}))})})
   const v=await r.json().catch(()=>({}))
-  if(r.status===401){$('pass').value='';showAccess('Enter your access code to continue.','Invalid access code.',()=>runSemanticSearch());return}
+  if(r.status===401){clearAccessSession();showAccess('Enter your access code once to unlock for 30 minutes.','Invalid access code.',()=>runSemanticSearch());return}
   if(!r.ok)throw Error(v.error||'Search failed.')
+  if(locked&&code&&!loadAccessSession())saveAccessSession(code)
   searchScores=new Map((v.matches||[]).map(m=>[m.id,m.score]))
   const ranked=(v.matches||[]).filter(m=>m.score>=25).map(m=>turns.find(t=>t.id===m.id)).filter(Boolean)
   searchMatches=ranked.length?ranked:(v.matches||[]).slice(0,3).map(m=>turns.find(t=>t.id===m.id)).filter(Boolean)
@@ -601,7 +656,6 @@ function showTranslation(text,lang,label='Translation'){
  $('pipelineTag').textContent='';$('pipelineTag').hidden=true
  $('spoken').textContent=text
  $('spoken').lang=lang==='od'?'or':lang
- $('waText').href='https://wa.me/?text='+encodeURIComponent(text)
  $('result').hidden=false
  $('result').focus()
 }
@@ -803,6 +857,7 @@ if(typeof document.querySelectorAll==='function'){
 fetch('/api/status').then(r=>r.json()).then(v=>{
  locked=Boolean(v.locked);live=Boolean(v.live)
  hideAccess()
+ syncSessionUi()
  choose()
  if(fromWidget)$('make').click()
 }).catch(()=>{
@@ -865,7 +920,8 @@ async function postApi(endpoint,body,signal,retryFn,accessCode=''){
  const hdrs=locked?{'x-suno-code':accessCode}:{}
  const r=await fetch(endpoint,{method:'POST',headers:hdrs,body,signal})
  const v=await r.json().catch(()=>({}))
- if(r.status===401){$('pass').value='';showAccess('Enter your access code to continue.','Invalid access code. Please try again.',retryFn);throw Object.assign(Error(v.error||'Enter access code.'),{accessPrompt:true})}
+ if(r.status===401){clearAccessSession();showAccess('Enter your access code once to unlock for 30 minutes.','Invalid access code. Please try again.',retryFn);throw Object.assign(Error(v.error||'Enter access code.'),{accessPrompt:true})}
+ if(locked&&accessCode&&!loadAccessSession())saveAccessSession(accessCode)
  if(!r.ok)throw Error(v.error||'Please try again.')
  hideAccess()
  return v
@@ -949,7 +1005,7 @@ async function handleSpeakGo(){
  setGoPrompt('')
  if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
  const code=locked?consumeAccessCode():''
- if(locked&&!code){showAccess('Enter your access code to continue.','',()=>handleSpeakGo());return}
+ if(locked&&!code){showAccess('Enter your access code once to unlock for 30 minutes.','',()=>handleSpeakGo());return}
  const btn=$('makeSpeak')
  btn.setAttribute('aria-busy','true')
  btn.textContent=voiceMode()==='text'?'Translating…':'Creating audio…'
@@ -995,7 +1051,7 @@ async function handleTextGo(){
  setGoPrompt('')
  if(!live){$('note').textContent='Connect a Sarvam API key to translate and generate speech.';return}
  const code=locked?consumeAccessCode():''
- if(locked&&!code){showAccess('Enter your access code to continue.','',()=>handleTextGo());return}
+ if(locked&&!code){showAccess('Enter your access code once to unlock for 30 minutes.','',()=>handleTextGo());return}
  await generateSpeechFor(msg,lang,null,code)
 }
 
