@@ -212,8 +212,8 @@ dialog .pill,.sheet .pill{white-space:normal}
 :root{--ink:#191f34;--muted:#515c74;--blue:#364e91;--rule:#dfe4ee;--paper:#fdfdfd;color-scheme:light only}
 html,body{width:100%;max-width:100%;background:#fdfdfd;color:#191f34;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif}
-header{background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(25,31,52,.07);margin-bottom:0!important}
-header.solid{background:rgba(255,255,255,.94);box-shadow:0 2px 14px rgba(25,31,52,.07)}
+header{background:#ffffff;border-bottom:1px solid rgba(25,31,52,.08);margin-bottom:0!important}
+header.solid{background:rgba(255,255,255,.98);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 1px 0 rgba(25,31,52,.08),0 6px 20px rgba(25,31,52,.04)}
 .hero{padding:64px 16px 0!important;background:radial-gradient(ellipse 68% 34% at 50% 24%,#ffcaa088 0%,transparent 72%),radial-gradient(ellipse 90% 52% at 50% 10%,#dbe6fe 0%,#f5f8ff 68%,#fdfdfd 100%)!important;color:#191f34}
 .hero h1,.hero p,.kicker{color:#191f34}
 .hero p{color:#414a62}
@@ -240,8 +240,13 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 @media(max-width:640px){
  .cards,.prose .cards{grid-template-columns:1fr}
  .pill{min-height:48px}
+ .bar{height:58px!important;padding:0 14px!important;max-width:100%}
+ .logo{font-size:28px!important;gap:6px!important}
+ .logo svg{width:26px!important;height:26px!important}
+ .actions .pill{min-height:36px!important;height:36px;padding:0 14px!important;font-size:14px!important}
+ #menu{min-height:38px!important;min-width:38px!important;font-size:21px}
+ nav.open{top:62px!important}
  #result{padding:16px}
- .bar{padding:0 14px!important;max-width:100%}
  .announcement{padding:6px 12px;height:auto;min-height:36px;flex-wrap:wrap;text-align:center}
  .announcement span{display:none}
  .hero{padding:42px 14px 0!important}
@@ -292,3 +297,11 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .persist-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
 #voiceName{flex:1;min-width:170px;height:42px;padding:8px 14px;border:1px solid var(--rule);border-radius:12px;font:inherit;font-size:15px}
 #stored label{display:block;font-size:14px;font-weight:600;color:#3d4968}
+.wa-vision{padding-top:16px}
+.wa-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:34px;text-align:left}
+.wa-card{background:#fff;border:1px solid var(--rule);border-radius:22px;padding:26px;box-shadow:0 6px 24px rgba(25,31,52,.05)}
+.wa-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#e9f7ef;color:#146b3c;font-size:13px;font-weight:600;margin-top:12px}
+.wa-bubble{background:#f1f6f3;border:1px solid #d7e8dd;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px;color:#1f3b2c}
+.wa-bubble strong{display:block;margin-bottom:4px}
+@media(max-width:1020px){.wa-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.wa-flow{grid-template-columns:minmax(0,1fr)}}
