@@ -1,4 +1,4 @@
-let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttRecording=false,draftMsg='',pendingAction=null
+let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttRecording=false,pendingAction=null
 /** Open the Apple-style access code dialog and remember the action to resume. */
 function showAccess(reason,error='',resume=null){
  if(resume!==null)pendingAction=resume
@@ -130,30 +130,33 @@ function choose(){
  refresh(true)
 }
 function setMode(next){
- mode=next==='speak'?'speak':'type'
+ const target=next==='speak'?'speak':'type'
+ const changed=mode!==target
+ mode=target
  $('chooseSpeak').classList.toggle('chosen',mode==='speak')
  $('chooseSpeak').setAttribute('aria-pressed',mode==='speak')
  $('chooseType').classList.toggle('chosen',mode==='type')
  $('chooseType').setAttribute('aria-pressed',mode==='type')
  $('speakBox').hidden=mode!=='speak'
  $('typeBox').hidden=mode!=='type'
+ $('makeSpeak').hidden=mode!=='speak'
+ $('make').hidden=mode!=='type'
  if(resultMode&&resultMode!==mode){
   $('result').hidden=$('player').hidden=$('shareTip').hidden=true
   $('audio').pause();$('audio').removeAttribute('src')
-  if(!jobs.size)$('note').textContent=''
  }
+ if((changed||resultMode&&resultMode!==mode)&&!jobs.size)$('note').textContent=''
  if(mode==='speak'&&!sttRecording)$('sttBtn').hidden=!!recordedWav
  syncVoiceChoice()
- syncMakeReady()
+ syncSpeakReady()
+ syncTextReady()
 }
 $('chooseSpeak').onclick=()=>{
  if(sttRecording){stopStt();return}
- if($('msg').value){draftMsg=$('msg').value;$('msg').value=''}
  setMode('speak')
 }
 $('chooseType').onclick=()=>{
  if(sttRecording)stopStt()
- if(!$('msg').value&&draftMsg){$('msg').value=draftMsg;draftMsg=''}
  setMode('type')
  refresh(true)
  $('msg').focus()
@@ -511,19 +514,32 @@ function renderJobs(){
  }
 }
 
-function syncMakeReady(){
- $('make').disabled=mode==='speak'?(!recordedWav||sttRecording):!$('msg').value.trim()
+function syncSpeakReady(){
+ const btn=$('makeSpeak')
+ btn.disabled=false
+ btn.classList.toggle('btn-idle',!recordedWav||sttRecording)
+}
+function syncTextReady(){
+ const btn=$('make')
+ btn.disabled=false
+ btn.classList.toggle('btn-idle',!$('msg').value.trim())
 }
 function makeLabel(){
  return voiceMode()==='text'?(say('translate')||'Translate'):(say('createAudio')||'Create audio')+' ▶'
+}
+function syncActionLabels(){
+ const lbl=makeLabel()
+ $('makeSpeak').textContent=lbl
+ $('make').textContent=lbl
 }
 function syncVoiceLabel(){
  if(typeof rebuildVoiceSelect==='function')rebuildVoiceSelect()
 }
 function refresh(keepOutput=false){
  epoch++
- syncMakeReady()
- $('make').textContent=makeLabel()
+ syncSpeakReady()
+ syncTextReady()
+ syncActionLabels()
  syncVoiceLabel()
  if(!keepOutput){
   resultMode=null
@@ -582,7 +598,7 @@ $('accessCancel').onclick=()=>{pendingAction=null;hideAccess()}
 $('accessClose').onclick=()=>{pendingAction=null;hideAccess()}
 $('access').addEventListener?.('click',e=>{if(e.target===$('access')){pendingAction=null;hideAccess()}})
 $('pass').oninput=()=>{
- $('make').textContent=makeLabel()
+ syncActionLabels()
  if(!$('accessErr').hidden){$('accessErr').hidden=true;$('accessErr').textContent=''}
 }
 $('pass').onkeydown=e=>{
@@ -590,21 +606,17 @@ $('pass').onkeydown=e=>{
  e.preventDefault()
  submitAccess()
 }
-$('msg').oninput=()=>{recordedWav=null;transcribedOut=null;refresh()}
+const onTextChange=()=>refresh()
+$('msg').oninput=onTextChange
+$('msg').onchange=onTextChange
 $('lang').onchange=()=>{
  storePref('lang',$('lang').value)
  if(langIndex[$('lang').value]<=11)storePref('lang-audio',$('lang').value)
  choose()
 }
 $('clear').onclick=()=>{
- recordedWav=null;transcribedOut=null
- if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
- $('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true
- $('liveCaption').textContent='';$('liveCaption').hidden=true
- $('sttAgain').hidden=true
- $('sttBtn').hidden=false
  input('')
- if(mode==='type')$('msg').focus()
+ $('msg').focus()
 }
 
 function attachShare(audioSource){
@@ -678,10 +690,18 @@ async function transcribeWav(wav){
  return v
 }
 
-/** Handle primary Translate / Create audio action while in Speak mode. */
-async function handleSpeakAction(lang,needCode){
- if(!recordedWav){startStt();return}
- if(needCode){showAccess('Enter your access code to continue.','',()=>handleSpeakAction(lang,false));return}
+/** Handle primary Translate / Create audio action for Speak mode only. */
+async function handleSpeakGo(){
+ stopGuide()
+ const lang=$('lang').value
+ const needCode=live&&locked&&!$('pass').value.trim()
+ if(sttRecording){$('note').textContent='Tap Stop when you finish speaking.';return}
+ if(!recordedWav){
+  $('note').textContent='Record your message first.'
+  $('sttBtn').focus()
+  return
+ }
+ if(needCode){showAccess('Enter your access code to continue.','',()=>handleSpeakGo());return}
  if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
  try{
   if(!transcribedOut){
@@ -700,22 +720,23 @@ async function handleSpeakAction(lang,needCode){
  }catch(e){$('note').textContent=e.message}
 }
 
-$('make').onclick=async()=>{
+/** Handle primary Translate / Create audio action for Text mode only. */
+async function handleTextGo(){
  stopGuide()
  const msg=$('msg').value.trim(),lang=$('lang').value
  const needCode=live&&locked&&!$('pass').value.trim()
- if(mode==='speak'&&(recordedWav||!msg)){await handleSpeakAction(lang,needCode);return}
  if(!msg){
-  if(mode==='speak'){startStt();return}
-  if(needCode){showAccess('Enter your access code to continue.','',()=>{if($('msg').value.trim())$('make').click();else $('msg').focus()});return}
-  $('msg').focus();$('note').textContent='Write your message first.'
+  $('note').textContent='Write your message first.'
+  $('msg').focus()
   return
  }
- if(needCode){showAccess('Enter your access code to continue.','',()=>$('make').click());return}
+ if(needCode){showAccess('Enter your access code to continue.','',()=>handleTextGo());return}
  if(!live){$('note').textContent='Connect a Sarvam API key to translate and generate speech.';return}
- const useDirect=transcribedOut&&transcribedOut.transcript===msg&&transcribedOut.lang===lang
- await generateSpeechFor(useDirect?transcribedOut.translated:msg,lang,useDirect?'ready':null)
+ await generateSpeechFor(msg,lang)
 }
+
+$('makeSpeak').onclick=()=>handleSpeakGo()
+$('make').onclick=()=>handleTextGo()
 $('rate').onchange=()=>$('audio').playbackRate=Number($('rate').value)
 
 $('voice').onchange=()=>{
@@ -762,22 +783,25 @@ function resetSpeakTile(){
  $('sttStopIco').hidden=true
  $('sttBtnLabel').textContent=say('speakSub')||'Record your message'
  $('sttBtn').hidden=!!recordedWav
- syncMakeReady()
+ syncSpeakReady()
 }
 function stopStt(){
  clearInterval(sttTimer)
  sttMon?.stop();sttMon=null
  resetSpeakTile()
  $('sttProgress').hidden=true
- $('speakBox').hidden=mode!=='speak'&&!recordedWav
+ $('speakBox').hidden=mode!=='speak'
  if(sttMedia?.state==='recording')sttMedia.stop()
  sttMedia?.stream.getTracks().forEach(t=>t.stop())
 }
 $('sttBtn').onclick=()=>{if(sttRecording)stopStt();else startStt()}
 $('sttAgain').onclick=()=>{
  recordedWav=null;transcribedOut=null
+ if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
+ $('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true
+ $('liveCaption').textContent='';$('liveCaption').hidden=true
  $('sttAgain').hidden=true
- syncMakeReady()
+ syncSpeakReady()
  startStt()
 }
 async function startStt(){
@@ -798,12 +822,12 @@ async function startStt(){
     $('note').textContent='Preparing recording…'
     const wav=await encodeMonoWav(new Blob(parts),{minSec:1,maxSec:25,sampleRate:16000})
     recordedWav=wav
-    syncMakeReady()
+    syncSpeakReady()
     if(sttUrl)URL.revokeObjectURL(sttUrl)
     sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
     $('liveCaption').hidden=true
     $('sttAgain').hidden=false
-    $('speakBox').hidden=false
+    $('speakBox').hidden=mode!=='speak'
     if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
     if(locked&&!$('pass').value.trim()){$('note').textContent='Recording ready. Tap '+makeLabel().replace(' ▶','')+' to continue.';return}
     $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
@@ -811,13 +835,13 @@ async function startStt(){
     if(voiceMode()!=='text')await generateSpeechFor(v.translated,$('lang').value,'ready')
     else $('note').textContent=langName($('lang').value)+' ready.'
    }catch(e){
-    syncMakeReady()
+    syncSpeakReady()
     $('speakBox').hidden=mode!=='speak'
     $('note').textContent=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
    }
   }
   sttRecording=true
-  syncMakeReady()
+  syncSpeakReady()
   $('speakBox').hidden=false
   $('chooseSpeak').classList.toggle('recording',true)
   $('speakMicIco').hidden=false
