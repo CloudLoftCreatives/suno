@@ -53,7 +53,7 @@ else if(tabParam==='agent')openTab('tabAgent')
 
 async function apiJson(url,init,retry){
  const r=await fetch(url,{...init,headers:{...(init?.headers||{}),...accessHdr()}})
- const v=await r.json()
+ const v=await r.json().catch(()=>({}))
  if(r.status===401){$('pass').value='';showSuiteAccess('Enter your access code to continue.','Invalid access code.',retry);return null}
  if(!r.ok)throw Error(v.error||'Request failed.')
  return v

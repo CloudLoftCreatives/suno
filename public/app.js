@@ -505,7 +505,7 @@ function renderJobs(){
   const row=document.createElement('div')
   row.className='job-pill'
   const txt=document.createElement('span')
-  txt.textContent=langName(job.lang)+' · Generating audio…'
+  txt.textContent=langName(job.lang)+(job.textOnly?' · Translating…':' · Creating audio…')
   const btn=document.createElement('button')
   btn.type='button'
   btn.className='pill'
@@ -638,7 +638,7 @@ function attachShare(audioSource){
 /** Send an authenticated same-origin FormData request and handle 401 access prompts. */
 async function postApi(endpoint,body,signal,retryFn){
  const r=await fetch(endpoint,{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body,signal})
- const v=await r.json()
+ const v=await r.json().catch(()=>({}))
  if(r.status===401){$('pass').value='';showAccess('Enter your access code to continue.','Invalid access code. Please try again.',retryFn);throw Object.assign(Error(v.error||'Enter access code.'),{accessPrompt:true})}
  if(!r.ok)throw Error(v.error||'Please try again.')
  hideAccess()
@@ -646,13 +646,13 @@ async function postApi(endpoint,body,signal,retryFn){
 }
 
 async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
- const own=voiceMode()==='own'
+ const own=voiceMode()==='own',textOut=voiceMode()==='text'
  if(own&&(!clip||!$('consent').checked)){location.assign('/my-voice'+(location.pathname==='/'?'?from=home':''));return}
  const id=++jobSeq
  const ctrl=new AbortController()
- jobs.set(id,{lang,ctrl})
+ jobs.set(id,{lang,textOnly:textOut,ctrl})
  renderJobs()
- $('note').textContent='Generating '+langName(lang)+'… you can switch languages and generate another now.'
+ $('note').textContent=(textOut?'Translating to ':'Creating audio for ')+langName(lang)+'… you can switch languages and run another now.'
  const data=new FormData()
  data.set('text',msg)
  data.set('source',sourceOverride||'auto')
@@ -691,10 +691,10 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
  }
 }
 
-async function transcribeWav(wav){
+async function transcribeWav(wav,retryFn=null){
  const outLang=$('lang').value
  const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang);fd.set('dictate','yes')
- const v=await postApi('/api/transcribe',fd,undefined,()=>transcribeWav(wav))
+ const v=await postApi('/api/transcribe',fd,undefined,retryFn||(()=>transcribeWav(wav)))
  transcribedOut={lang:outLang,transcript:v.transcript,translated:v.translated}
  const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+')':'Voice message'
  if(v.transcript){$('liveCaption').textContent=label+': '+v.transcript;$('liveCaption').hidden=false}
@@ -725,7 +725,7 @@ async function handleSpeakGo(){
   if(sttPending)await sttPending
   if(!transcribedOut){
    $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
-   const v=await transcribeWav(recordedWav)
+   const v=await transcribeWav(recordedWav,()=>handleSpeakGo())
    if(voiceMode()!=='text')await generateSpeechFor(v.translated,lang,'ready')
    else $('note').textContent=langName(lang)+' ready.'
   }else if(transcribedOut.lang===lang&&voiceMode()==='text'){
@@ -782,8 +782,8 @@ $('voice').onchange=()=>{
  if(vm!=='text')storePref('voice-audio',vm)
  refresh(true)
 }
-$('modal').querySelector('.close').onclick=()=>$('modal').close()
-$('modal').onclose=()=>{stop();if(!clip&&voiceMode()==='own')choose()}
+$('modal')?.querySelector('.close')?.addEventListener?.('click',()=>$('modal').close?.())
+if($('modal'))$('modal').onclose=()=>{stop();if(!clip&&voiceMode()==='own')choose()}
 
 $('cancel').onclick=()=>{
  for(const job of jobs.values())job.ctrl.abort()
@@ -858,7 +858,7 @@ async function startStt(){
     if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
     if(locked&&!$('pass').value.trim()){$('note').textContent='Recording ready. Tap '+makeLabel().replace(' ▶','')+' to continue.';return}
     $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
-    sttPending=transcribeWav(wav)
+    sttPending=transcribeWav(wav,()=>handleSpeakGo())
     const v=await sttPending
     sttPending=null
     if(voiceMode()!=='text')await generateSpeechFor(v.translated,$('lang').value,'ready')

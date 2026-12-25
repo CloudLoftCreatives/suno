@@ -3,6 +3,7 @@ const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
 if(typeof applyI18n==='function')applyI18n()
 function stop(){$('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);voiceMon?.stop();voiceMon=null;resetPromptHighlight();if(media?.state==='recording')media.stop();media?.stream.getTracks().forEach(t=>t.stop())}
+if($('endTake'))$('endTake').onclick=stop
 $('consent').onchange=()=>{
  $('record').disabled=!$('consent').checked
  if($('consent').checked){
@@ -25,7 +26,8 @@ function resetClip(){
 }
 $('remove').onclick=()=>{stop();resetClip();$('recStatus').textContent='Ready. Tap Record 12 seconds.'}
 async function saveCurrentTake(explicitName){
- const name=explicitName||$('voiceName')?.value.trim()||takeKey||activeProfile?.key||'me'
+ const fallback=!savedList.some(x=>x.key==='me')?'me':'Voice '+(savedList.length+1)
+ const name=explicitName||$('voiceName')?.value.trim()||takeKey||fallback
  if(takeKey&&takeKey!==name){
   try{await voiceStore('delete',null,takeKey)}catch{}
  }
