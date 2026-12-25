@@ -18,15 +18,18 @@ function langName(code){
 function voiceMode(){
  const v=$('voice'),val=v.value
  if(val==='text'||(!val&&v.selectedIndex===2))return 'text'
- if(val==='manage')return 'manage'
  if(val==='own'||val?.startsWith('profile:')||(!val&&v.selectedIndex===1))return 'own'
  return 'standard'
+}
+function selectedSpeaker(){
+ const val=$('voice').value
+ return val?.startsWith('sarvam:')?val.slice(7):'shubh'
 }
 function setVoiceKind(kind){
  const v=$('voice')
  const opts=[...v.options]
  if(!opts.length){v.selectedIndex=kind==='text'?2:kind==='own'?1:0;return}
- const match=kind==='text'?opts.findIndex(o=>o.value==='text'):kind==='own'?opts.findIndex(o=>o.value?.startsWith('profile:')||o.value==='own'):opts.findIndex(o=>o.value==='standard')
+ const match=kind==='text'?opts.findIndex(o=>o.value==='text'):kind==='own'?opts.findIndex(o=>o.value?.startsWith('profile:')||o.value==='own'):opts.findIndex(o=>o.value==='standard'||o.value?.startsWith('sarvam:'))
  if(match>=0)v.selectedIndex=match
  else v.selectedIndex=kind==='text'?2:kind==='own'?1:0
 }
@@ -34,11 +37,12 @@ function syncVoiceChoice(){
  const v=$('voice'),i=langIndex[$('lang').value]
  const opts=[...v.options]
  const savedVoice=getPref('voice')
+ const curVal=v.value
  const wantText=savedVoice==='text'||savedVoice==='2'||voiceMode()==='text'
  const wantOwn=savedVoice==='own'||savedVoice==='1'||voiceMode()==='own'
  for(const o of opts){
-  if(o.value==='standard'||(!o.value&&o===opts[0]))o.disabled=i>11
-  else if(o.value!=='text'&&o.value!=='manage'&&o!==opts[2])o.disabled=i>12
+  if(o.value==='standard'||o.value?.startsWith('sarvam:')||(!o.value&&o===opts[0]))o.disabled=i>11
+  else if(o.value!=='text'&&o!==opts[2])o.disabled=i>12
  }
  if(!opts.some(o=>o.value)){
   v.options[0].disabled=i>11
@@ -49,8 +53,9 @@ function syncVoiceChoice(){
  if(i>12)setVoiceKind('text')
  else if(i===12)setVoiceKind(clip?'own':'text')
  else if(wantText)setVoiceKind('text')
- else if(wantOwn&&clip)setVoiceKind('own')
- else setVoiceKind('standard')
+ else if(wantOwn&&clip){if(!curVal?.startsWith('profile:'))setVoiceKind('own')}
+ else if(!curVal?.startsWith('sarvam:')&&curVal!=='standard')setVoiceKind('standard')
+ v.classList.toggle('voice-own',voiceMode()==='own')
 }
 function choose(){
  syncVoiceChoice()
@@ -62,7 +67,6 @@ function syncBelowCompose(){
  const activeInput=typeof document.activeElement!=='undefined'&&document.activeElement===$('msg')
  const show=mode==='type'&&isPreset&&!activeInput
  $('belowCompose').hidden=!show
- if($('advancedWrap'))$('advancedWrap').hidden=!val||!show
 }
 function setMode(next){
  mode=next==='speak'?'speak':'type'
@@ -108,7 +112,6 @@ function stopGuide(){
  $('hearStopIco').hidden=true
  $('hearLabel').textContent=say('hearHelp')||'Hear guide'
 }
-$('stopGuide').onclick=stopGuide
 $('guideAudio').onended=stopGuide
 $('guideAudio').onerror=stopGuide
 $('hearGuide').onclick=()=>{
@@ -268,8 +271,7 @@ function refresh(keepOutput=false){
   $('speakBox').hidden=false
  }
  syncBelowCompose()
- const unlocked=live&&(!locked||!!$('pass').value.trim())
- if(!jobs.size)$('note').textContent=unlocked?'Ready · Speak or write a message, then tap Create audio.':'Ready · Choose a language and tap Create audio ▶.'
+ if(!jobs.size)$('note').textContent=''
  document.querySelectorAll('[data-msg]').forEach(b=>{let state=notes[b.dataset.msg][0]===$('msg').value;b.classList.toggle('chosen',state);b.setAttribute('aria-pressed',state)})
 }
 function input(str){$('msg').value=str.slice(0,500);refresh()}
@@ -290,9 +292,6 @@ fetch('/api/status').then(r=>r.json()).then(v=>{
 })
 
 document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{
- $('format').value='auto'
- const sum=document.querySelector('.advanced summary')
- if(sum)sum.textContent=say('advanced')||'Advanced input options'
  setMode('type')
  input(notes[b.dataset.msg][0])
 })
@@ -328,9 +327,10 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
  $('note').textContent='Generating '+langName(lang)+'… you can switch languages and generate another now.'
  const data=new FormData()
  data.set('text',msg)
- data.set('source',sourceOverride||$('format').value)
+ data.set('source',sourceOverride||'auto')
  data.set('language',lang)
  if(voiceMode()==='text')data.set('mode','text')
+ else if(!own)data.set('speaker',selectedSpeaker())
  if(own){data.set('sample',clip,'sample.wav');data.set('consent','yes')}
  try{
   const r=await fetch('/api/speak',{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body:data,signal:ctrl.signal})
@@ -429,10 +429,12 @@ $('rate').onchange=()=>$('audio').playbackRate=Number($('rate').value)
 
 $('voice').onchange=()=>{
  const vm=voiceMode()
- if(vm==='manage'){$('modal').showModal();setVoiceKind(clip?'own':'standard');return}
  if($('voice').value?.startsWith('profile:')&&typeof selectSaved==='function'){
   selectSaved($('voice').value.slice(8),false)
+ }else if($('voice').value?.startsWith('sarvam:')||$('voice').value==='standard'){
+  storePref('sarvam-speaker',$('voice').value)
  }
+ $('voice').classList.toggle('voice-own',vm==='own')
  storePref('voice',vm)
  refresh(true)
  if(vm==='own'&&!clip)$('modal').showModal()
@@ -440,11 +442,6 @@ $('voice').onchange=()=>{
 $('modal').querySelector('.close').onclick=()=>$('modal').close()
 $('modal').onclose=()=>{stop();if(!clip&&voiceMode()==='own')choose()}
 
-$('format').onchange=()=>{
- const sum=document.querySelector('.advanced summary')
- if(sum)sum.textContent=$('format').selectedOptions[0].textContent.split(' · ')[0]
- refresh()
-}
 $('cancel').onclick=()=>{
  for(const job of jobs.values())job.ctrl.abort()
  jobs.clear();renderJobs()

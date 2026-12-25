@@ -117,12 +117,15 @@ const nativeScript=s=>{
  for(const [code,re] of [['te',/[\u0C00-\u0C7F]/],['ta',/[\u0B80-\u0BFF]/],['kn',/[\u0C80-\u0CFF]/],['ml',/[\u0D00-\u0D7F]/],['gu',/[\u0A80-\u0AFF]/],['pa',/[\u0A00-\u0A7F]/],['od',/[\u0B00-\u0B7F]/],['bn',/[\u0980-\u09FF]/]])if(re.test(s))return code
  return null
 }
+const speakers=new Set(['shubh','priya','ritu','ishita','kabir','anand','rahul','rohan','amit','dev','kavya','shreya','kavitha','shruti'])
 async function generate(req,key,db){
  if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))fail('Use form data.',415)
  const form=await (await bounded(req,3400000)).formData().catch(()=>null)
- if(!form||[...form.keys()].some(k=>!['text','sample','language','source','consent','mode'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
+ if(!form||[...form.keys()].some(k=>!['text','sample','language','source','consent','mode','speaker'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
  if(form.has('mode')&&form.get('mode')!=='text')fail('Invalid output mode.',400)
  const text=form.get('text'),language=form.get('language'),clip=form.get('sample')
+ const speaker=(form.get('speaker')||'shubh').toLowerCase()
+ if(!speakers.has(speaker))fail('Select a valid voice.',400)
  if(typeof text!=='string'||!text.trim()||text.length>500||typeof language!=='string'||!Object.hasOwn(languages,language))return json({error:'Check your language and message length.'},400)
  if(form.has('sample')&&(form.get('consent')!=='yes'||!clip||!await validWav(clip)))return json({error:'A valid recording and consent are required.'},400)
  const textOnly=form.get('mode')==='text'||(!clip&&!speech.includes(language))
@@ -174,7 +177,7 @@ async function generate(req,key,db){
  audio=(await send('voices/clone',data)).audio_b64
  }else{
  pipe.push('bulbul:v3')
- audio=(await send('text-to-speech',{model:'bulbul:v3',speaker:'shubh',language_code,text:translated,output_audio_codec:'mp3'})).audios?.[0]
+ audio=(await send('text-to-speech',{model:'bulbul:v3',speaker,language_code,text:translated,output_audio_codec:'mp3'})).audios?.[0]
  }
  if(!audio)throw Error()
  return json({audio,translated},200,{'X-Suno-Pipeline':pipe.join(' -> ')})

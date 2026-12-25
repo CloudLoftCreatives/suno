@@ -173,20 +173,30 @@ function rebuildVoiceSelect(){
  if(standalone||typeof document.createElement!=='function')return
  const v=$('voice')
  if(!v)return
- const prev=v.value||(v.selectedIndex===2?'text':v.selectedIndex===1?'own':'standard')
+ const prefVoice=getPref('voice'),prefSpeaker=getPref('sarvam-speaker')
+ const prev=(prefVoice==='standard'||!prefVoice)&&prefSpeaker?prefSpeaker:(v.value||(v.selectedIndex===2?'text':v.selectedIndex===1?'own':'standard'))
  v.textContent=''
- const addOpt=(val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;v.append(o);return o}
- addOpt('standard',typeof tr==='function'?tr('stdVoice'):'Standard voice')
+ const addOpt=(parent,val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;parent.append(o);return o}
  const myLabel=typeof tr==='function'?tr('myVoice'):'My voice'
+ const stdLabel=typeof tr==='function'?tr('stdVoice'):'Standard voice'
+ const gOwn=document.createElement('optgroup')
+ gOwn.label='★ '+(myLabel||'My voice')
  if(savedList.length){
   for(const item of savedList){
-   addOpt('profile:'+item.key,item.key==='me'?myLabel:myLabel+' · '+item.label)
+   addOpt(gOwn,'profile:'+item.key,'★ '+(item.key==='me'?myLabel:item.label)+' ('+myLabel+')')
   }
-  addOpt('manage','+ Add / manage voices…')
  }else{
-  addOpt('own',myLabel)
+  addOpt(gOwn,'own',myLabel)
  }
- addOpt('text',typeof tr==='function'?tr('textOnly'):'Text only')
+ v.append(gOwn)
+ const gSarvam=document.createElement('optgroup')
+ gSarvam.label='Sarvam AI voices'
+ addOpt(gSarvam,'standard','Shubh · '+stdLabel)
+ for(const [id,name] of [['priya','Priya · Calm female'],['ritu','Ritu · Soft female'],['ishita','Ishita · Expressive female'],['kabir','Kabir · Deep male'],['anand','Anand · Clear male']]){
+  addOpt(gSarvam,'sarvam:'+id,name)
+ }
+ v.append(gSarvam)
+ addOpt(v,'text',typeof tr==='function'?tr('textOnly'):'Text only')
  if(prev==='own'&&activeProfile)v.value='profile:'+activeProfile.key
  else if([...v.options].some(o=>o.value===prev))v.value=prev
  else v.value='standard'
