@@ -12,8 +12,35 @@ function choose(){
 }
 $('copyText').onclick=async()=>{try{await navigator.clipboard.writeText($('spoken').textContent);$('copyText').textContent='Copied ✓';setTimeout(()=>{$('copyText').textContent='Copy translation'},2000);$('note').textContent='Translation copied. Paste it anywhere, including WhatsApp.'}catch{$('note').textContent='Select the translation above to copy it.'}}
 
-function showTranslation(text,lang,label='Ready to share'){
+const threadUrls=[]
+function addTurn(kind,sourceText,targetText,pipeline,audioBlob){
+ if(typeof document.createElement!=='function'||typeof $('threadList')?.append!=='function')return
+ const item=document.createElement('div')
+ item.className='turn '+kind
+ const meta=document.createElement('small')
+ meta.textContent=(kind==='voice-in'?'Voice -> Text':'Text -> Voice')+(pipeline?' · Sarvam: '+pipeline:'')
+ const src=document.createElement('p')
+ src.className='turn-src';src.dir='auto';src.textContent=sourceText
+ const dst=document.createElement('p')
+ dst.className='turn-dst';dst.dir='auto';dst.textContent=targetText
+ item.append(meta,src,dst)
+ if(audioBlob){
+  const u=URL.createObjectURL(audioBlob);threadUrls.push(u)
+  const au=document.createElement('audio');au.controls=true;au.src=u
+  item.append(au)
+ }
+ $('threadList').prepend(item)
+ $('thread').hidden=false
+}
+$('clearThread').onclick=()=>{
+ while(threadUrls.length)URL.revokeObjectURL(threadUrls.pop())
+ $('threadList').textContent=''
+ $('thread').hidden=true
+}
+function showTranslation(text,lang,label='Ready to share',pipeline=''){
  $('resultLabel').textContent=label
+ if(pipeline){$('pipelineTag').textContent='Sarvam: '+pipeline;$('pipelineTag').hidden=false}
+ else{$('pipelineTag').textContent='';$('pipelineTag').hidden=true}
  $('spoken').textContent=text
  $('spoken').lang=lang==='od'?'or':lang
  $('waText').href='https://wa.me/?text='+encodeURIComponent(text)
@@ -76,12 +103,14 @@ $('make').onclick=async()=>{
  if(seq!==epoch)return
  if(r.status===401){$('pass').value='';$('pass').focus()}
  if(!r.ok)throw Error(v.error||'Please try again.')
- if(!v.audio){showTranslation(v.translated,lang);$('note').textContent='Translation ready. Check names and numbers before sharing on WhatsApp.';return}
+ if(!v.audio){showTranslation(v.translated,lang,'Ready to share',r.headers?.get('x-suno-pipeline')||'');addTurn('text-out',msg,v.translated,r.headers?.get('x-suno-pipeline'));$('note').textContent='Translation ready. Check names and numbers before sharing on WhatsApp.';return}
  const file=new File([Uint8Array.from(atob(v.audio),a=>a.charCodeAt(0))],'suno-ai-voice.mp3',{type:'audio/mpeg'})
  if(mp3)URL.revokeObjectURL(mp3)
  mp3=URL.createObjectURL(file)
  $('audio').src=$('save').href=mp3;$('audio').playbackRate=Number($('rate').value)
- showTranslation(v.translated,lang);$('player').hidden=false;$('audio').play().catch(()=>{})
+ const pipe=r.headers?.get('x-suno-pipeline')||''
+ showTranslation(v.translated,lang,'Ready to share',pipe);$('player').hidden=false;$('audio').play().catch(()=>{})
+ addTurn('text-out',msg,v.translated,pipe,file)
  $('shareTip').hidden=false;$('share').hidden=false
  $('share').onclick=async()=>{
   if(navigator.canShare?.({files:[file]})){
@@ -166,8 +195,10 @@ $('sttRecord').onclick=async()=>{
     if(r.status===401){$('pass').value='';$('pass').focus()}
     if(!r.ok)throw Error(v.error||'Could not transcribe voice message.')
     input(v.transcript)
+    const pipe=r.headers?.get('x-suno-pipeline')||''
     const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+') · Translated':'Voice message translated'
-    showTranslation(v.translated,outLang,label)
+    showTranslation(v.translated,outLang,label,pipe)
+    addTurn('voice-in',v.transcript,v.translated,pipe)
     $('note').textContent='Voice converted to text above and translated below. Press Create voice message ▶ if you also want spoken audio.'
    }catch(e){
     $('note').textContent=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')

@@ -3,11 +3,11 @@ const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
 function stop(){$('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);if(media?.state==='recording')media.stop();media?.stream.getTracks().forEach(t=>t.stop())}
 $('consent').onchange=()=>{$('loadVoice').disabled=$('record').disabled=!$('consent').checked;if(!$('consent').checked)$('remove').click()}
-function resetClip(){$('persist').hidden=true;if(take)URL.revokeObjectURL(take);take=null;clip=null;$('sample').removeAttribute('src');$('sample').hidden=$('use').hidden=$('remove').hidden=true;if(!standalone)choose()}
+function resetClip(){if($('persistRow'))$('persistRow').hidden=true;if(take)URL.revokeObjectURL(take);take=null;clip=null;$('sample').removeAttribute('src');$('sample').hidden=$('use').hidden=$('remove').hidden=true;if(!standalone)choose()}
 $('remove').onclick=()=>{stop();resetClip();$('recStatus').textContent='Recording removed.'}
 $('use').onclick=async()=>{if(standalone){
  if(!clip||!$('consent').checked)return
- try{await voiceStore('save',clip);location.assign('/playground?voice=saved')}catch{failed()}
+ try{await voiceStore('save',clip,$('voiceName')?.value.trim()||'me');location.assign('/playground?voice=saved')}catch{failed()}
  return
 }$('voice').selectedIndex=1;$('modal').close();refresh();$('make').focus()}
 const prompts=[
@@ -76,52 +76,85 @@ function activateClip(blob){
  clip=blob
  take=URL.createObjectURL(clip)
  $('sample').src=take
- for(const id of ['sample','remove','use','persist'])$(id).hidden=false
+ for(const id of ['sample','remove','use','persistRow'])if($(id))$(id).hidden=false
 }
-function voiceStore(action,blob){
+function voiceStore(action,blob,name='me'){
  return new Promise((resolve,reject)=>{
   const open=indexedDB.open('suno-private-voice',1)
   open.onupgradeneeded=()=>open.result.createObjectStore('samples')
   open.onerror=()=>reject(open.error)
   open.onsuccess=()=>{
-   const db=open.result,tx=db.transaction('samples',action==='get'?'readonly':'readwrite')
+   const db=open.result,tx=db.transaction('samples',action==='list'||action==='get'?'readonly':'readwrite')
    const table=tx.objectStore('samples')
-   const request=action==='save'?table.put(blob,'me'):action==='delete'?table.delete('me'):table.get('me')
+   if(action==='list'){
+    const keysReq=table.getAllKeys(),valsReq=table.getAll()
+    tx.oncomplete=()=>{db.close();resolve(keysReq.result.map((k,i)=>({key:String(k),label:k==='me'?'My voice':String(k),blob:valsReq.result[i]})))}
+    tx.onabort=()=>{db.close();reject(tx.error)}
+    return
+   }
+   const request=action==='save'?table.put(blob,name):action==='delete'?table.delete(name):table.get(name)
    tx.oncomplete=()=>{db.close();resolve(request.result)}
    tx.onabort=()=>{db.close();reject(tx.error)}
   }
  })
 }
-let storedClip,savedURL
-function displaySaved(blob){
+let savedList=[],storedClip,savedURL
+function selectSaved(key){
+ const entry=savedList.find(x=>x.key===key)||savedList[0]
  if(savedURL)URL.revokeObjectURL(savedURL)
- storedClip=blob
- $('stored').hidden=!blob
+ storedClip=entry?.blob||null
+ $('stored').hidden=!storedClip
  $('savedAudio').removeAttribute('src')
- if(blob)$('savedAudio').src=savedURL=URL.createObjectURL(blob)
+ if(storedClip)$('savedAudio').src=savedURL=URL.createObjectURL(storedClip)
 }
+function displaySaved(list,prefer){
+ savedList=Array.isArray(list)?list:[]
+ const sel=$('savedSelect')
+ if(sel&&typeof document.createElement==='function'){
+  sel.textContent=''
+  for(const item of savedList){
+   const o=document.createElement('option');o.value=item.key;o.textContent=item.label;sel.append(o)
+  }
+  if(prefer&&savedList.some(x=>x.key===prefer))sel.value=prefer
+ }
+ selectSaved(sel?.value)
+}
+if($('savedSelect'))$('savedSelect').onchange=()=>selectSaved($('savedSelect').value)
 const failed=()=>{$('recStatus').textContent='Device storage unavailable. Check browser permissions.'}
-voiceStore('get').then(blob=>{
- displaySaved(blob)
+voiceStore('list').then(list=>{
+ displaySaved(list)
  if(!standalone&&params.get('voice')==='saved'){
   if(langIndex[$('lang').value]>12){$('lang').value='te';choose()}
   $('modal').showModal()
-  $('recStatus').textContent=blob?'Confirm consent, then load your saved voice.':'No sample found. Make a new recording.'
+  $('recStatus').textContent=list.length?'Confirm consent, then load your saved voice profile.':'No sample found. Make a new recording.'
   history.replaceState(null,'','/playground')
  }
 }).catch(failed)
 $('persist').onclick=async()=>{
  if(!clip||!$('consent').checked)return
- const blob=clip
- try{await voiceStore('save',blob);displaySaved(blob);$('recStatus').textContent='Saved in this browser.'}catch{failed()}
+ const blob=clip,raw=$('voiceName')?.value.trim(),key=raw||'me'
+ try{
+  await voiceStore('save',blob,key)
+  const list=await voiceStore('list')
+  displaySaved(list,key)
+  $('recStatus').textContent='Saved profile "'+(key==='me'?'My voice':key)+'" in this browser.'
+ }catch{failed()}
 }
 $('loadVoice').onclick=()=>{
  if(!storedClip||!$('consent').checked||media?.state==='recording')return
+ const label=$('savedSelect')?.selectedOptions?.[0]?.textContent||'Saved voice'
  activateClip(storedClip)
- $('recStatus').textContent=standalone?'Saved voice loaded.':'Saved voice loaded. Select Use voice.'
+ $('recStatus').textContent=standalone?label+' loaded.':label+' loaded. Select Use voice.'
 }
 $('forget').onclick=async()=>{
- try{await voiceStore('delete');displaySaved(null);resetClip();$('recStatus').textContent='Saved voice removed from this browser.'}catch{failed()}
+ const key=$('savedSelect')?.value||'me'
+ try{
+  await voiceStore('delete',null,key)
+  const list=await voiceStore('list')
+  displaySaved(list)
+  resetClip()
+  $('recStatus').textContent='Saved profile removed from this browser.'
+ }catch{failed()}
 }
 $('modal').addEventListener('close',()=>{$('sample').pause();$('savedAudio').pause()})
 
