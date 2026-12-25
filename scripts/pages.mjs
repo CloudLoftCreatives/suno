@@ -24,12 +24,12 @@ const scripts={home:['app','voice'],playground:['app','voice'],'my-voice':['voic
 function render(name){
  const [label,heading,desc]=titles[name],home=name==='home'
  const body=name==='sitemap'?'<div class="map">'+list(name,true)+'</div>':name==='404'?'<div class="pair"><a class="pill dark" href="/">Go home</a>'+link('sitemap',name,'pill')+'</div>':view(name)
- const title=home?'Suno — '+heading:label+' · Suno'
+ const title=home?'Suno · '+heading:label+' · Suno'
  const path=url(name)
  return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#fffaf7">
-<link rel="icon" href="/favicon.svg"><link rel="canonical" href="__BASE__${path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="__BASE__/family.webp"><meta property="og:url" content="__BASE__${path}"><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="__BASE__${path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="__BASE__/family.webp"><meta property="og:url" content="__BASE__${path}"><meta property="og:type" content="website">
 <link rel="stylesheet" href="/style.css">${home?'<link rel="preload" href="/family.webp" as="image">':''}
 </head><body class="page-${name}"><a class="skip" href="#main">Skip to content</a>
 ${home?'<div class="announcement"><span>✦</span>22 Indian languages + English <a href="/languages">Explore all →</a><span>✦</span></div>':''}
@@ -42,5 +42,5 @@ ${(home||name==='playground')?view('recorder'):''}
 <script src="/site.js"></script>${(scripts[name]||[]).map(x=>'<script src="/'+x+'.js"></script>').join('')}</body></html>`
 }
 export const pages=Object.fromEntries(Object.keys(titles).filter(k=>k!=='demo').map(k=>[url(k),render(k)]))
-pages['/demo']=readFileSync('public/school.html','utf8').replace('<title>','<link rel="icon" href="/favicon.svg"><link rel="canonical" href="__BASE__/demo"><title>')
+pages['/demo']=readFileSync('public/school.html','utf8').replace('<title>','<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="__BASE__/demo"><title>')
 export const sitemap='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+Object.keys(pages).filter(p=>p!=='/404').map(p=>'<url><loc>__BASE__'+p+'</loc></url>').join('')+'</urlset>'

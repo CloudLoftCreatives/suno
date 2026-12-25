@@ -231,3 +231,14 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
  .pill{min-height:48px}
  #result{padding:16px}
 }
+.prose{max-width:860px}
+.policy-cards{margin:12px 0 36px;text-align:left}
+.policy-cards h3{font-size:24px;margin:14px 0 8px}
+.policy-section{background:#fff;border:1px solid var(--rule);border-radius:20px;padding:28px 30px;margin-bottom:20px;box-shadow:0 4px 20px rgba(32,41,73,.04)}
+.policy-section h2{font-size:28px;margin:0 0 12px}
+.policy-section p:last-child{margin-bottom:0}
+.clean-list{margin:12px 0 4px;padding-left:20px;color:var(--muted);line-height:1.7}
+.clean-list li{margin-bottom:8px}
+.clean-list strong{color:var(--ink)}
+.page-languages .policy-cards{max-width:1040px;margin-inline:auto}
+@media(max-width:640px){.policy-section{padding:20px 18px;border-radius:16px}.policy-section h2{font-size:24px}}
