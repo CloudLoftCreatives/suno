@@ -168,7 +168,7 @@ function setMode(next){
   }
  }
  if(resultMode&&resultMode!==mode){
-  $('result').hidden=$('player').hidden=$('shareTip').hidden=true
+  $('result').hidden=$('player').hidden=true
   $('audio').pause();$('audio').removeAttribute('src')
  }
  if((changed||resultMode&&resultMode!==mode)&&!jobs.size)$('note').textContent=''
@@ -418,16 +418,16 @@ function renderTurnList(){
    else au.controls=true
    const btns=document.createElement('div');btns.className='pair turn-audio-btns'
    const ext=t.audioBlob?.type==='audio/wav'?'wav':'mp3'
+   const fname=audioFilename(t.sourceText||t.targetText,ext)
    if(t.audioBlob){
-    const file=new File([t.audioBlob],'suno-ai-voice.'+ext,{type:t.audioBlob.type||'audio/mpeg'})
-    const waAud=document.createElement('button')
-    waAud.type='button';waAud.className='pill wa'
-    waAud.textContent=say('waAudio')||'WhatsApp audio'
-    waAud.onclick=shareWhatsAppAudio(file,u)
-    btns.append(waAud)
+    const sh=document.createElement('button')
+    sh.type='button';sh.className='pill wa'
+    sh.textContent=say('shareAudio')||'Share audio'
+    sh.onclick=shareBlob(t.audioBlob,u,fname)
+    btns.append(sh)
    }
    const dl=document.createElement('a')
-   dl.className='pill';dl.href=u;dl.download='suno-ai-voice.'+ext;dl.textContent=ext==='wav'?'Download WAV':(say('download')||'Download MP3')
+   dl.className='pill';dl.href=u;dl.download=fname;dl.textContent=say('download')||'Download audio'
    btns.append(dl)
    row.append(btns)
    item.append(row)
@@ -473,36 +473,21 @@ $('historyToggle').onclick=()=>setHistoryOpen(!historyOpen)
 $('historyDate').onchange=()=>{historyPage=1;renderTurnList()}
 $('historyPrev').onclick=()=>{if(historyPage>1){historyPage--;renderTurnList()}}
 $('historyNext').onclick=()=>{historyPage++;renderTurnList()}
-function shareBlob(blob,url){
+function shareBlob(blob,url,filename='voice-message.mp3'){
  return async()=>{
+  const type=blob?.type||'audio/mpeg'
   try{
    const b=blob||await (await fetch(url)).blob()
-   const file=new File([b],'suno-ai-voice.mp3',{type:'audio/mpeg'})
-   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Suno voice message'});return}
+   const file=new File([b],filename,{type})
+   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:filename.replace(/\.[^.]+$/,'').replaceAll('-',' ')});return}
   }catch(e){if(e.name==='AbortError')return}
+  const ownUrl=!url&&blob?URL.createObjectURL(blob):null
   const a=document.createElement('a')
-  a.href=blob?URL.createObjectURL(blob):url
-  a.download='suno-ai-voice.mp3'
-  a.click()
-  $('note').textContent='MP3 downloaded. Attach it in any app or chat.'
- }
-}
-function shareWhatsAppAudio(file,blobUrl=null){
- return async()=>{
-  const mobile=typeof navigator!=='undefined'&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')
-  if(mobile&&navigator.canShare?.({files:[file]})){
-   try{await navigator.share({files:[file],title:'Suno voice message'});return}catch(e){if(e.name==='AbortError')return}
-  }
-  const ownUrl=!blobUrl?URL.createObjectURL(file):null
-  const dlUrl=blobUrl||ownUrl
-  const a=document.createElement('a')
-  a.href=dlUrl
-  a.download=file.name||'suno-ai-voice.mp3'
+  a.href=url||ownUrl
+  a.download=filename
   a.click()
   if(ownUrl)setTimeout(()=>URL.revokeObjectURL(ownUrl),10000)
-  window.open?.('https://wa.me/','_blank','noopener,noreferrer')
-  $('shareTip').hidden=false
-  $('note').textContent=(file.name||'suno-ai-voice.mp3')+' downloaded. Drag or attach it inside your WhatsApp chat.'
+  $('note').textContent='Audio downloaded ('+filename+').'
  }
 }
 function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
@@ -634,7 +619,7 @@ function renderJobs(){
   const row=document.createElement('div')
   row.className='job-pill'
   const txt=document.createElement('span')
-  txt.textContent=langName(job.lang)+(job.textOnly?' · Translating…':' · Creating audio…')
+  txt.textContent=job.step||(langName(job.lang)+' · '+(job.textOnly?'Translating…':'Preparing audio…'))
   const btn=document.createElement('button')
   btn.type='button'
   btn.className='pill'
@@ -694,7 +679,6 @@ function refresh(keepOutput=false){
   for(const job of jobs.values())job.ctrl.abort()
   jobs.clear()
   renderJobs()
-  $('shareTip').hidden=true
   $('resultLabel').textContent='Translation'
   $('result').hidden=$('player').hidden=true
   $('audio').pause();$('audio').removeAttribute('src')
@@ -733,6 +717,12 @@ async function draftDb(action,wav=null){
    }
   }catch{resolve(null)}
  })
+}
+function audioFilename(text,ext='mp3'){
+ const cleaned=String(text||'').replace(/[\\/:*?"<>|\r\n.,!?;:'"()[\]{}]+/g,' ').trim()
+ const words=cleaned.split(/\s+/).filter(Boolean).slice(0,6)
+ const base=words.join('-').slice(0,48).replace(/-+$/,'')
+ return (base||'voice-message')+'.'+ext
 }
 function saveDraftMeta(){
  try{
@@ -865,10 +855,9 @@ $('clear').onclick=()=>{
  $('msg').focus()
 }
 
-function attachShare(audioSource){
+function attachShare(audioSource,filename='voice-message.mp3'){
  const isBlob=typeof audioSource!=='string'
- $('share').onclick=shareBlob(isBlob?audioSource:null,isBlob?null:audioSource)
- if($('waAudio'))$('waAudio').onclick=isBlob?shareWhatsAppAudio(audioSource):shareBlob(null,audioSource)
+ $('share').onclick=shareBlob(isBlob?audioSource:null,isBlob?null:audioSource,filename)
 }
 
 /** Send an authenticated same-origin FormData request and handle 401 access prompts. */
@@ -889,7 +878,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,ac
  const ctrl=new AbortController()
  jobs.set(id,{lang,textOnly:textOut,ctrl})
  renderJobs()
- $('note').textContent=(textOut?'Translating to ':'Creating audio for ')+langName(lang)+'… you can switch languages and run another now.'
+ $('note').textContent=''
  const data=new FormData()
  data.set('text',msg)
  data.set('source',sourceOverride||'auto')
@@ -908,19 +897,20 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,ac
    showTranslation(v.translated,lang,langName(lang))
    const entry=addTurn(turnKind,lang,v.translated,mode==='speak'?recordedWav:null,null,turnSrc)
    runPrism(msg,entry,accessCode)
-   $('note').textContent=langName(lang)+' ready.'
+   $('note').textContent=''
    return
   }
-  const file=new File([Uint8Array.from(atob(v.audio),a=>a.charCodeAt(0))],'suno-ai-voice.mp3',{type:'audio/mpeg'})
+  const fname=audioFilename(turnSrc||v.translated,'mp3')
+  const file=new File([Uint8Array.from(atob(v.audio),a=>a.charCodeAt(0))],fname,{type:'audio/mpeg'})
   if(mp3)URL.revokeObjectURL(mp3)
   mp3=URL.createObjectURL(file)
-  $('audio').src=$('save').href=mp3;$('audio').playbackRate=Number($('rate').value)
+  $('audio').src=$('save').href=mp3;$('save').download=fname;$('audio').playbackRate=Number($('rate').value)
   showTranslation(v.translated,lang,langName(lang));$('player').hidden=false;$('audio').play?.()?.catch(()=>{})
   const entry=addTurn(turnKind,lang,v.translated,file,null,turnSrc)
   runPrism(msg,entry,accessCode)
-  $('shareTip').hidden=true;$('share').hidden=false
-  attachShare(file)
-  $('note').textContent=langName(lang)+' audio ready.'
+  $('share').hidden=false
+  attachShare(file,fname)
+  $('note').textContent=''
  }catch(e){
   jobs.delete(id);renderJobs()
   if(e.name!=='AbortError'){
@@ -963,24 +953,28 @@ async function handleSpeakGo(){
  const btn=$('makeSpeak')
  btn.setAttribute('aria-busy','true')
  btn.textContent=voiceMode()==='text'?'Translating…':'Creating audio…'
+ const sttJobId=++jobSeq
  try{
   if(!transcribedOut){
-   $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
    const wantAudio=voiceMode()!=='text'
+   jobs.set(sttJobId,{lang,textOnly:!wantAudio,ctrl:{abort(){}},step:'Listening to your voice…'})
+   renderJobs()
+   $('note').textContent=''
    const v=await transcribeWav(recordedWav,()=>handleSpeakGo(),code,!wantAudio)
+   jobs.delete(sttJobId);renderJobs()
    if(wantAudio)await generateSpeechFor(v.translated,lang,'ready',code)
-   else $('note').textContent=langName(lang)+' ready.'
   }else if(transcribedOut.lang===lang&&voiceMode()==='text'){
    showTranslation(transcribedOut.translated,lang,langName(lang))
    $('player').hidden=true
    addTurn('voice-in',lang,transcribedOut.translated,recordedWav,null,transcribedOut.transcript)
-   $('note').textContent=langName(lang)+' ready.'
+   $('note').textContent=''
   }else if(transcribedOut.lang===lang){
    await generateSpeechFor(transcribedOut.translated,lang,'ready',code)
   }else{
    await generateSpeechFor(transcribedOut.transcript,lang,null,code)
   }
  }catch(e){
+  jobs.delete(sttJobId);renderJobs()
   $('note').textContent=e.message
   if(!e.accessPrompt)setGoPrompt(e.message)
  }finally{
@@ -1092,7 +1086,7 @@ async function stopStt(){
   if(!e.accessPrompt&&recordedWav)setGoPrompt(em)
  }
 }
-if(typeof mountAudioPlayer==='function')mountAudioPlayer($('sttPreview'),$('sttPlayerSlot'))
+if(typeof mountAudioPlayer==='function'){mountAudioPlayer($('sttPreview'),$('sttPlayerSlot'));mountAudioPlayer($('audio'),$('resultPlayerSlot'))}
 function clearSpeakTake(){
  recordedWav=null;transcribedOut=null;sttPending=null
  saveDraftMeta();draftDb('clear')
