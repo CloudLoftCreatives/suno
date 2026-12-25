@@ -419,3 +419,7 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .rename-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
 .rename-input{flex:1;min-width:110px;height:34px;padding:4px 10px;border:1px solid var(--blue);border-radius:10px;font:inherit;font-size:14px}
 .rename-row .pill{min-height:34px!important;padding:0 12px!important;font-size:13px!important}
+
+#typeBox .line,.quick .sheet #typeBox .line{margin:0 0 10px!important}
+#typeBox textarea{margin:0 0 12px!important}
+#typeBox textarea+.line,.quick .sheet #typeBox textarea+.line{margin:4px 0 14px!important}

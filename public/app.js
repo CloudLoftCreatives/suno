@@ -62,11 +62,7 @@ function choose(){
  refresh(true)
 }
 function syncBelowCompose(){
- const val=$('msg').value.trim()
- const isPreset=!val||notes.some(r=>r[0]===val)
- const activeInput=typeof document.activeElement!=='undefined'&&document.activeElement===$('msg')
- const show=mode==='type'&&isPreset&&!activeInput
- $('belowCompose').hidden=!show
+ $('belowCompose').hidden=mode!=='type'
 }
 function setMode(next){
  mode=next==='speak'?'speak':'type'
@@ -298,8 +294,6 @@ document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{
 })
 $('pass').oninput=()=>{$('make').textContent=makeLabel()}
 $('pass').onkeydown=e=>{if(e.key==='Enter'&&mode==='speak'&&!sttRecording){e.preventDefault();startStt()}}
-$('msg').onfocus=()=>{$('belowCompose').hidden=true}
-$('msg').onblur=syncBelowCompose
 $('msg').oninput=()=>{recordedWav=null;transcribedOut=null;refresh()}
 $('lang').onchange=()=>{storePref('lang',$('lang').value);choose()}
 $('clear').onclick=()=>{
