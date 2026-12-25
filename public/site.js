@@ -230,8 +230,9 @@ function syncSunoSelect(sel){
  btn.className='suno-trigger'+(sel.classList.contains('voice-own')?' voice-own':'')
  menu.textContent=''
  const addItems=(parent,container)=>{
-  for(const node of parent.children){
+  for(const node of parent.children||[]){
    if(node.tagName==='OPTGROUP'){
+    if(node.hidden||![...node.children].some(c=>!c.hidden))continue
     const lbl=document.createElement('div')
     lbl.className='suno-group'
     lbl.textContent=node.label

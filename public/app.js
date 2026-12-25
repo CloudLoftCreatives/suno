@@ -42,14 +42,36 @@ function setVoiceKind(kind){
  if(match>=0)v.selectedIndex=match
  else v.selectedIndex=kind==='text'?2:kind==='own'?1:0
 }
+function syncLangOptions(isText){
+ const sel=$('lang')
+ if(!sel?.children)return
+ const maxAudio=typeof clip!=='undefined'&&clip?12:11
+ const grpLabels=isText?['Major Indian & English','Regional script','More Indian languages']:['Audio languages','Personal voice only','Text only']
+ ;[...sel.children].forEach((grp,idx)=>{
+  if(grp.tagName!=='OPTGROUP')return
+  grp.label=grpLabels[idx]||grp.label
+  const showGrp=isText||(idx===0)||(idx===1&&maxAudio===12)
+  grp.hidden=!showGrp
+  for(const opt of grp.children||[]){
+   const codeIdx=langIndex[opt.value]||0
+   opt.hidden=!isText&&codeIdx>maxAudio
+  }
+ })
+ if(!isText&&langIndex[sel.value]>maxAudio){
+  const fallback=getPref('lang-audio')
+  sel.value=(fallback&&langIndex[fallback]<=maxAudio)?fallback:'te'
+  storePref('lang',sel.value)
+ }
+}
 function syncOutputUi(i){
  const isText=voiceMode()==='text'
- $('outAudio').disabled=i>12
+ $('outAudio').disabled=false
  $('outAudio').classList.toggle('chosen',!isText)
  $('outAudio').setAttribute('aria-pressed',String(!isText))
  $('outText').classList.toggle('chosen',isText)
  $('outText').setAttribute('aria-pressed',String(isText))
  $('voiceWrap').hidden=isText
+ syncLangOptions(isText)
 }
 function syncVoiceChoice(){
  const v=$('voice'),i=langIndex[$('lang').value]
@@ -80,7 +102,6 @@ function syncVoiceChoice(){
  if(typeof syncSunoSelect==='function'){syncSunoSelect(v);syncSunoSelect($('lang'))}
 }
 $('outAudio').onclick=()=>{
- if(langIndex[$('lang').value]>12)return
  const v=$('voice'),sp=getPref('sarvam-speaker')
  const wantOwn=getPref('voice-audio')==='own'||(clip&&!sp)
  if(wantOwn&&clip){
@@ -90,6 +111,12 @@ $('outAudio').onclick=()=>{
   v.value=sp
  }else{
   setVoiceKind('standard')
+ }
+ const maxAudio=clip?12:11
+ if(langIndex[$('lang').value]>maxAudio){
+  const prevAudio=getPref('lang-audio')
+  $('lang').value=(prevAudio&&langIndex[prevAudio]<=maxAudio)?prevAudio:'te'
+  storePref('lang',$('lang').value)
  }
  storePref('voice',voiceMode())
  refresh(true)
@@ -561,7 +588,11 @@ $('pass').onkeydown=e=>{
  submitAccess()
 }
 $('msg').oninput=()=>{recordedWav=null;transcribedOut=null;refresh()}
-$('lang').onchange=()=>{storePref('lang',$('lang').value);choose()}
+$('lang').onchange=()=>{
+ storePref('lang',$('lang').value)
+ if(langIndex[$('lang').value]<=11)storePref('lang-audio',$('lang').value)
+ choose()
+}
 $('clear').onclick=()=>{
  recordedWav=null;transcribedOut=null
  if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
