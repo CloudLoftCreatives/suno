@@ -262,11 +262,55 @@ const fmtStamp=ts=>{
  if(k===yest)return 'Yesterday, '+hm
  return d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+hm
 }
+async function historyAudioDb(action,id=null,blob=null){
+ if(typeof indexedDB==='undefined')return action==='getAll'?new Map():null
+ const buf=action==='save'&&blob?await blob.arrayBuffer().catch(()=>null):null
+ return new Promise(resolve=>{
+  try{
+   const open=indexedDB.open('suno-history-audio',1)
+   open.onupgradeneeded=()=>open.result.createObjectStore('audio')
+   open.onerror=()=>resolve(action==='getAll'?new Map():null)
+   open.onsuccess=()=>{
+    const db=open.result,tx=db.transaction('audio',action==='getAll'?'readonly':'readwrite')
+    const store=tx.objectStore('audio')
+    if(action==='getAll'){
+     const kr=store.getAllKeys(),vr=store.getAll()
+     tx.oncomplete=()=>{
+      db.close()
+      const m=new Map()
+      for(let i=0;i<(kr.result||[]).length;i++){
+       const r=vr.result[i]
+       if(r?.bytes)m.set(String(kr.result[i]),new Blob([r.bytes],{type:r.type||'audio/mpeg'}))
+      }
+      resolve(m)
+     }
+     tx.onabort=()=>{db.close();resolve(new Map())}
+     return
+    }
+    if(action==='save'&&id&&buf)store.put({bytes:buf,type:blob.type||'audio/mpeg'},id)
+    else if(action==='delete'&&id)store.delete(id)
+    else if(action==='clear')store.clear()
+    tx.oncomplete=()=>{db.close();resolve(true)}
+    tx.onabort=()=>{db.close();resolve(false)}
+   }
+  }catch{resolve(action==='getAll'?new Map():null)}
+ })
+}
 function loadSavedTurns(){
  try{
   const list=JSON.parse(localStorage.getItem(SAVED_KEY)||'[]')
   if(Array.isArray(list))for(const it of list.slice(0,50))if(it?.targetText)turns.push({...it,ts:it.ts||Date.now(),id:it.id||('m'+Math.random().toString(36).slice(2,9))})
  }catch{}
+}
+async function hydrateTurnAudios(){
+ if(!turns.length)return
+ const map=await historyAudioDb('getAll')
+ let changed=false
+ for(const t of turns){
+  const b=map.get(t.id)
+  if(b){t.audioBlob=b;changed=true}
+ }
+ if(changed)renderTurnList()
 }
 function persistTurns(){
  try{
@@ -275,6 +319,7 @@ function persistTurns(){
  }catch{}
 }
 loadSavedTurns()
+hydrateTurnAudios()
 function syncDateOptions(){
  const sel=$('historyDate')
  if(!sel||typeof document.createElement!=='function')return
@@ -366,12 +411,25 @@ function renderTurnList(){
    row.className='turn-audio-row'
    const u=t.audioBlob?URL.createObjectURL(t.audioBlob):t.sampleUrl
    if(t.audioBlob)threadUrls.push(u)
-   const au=document.createElement('audio');au.controls=true;au.src=u
-   const sh=document.createElement('button')
-   sh.type='button';sh.className='pill wa'
-   sh.textContent=say('shareAudio')||'Share'
-   sh.onclick=shareBlob(t.audioBlob,t.sampleUrl)
-   row.append(au,sh)
+   const au=document.createElement('audio');au.src=u
+   const slot=document.createElement('div');slot.className='turn-audio-slot'
+   row.append(au,slot)
+   if(typeof mountAudioPlayer==='function')mountAudioPlayer(au,slot)
+   else au.controls=true
+   const btns=document.createElement('div');btns.className='pair turn-audio-btns'
+   const ext=t.audioBlob?.type==='audio/wav'?'wav':'mp3'
+   if(t.audioBlob){
+    const file=new File([t.audioBlob],'suno-ai-voice.'+ext,{type:t.audioBlob.type||'audio/mpeg'})
+    const waAud=document.createElement('button')
+    waAud.type='button';waAud.className='pill wa'
+    waAud.textContent=say('waAudio')||'WhatsApp audio'
+    waAud.onclick=shareWhatsAppAudio(file,u)
+    btns.append(waAud)
+   }
+   const dl=document.createElement('a')
+   dl.className='pill';dl.href=u;dl.download='suno-ai-voice.'+ext;dl.textContent=ext==='wav'?'Download WAV':(say('download')||'Download MP3')
+   btns.append(dl)
+   row.append(btns)
    item.append(row)
   }
   const act=document.createElement('div')
@@ -414,30 +472,43 @@ function shareBlob(blob,url){
   $('note').textContent='MP3 downloaded. Attach it in any app or chat.'
  }
 }
-function shareWhatsAppAudio(file){
+function shareWhatsAppAudio(file,blobUrl=null){
  return async()=>{
   const mobile=typeof navigator!=='undefined'&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')
   if(mobile&&navigator.canShare?.({files:[file]})){
    try{await navigator.share({files:[file],title:'Suno voice message'});return}catch(e){if(e.name==='AbortError')return}
   }
-  const dlUrl=mp3||URL.createObjectURL(file)
+  const ownUrl=!blobUrl?URL.createObjectURL(file):null
+  const dlUrl=blobUrl||ownUrl
   const a=document.createElement('a')
   a.href=dlUrl
-  a.download='suno-ai-voice.mp3'
+  a.download=file.name||'suno-ai-voice.mp3'
   a.click()
+  if(ownUrl)setTimeout(()=>URL.revokeObjectURL(ownUrl),10000)
   window.open?.('https://wa.me/','_blank','noopener,noreferrer')
   $('shareTip').hidden=false
-  $('note').textContent='suno-ai-voice.mp3 downloaded. Drag or attach it inside your WhatsApp chat.'
+  $('note').textContent=(file.name||'suno-ai-voice.mp3')+' downloaded. Drag or attach it inside your WhatsApp chat.'
  }
 }
 function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  const sig=kind+'|'+lang+'|'+targetText
- if(turns[0]?.sig===sig)return turns[0]
+ if(turns[0]?.sig===sig){
+  if(audioBlob&&!turns[0].audioBlob){
+   turns[0].audioBlob=audioBlob
+   historyAudioDb('save',turns[0].id,audioBlob)
+   renderTurnList()
+  }
+  return turns[0]
+ }
  const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),kind,lang,sourceText,targetText,audioBlob,sampleUrl,sig}
  turns.unshift(entry)
- if(turns.length>50)turns.length=50
+ while(turns.length>50){
+  const dropped=turns.pop()
+  if(dropped?.id)historyAudioDb('delete',dropped.id)
+ }
  historyPage=1
  persistTurns()
+ if(audioBlob)historyAudioDb('save',entry.id,audioBlob)
  renderTurnList()
  return entry
 }
@@ -446,6 +517,7 @@ $('clearThread').onclick=()=>{
  turns.length=0
  searchMatches=null;searchScores=null;historyPage=1
  persistTurns()
+ historyAudioDb('clear')
  $('searchQuery').value=''
  $('searchStatus').hidden=true
  $('searchReset').hidden=true
@@ -813,10 +885,12 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,ac
   const v=await postApi('/api/speak',data,ctrl.signal,()=>generateSpeechFor(msg,lang,sourceOverride,consumeAccessCode()),accessCode)
   if(!jobs.has(id))return
   jobs.delete(id);renderJobs()
+  const turnKind=mode==='speak'?'voice-in':'text-out'
+  const turnSrc=mode==='speak'&&transcribedOut?.transcript?transcribedOut.transcript:msg
   if(!v.audio){
    $('player').hidden=true
    showTranslation(v.translated,lang,langName(lang))
-   const entry=addTurn('text-out',lang,v.translated,null,null,msg)
+   const entry=addTurn(turnKind,lang,v.translated,mode==='speak'?recordedWav:null,null,turnSrc)
    runPrism(msg,entry,accessCode)
    $('note').textContent=langName(lang)+' ready.'
    return
@@ -826,7 +900,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,ac
   mp3=URL.createObjectURL(file)
   $('audio').src=$('save').href=mp3;$('audio').playbackRate=Number($('rate').value)
   showTranslation(v.translated,lang,langName(lang));$('player').hidden=false;$('audio').play?.()?.catch(()=>{})
-  const entry=addTurn('text-out',lang,v.translated,file,null,msg)
+  const entry=addTurn(turnKind,lang,v.translated,file,null,turnSrc)
   runPrism(msg,entry,accessCode)
   $('shareTip').hidden=true;$('share').hidden=false
   attachShare(file)
@@ -840,17 +914,19 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,ac
  }
 }
 
-async function transcribeWav(wav,retryFn=null,accessCode=''){
+async function transcribeWav(wav,retryFn=null,accessCode='',saveHistory=true){
  const outLang=$('lang').value
  const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang);fd.set('dictate','yes')
- const v=await postApi('/api/transcribe',fd,undefined,retryFn||(()=>transcribeWav(wav,null,consumeAccessCode())),accessCode)
+ const v=await postApi('/api/transcribe',fd,undefined,retryFn||(()=>transcribeWav(wav,null,consumeAccessCode(),saveHistory)),accessCode)
  transcribedOut={lang:outLang,transcript:v.transcript,translated:v.translated}
  saveDraftMeta()
  const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+')':'Voice message'
  if(v.transcript){$('liveCaption').textContent=label+': '+v.transcript;$('liveCaption').hidden=false}
  showTranslation(v.translated,outLang,label)
- const entry=addTurn('voice-in',outLang,v.translated,null,null,v.transcript)
- runPrism(v.transcript,entry,accessCode)
+ if(saveHistory){
+  const entry=addTurn('voice-in',outLang,v.translated,wav,null,v.transcript)
+  runPrism(v.transcript,entry,accessCode)
+ }
  return v
 }
 
@@ -874,12 +950,14 @@ async function handleSpeakGo(){
  try{
   if(!transcribedOut){
    $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
-   const v=await transcribeWav(recordedWav,()=>handleSpeakGo(),code)
-   if(voiceMode()!=='text')await generateSpeechFor(v.translated,lang,'ready',code)
+   const wantAudio=voiceMode()!=='text'
+   const v=await transcribeWav(recordedWav,()=>handleSpeakGo(),code,!wantAudio)
+   if(wantAudio)await generateSpeechFor(v.translated,lang,'ready',code)
    else $('note').textContent=langName(lang)+' ready.'
   }else if(transcribedOut.lang===lang&&voiceMode()==='text'){
    showTranslation(transcribedOut.translated,lang,langName(lang))
    $('player').hidden=true
+   addTurn('voice-in',lang,transcribedOut.translated,recordedWav,null,transcribedOut.transcript)
    $('note').textContent=langName(lang)+' ready.'
   }else if(transcribedOut.lang===lang){
    await generateSpeechFor(transcribedOut.translated,lang,'ready',code)
