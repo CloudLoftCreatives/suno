@@ -134,14 +134,26 @@ async function voiceStore(action,blob,name='me'){
   }
  })
 }
-let savedList=[]
+let savedList=[],activeProfile=null
+function activeVoiceLabel(){
+ const base=typeof tr==='function'?tr('myVoice'):'My voice'
+ if($('voice')?.options?.[1]){
+  const tag=activeProfile?(activeProfile.key==='me'?'Saved':activeProfile.label):''
+  $('voice').options[1].textContent=tag?base+' · '+tag:base
+ }
+ if($('manageVoice')){
+  $('manageVoice').textContent=activeProfile&&activeProfile.key!=='me'?activeProfile.label+' · Edit':'Edit sample'
+ }
+}
 function selectSaved(key,announce=false){
  const entry=savedList.find(x=>x.key===key)||savedList[0]
+ activeProfile=entry||null
  $('stored').hidden=!savedList.length
- if(!entry){resetClip();return}
+ if(!entry){activeVoiceLabel();resetClip();return}
  storePref('voice-key',entry.key)
  $('consent').checked=true
  activateClip(entry.blob)
+ activeVoiceLabel()
  if(!standalone){choose();if(getPref('voice')==='1'){$('voice').selectedIndex=1;refresh()}}
  if(announce)$('recStatus').textContent='Loaded "'+(entry.label)+'". Press play above to listen.'
 }

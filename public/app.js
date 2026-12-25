@@ -157,8 +157,12 @@ function showTranslation(text,lang,label='Translation'){
 function makeLabel(){
  return $('voice').selectedIndex===2?(say('translate')||'Translate'):(say('createAudio')||'Create audio')+' ▶'
 }
+function syncVoiceLabel(){
+ if(typeof activeVoiceLabel==='function')activeVoiceLabel()
+}
 function refresh(){
  pending?.abort();$('cancel').hidden=true;$('shareTip').hidden=true;epoch++;$('make').disabled=false;$('make').textContent=makeLabel()
+ syncVoiceLabel()
  $('manageVoice').hidden=$('voice').selectedIndex!==1
  $('resultLabel').textContent='Translation'
  $('result').hidden=$('player').hidden=true;$('audio').pause();$('audio').removeAttribute('src')
