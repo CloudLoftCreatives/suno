@@ -129,6 +129,12 @@ function choose(){
  syncVoiceChoice()
  refresh(true)
 }
+function setGoPrompt(msg=''){
+ const el=$('goPrompt')
+ if(!el)return
+ el.textContent=msg
+ el.hidden=!msg
+}
 function setMode(next){
  const target=next==='speak'?'speak':'type'
  const changed=mode!==target
@@ -141,6 +147,7 @@ function setMode(next){
  $('typeBox').hidden=mode!=='type'
  $('makeSpeak').hidden=mode!=='speak'
  $('make').hidden=mode!=='type'
+ if(changed)setGoPrompt('')
  if(resultMode&&resultMode!==mode){
   $('result').hidden=$('player').hidden=$('shareTip').hidden=true
   $('audio').pause();$('audio').removeAttribute('src')
@@ -516,13 +523,17 @@ function renderJobs(){
 
 function syncSpeakReady(){
  const btn=$('makeSpeak')
+ const ready=Boolean(recordedWav&&!sttRecording)
  btn.disabled=false
- btn.classList.toggle('btn-idle',!recordedWav||sttRecording)
+ btn.classList.toggle('btn-idle',!ready)
+ if(ready||sttRecording)setGoPrompt('')
 }
 function syncTextReady(){
  const btn=$('make')
+ const ready=Boolean($('msg').value.trim())
  btn.disabled=false
- btn.classList.toggle('btn-idle',!$('msg').value.trim())
+ btn.classList.toggle('btn-idle',!ready)
+ if(ready)setGoPrompt('')
 }
 function makeLabel(){
  return voiceMode()==='text'?(say('translate')||'Translate'):(say('createAudio')||'Create audio')+' ▶'
@@ -697,10 +708,11 @@ async function handleSpeakGo(){
  const needCode=live&&locked&&!$('pass').value.trim()
  if(sttRecording){$('note').textContent='Tap Stop when you finish speaking.';return}
  if(!recordedWav){
-  $('note').textContent='Record your message first.'
+  setGoPrompt('Record your message first.')
   $('sttBtn').focus()
   return
  }
+ setGoPrompt('')
  if(needCode){showAccess('Enter your access code to continue.','',()=>handleSpeakGo());return}
  if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
  try{
@@ -726,10 +738,11 @@ async function handleTextGo(){
  const msg=$('msg').value.trim(),lang=$('lang').value
  const needCode=live&&locked&&!$('pass').value.trim()
  if(!msg){
-  $('note').textContent='Write your message first.'
+  setGoPrompt('Write your message first.')
   $('msg').focus()
   return
  }
+ setGoPrompt('')
  if(needCode){showAccess('Enter your access code to continue.','',()=>handleTextGo());return}
  if(!live){$('note').textContent='Connect a Sarvam API key to translate and generate speech.';return}
  await generateSpeechFor(msg,lang)
