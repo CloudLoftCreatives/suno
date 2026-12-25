@@ -1,11 +1,11 @@
 import {readFileSync} from 'node:fs'
 const view=name=>readFileSync('views/'+name+'.html','utf8').trim()
 const titles={
- home:['Home','Your words, their language.','Speak or write in your language. Listen and share in 23 Indian languages + English.'],
- playground:['Send message','Send a message','Speak or type a message. Listen and share audio in 23 languages (22 Indian + English).'],
+ home:['Home','Your words, their language.','Uniting India by removing language barriers. Speak or write in your language and be heard in 23 Indian languages + English.'],
+ playground:['Send message','Send a message','Removing language barriers across 23 Indian languages + English. Speak or type, listen and share.'],
  'my-voice':['My voice','A voice they know','Record a 12-second sample in your regional language to unlock personal speech in 12 voice languages.'],
  languages:['Languages','23 text & 12 voice languages','Browse all 23 supported languages (22 Indian languages + English) and 12 AI voice languages.'],
- families:['Use cases','Speak across every state','Built for families, elders, clinics, schools, and local businesses communicating across 23 languages.'],
+ families:['Use cases','Speak across every state','Uniting India by removing language barriers for families, elders, clinics, schools, and communities.'],
  developers:['Developers','Embed Suno on any website','Add a 1-line Listen button for 23 text and 12 voice languages, or connect the WhatsApp Business API.'],
  docs:['Integration guide','Listen with Suno','Embed a language and speech shortcut on your website with a single script.'],
  demo:['School demo','School notices','Try the Listen with Suno widget on a sample school website.'],
@@ -32,12 +32,12 @@ function render(name){
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="__BASE__${path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="__BASE__/family.webp"><meta property="og:url" content="__BASE__${path}"><meta property="og:type" content="website">
 <link rel="stylesheet" href="/style.css">${home?'<link rel="preload" href="/family.webp" as="image">':''}
 </head><body class="page-${name}"><a class="skip" href="#main">Skip to content</a>
-${home?'<div class="announcement"><span>✦</span>23 languages (22 Indian + English) · 12 voice languages <a href="/languages">Explore all →</a><span>✦</span></div>':''}
+${home?'<div class="announcement"><span>✦</span>Uniting India · Removing language barriers across 23 languages <a href="/languages">Explore all →</a><span>✦</span></div>':''}
 <header><div class="bar">${view('logo')}
 <nav id="nav" aria-label="Main">${['families','languages','developers','docs','help'].map(k=>link(k,name)).join('')}${link('playground',name,'mobile')}${link('my-voice',name,'mobile')}${link('demo',name,'mobile')}${link('feedback',name,'mobile')}${link('sitemap',name,'mobile')}</nav>
 <div class="actions">${link('my-voice',name,'pill')}<a href="/playground" class="pill dark"${name==='playground'?' aria-current="page"':''}>Send message</a><button id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false">☰</button></div></div></header>
 <main id="main">${home?body.replace('__STUDIO__',view('playground')):`<section class="wrap content"><div class="intro"><small><a href="/">Suno</a> &nbsp; / &nbsp; ${label}</small><h1>${heading}</h1><p>${desc}</p></div>${['docs','privacy','help','terms'].includes(name)?'<div class="prose">'+body+'</div>':body}</section>`}</main>
-<footer><div class="foot"><div>${view('logo')}<p>Speak in your voice. Be understood across India.</p><button class="pill" id="textSize" aria-pressed="false">Larger text</button></div>${list(name)}</div><div class="legal">© 2026 Suno <span>Powered by Sarvam AI</span></div></footer>
+<footer><div class="foot"><div>${view('logo')}<p>Uniting India by removing language barriers.</p><button class="pill" id="textSize" aria-pressed="false">Larger text</button></div>${list(name)}</div><div class="legal">© 2026 Suno <span>Powered by Sarvam AI</span></div></footer>
 ${(home||name==='playground')?view('recorder'):''}
 <script src="/site.js"></script>${(scripts[name]||[]).map(x=>'<script src="/'+x+'.js"></script>').join('')}</body></html>`
 }
