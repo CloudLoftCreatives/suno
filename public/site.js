@@ -233,10 +233,12 @@ function syncSunoSelect(sel){
   for(const node of parent.children||[]){
    if(node.tagName==='OPTGROUP'){
     if(node.hidden||![...node.children].some(c=>!c.hidden))continue
-    const lbl=document.createElement('div')
-    lbl.className='suno-group'
-    lbl.textContent=node.label
-    container.append(lbl)
+    if(node.label){
+     const lbl=document.createElement('div')
+     lbl.className='suno-group'
+     lbl.textContent=node.label
+     container.append(lbl)
+    }
     addItems(node,container)
    }else if(node.tagName==='OPTION'&&!node.hidden){
     const opt=document.createElement('button')

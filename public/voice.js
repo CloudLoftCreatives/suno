@@ -209,7 +209,7 @@ const libraryUrls=[]
  const addOpt=(parent,val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;parent.append(o);return o}
  const myLabel=typeof tr==='function'?tr('myVoice'):'My voice'
  const gOwn=document.createElement('optgroup')
- gOwn.label=savedList.length?('★ '+(myLabel||'My voice')):'Personal voice'
+ gOwn.label=savedList.length?('★ '+(myLabel||'My voice')):''
  if(savedList.length){
   for(const item of savedList){
    addOpt(gOwn,'profile:'+item.key,'★ '+(item.key==='me'?myLabel:item.label))

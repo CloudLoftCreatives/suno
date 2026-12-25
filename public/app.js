@@ -45,11 +45,10 @@ function setVoiceKind(kind){
 function syncLangOptions(isText){
  const sel=$('lang')
  if(!sel?.children)return
- const maxAudio=typeof clip!=='undefined'&&clip?12:11
- const grpLabels=isText?['Major Indian & English','Regional script','More Indian languages']:['Audio languages','Personal voice only','Text only']
+ const maxAudio=(voiceMode()==='own'&&typeof clip!=='undefined'&&clip)?12:11
  ;[...sel.children].forEach((grp,idx)=>{
   if(grp.tagName!=='OPTGROUP')return
-  grp.label=grpLabels[idx]||grp.label
+  grp.label=''
   const showGrp=isText||(idx===0)||(idx===1&&maxAudio===12)
   grp.hidden=!showGrp
   for(const opt of grp.children||[]){
