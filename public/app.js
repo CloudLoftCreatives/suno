@@ -1,9 +1,3 @@
-const notes=[
-["Amma, did you eat dinner? Call me when you are free.", "মা, রাতের খাবার খেয়েছ? সময় পেলে আমাকে ফোন করো।", "Amma, did you eat dinner? Call me when you are free.", "મા, જમી લીધું? સમય મળે ત્યારે મને ફોન કરજો.", "अम्मा, क्या आपने रात का खाना खा लिया? जब आप खाली हों तो मुझे कॉल करना।", "ಅಮ್ಮ, ರಾತ್ರಿ ಊಟ ಆಯ್ತಾ? ಸಮಯ ಸಿಕ್ಕಾಗ ನನಗೆ ಫೋನ್ ಮಾಡಿ.", "അമ്മേ, രാത്രി ഭക്ഷണം കഴിച്ചോ? സമയം കിട്ടുമ്പോൾ എന്നെ വിളിക്കൂ.", "आई, रात्रीचे जेवण झाले का? वेळ मिळेल तेव्हा मला फोन कर.", "ମାଆ, ରାତି ଖାଇବା ଖାଇଲ କି? ସମୟ ହେଲେ ମୋତେ ଫୋନ୍ କରିବ।", "ਮਾਂ, ਰਾਤ ਦੀ ਰੋਟੀ ਖਾ ਲਈ? ਜਦੋਂ ਸਮਾਂ ਮਿਲੇ ਮੈਨੂੰ ਫ਼ੋਨ ਕਰਨਾ।", "அம்மா, இரவு சாப்பிட்டீங்களா? நேரம் கிடைக்கும்போது எனக்கு போன் செய்யுங்கள்.", "అమ్మా, రాత్రి భోజనం చేశావా? ఖాళీగా ఉన్నప్పుడు నాకు ఫోన్ చేయి.", "মা, ৰাতিৰ ভাত খালানে? সময় পালে মোক ফোন কৰিবা।", "आइ, मोनाबिलि जाबाय नामा? सम मोनब्ला आंनो फन हर।", "मां, रात दी रुट्टी खादी? जदूं टाइम मिले मिगी फोन करी।", "موج، توہہٕ چھُو راتُک کھٮ۪ن کھٮ۪وٚمُت؟ ییٚلہِ وقت میلِہ تیلہِ کٔرِزِ میہ فون۔", "आवय, रातीचें जेवण जालें काय? वेळ मेळटा तेन्ना म्हाका फोन कर.", "माय, रातिक भोजन कयलहुँ? समय भेटला पर हमरा फोन करब।", "ꯏꯃꯥ, ꯅꯨꯃꯤꯗꯥꯡꯒꯤ ꯆꯥꯛ ꯆꯥꯔꯕ꯭ꯔꯥ? ꯃꯇꯝ ꯐꯪꯕꯥ ꯃꯇꯝꯗꯥ ꯑꯩꯉꯣꯟꯗꯥ ꯐꯣꯟ ꯇꯧꯕꯤꯔꯛꯎ꯫", "आमा, रातिको खाना खानुभयो? फुर्सद हुँदा मलाई फोन गर्नुहोला।", "अम्ब, रात्रिभोजनं कृतवती वा? अवकाशे सति मां दूरभाषयतु।", "ᱟᱭᱳ, ᱧᱤᱫᱟᱹ ᱫᱟᱠᱟᱢ ᱡᱚᱢ ᱠᱮᱫᱟ? ᱚᱠᱛᱚ ᱧᱟᱢ ᱞᱮᱠᱷᱟᱱ ᱤᱧ ᱯᱷᱚᱱ ᱟᱹᱧ ᱢᱮ।", "امڙ، رات جي ماني کاڌي اٿئي؟ جڏهن واندو هجين ته مون کي فون ڪجانءِ.", "امی، کیا آپ نے رات کا کھانا کھا لیا؟ جب فرصت ہو تو مجھے فون کرنا۔"],
-["I have reached Bengaluru safely. I will call you tomorrow morning.", "আমি নিরাপদে বেঙ্গালুরু পৌঁছে গেছি। কাল সকালে তোমাকে ফোন করব।", "I have reached Bengaluru safely. I will call you tomorrow morning.", "હું સુરક્ષિત રીતે બેંગલુરુ પહોંચી ગયો છું. હું તમને કાલે સવારે ફોન કરીશ.", "मैं सुरक्षित रूप से बेंगलुरु पहुँच गई हूँ। मैं तुम्हें कल सुबह फोन करूँगी।", "ನಾನು ಸುರಕ್ಷಿತವಾಗಿ ಬೆಂಗಳೂರಿಗೆ ತಲುಪಿದ್ದೇನೆ. ನಾಳೆ ಬೆಳಿಗ್ಗೆ ನಿಮಗೆ ಫೋನ್ ಮಾಡುತ್ತೇನೆ.", "ഞാൻ സുരക്ഷിതമായി ബെംഗളൂരുവിൽ എത്തി. നാളെ രാവിലെ വിളിക്കാം.", "मी सुरक्षितपणे बेंगळुरूला पोहोचलो आहे. मी तुम्हाला उद्या सकाळी फोन करेन.", "ମୁଁ ସୁରକ୍ଷିତ ଭାବେ ବେଙ୍ଗାଲୁରୁରେ ପହଞ୍ଚିଗଲି। ଆସନ୍ତାକାଲି ସକାଳେ ତୁମକୁ ଫୋନ୍ କରିବି।", "ਮੈਂ ਸੁਰੱਖਿਅਤ ਬੈਂਗਲੁਰੂ ਪਹੁੰਚ ਗਿਆ ਹਾਂ। ਮੈਂ ਤੁਹਾਨੂੰ ਕੱਲ੍ਹ ਸਵੇਰੇ ਫ਼ੋਨ ਕਰਾਂਗਾ।", "நான் பாதுகாப்பாக பெங்களூரு வந்துவிட்டேன். நாளை காலை உங்களுக்கு போன் செய்கிறேன்.", "నేను సురక్షితంగా బెంగళూరు చేరుకున్నాను. రేపు ఉదయం నీకు ఫోన్ చేస్తాను.", "মই নিৰাপদে বেংগালুৰু পাইছোঁহি। কাইলৈ ৰাতিপুৱা আপোনাক ফোন কৰিম।", "आं रैखाथियै बेंगलोरआव सौफैबाय। आं नोंनो गाबोन फुङाव फन हरगोन।", "मैं सुरक्षित बेंगलुरु पुज्जी गेआं। मैं तुसेंगी कल सवेरे फोन करगा।", "بہٕ ووتُس سلامت بنگلور۔ بہٕ کرہٕ تۄہہِ صُبحس فون۔", "हांव सुखरूप बेंगळुरू पावलां. फाल्यां सकाळीं तुका फोन करतां.", "हम सुरक्षित बेंगलुरु पहुँचि गेलहुँ। काल्हि भोरे अहाँ केँ फोन करब।", "ꯑꯩ ꯏꯪ-ꯇꯞꯅꯥ ꯕꯦꯡꯒꯂꯨꯔꯨ ꯌꯧꯔꯦ꯫ ꯍꯌꯦꯡ ꯑꯌꯨꯛ ꯑꯩꯅꯥ ꯅꯉꯣꯟꯗꯥ ꯐꯣꯟ ꯇꯧꯔꯛꯀꯦ꯫", "म सुरक्षित रूपमा बेंगलुरु आइपुगेँ। भोलि बिहान फोन गर्नेछु।", "अहं कुशलेन बेङ्गलूरुनगरं प्राप्तः। श्वः प्रातः भवन्तं दूरभाषयिष्यामि।", "ᱤᱧ ᱱᱟᱯᱟᱭ ᱛᱮ ᱵᱮᱝᱜᱟᱞᱩᱨᱩ ᱤᱧ ᱥᱮᱴᱮᱨ ᱮᱱᱟ। ᱜᱟᱯᱟ ᱥᱮᱛᱟᱜ ᱤᱧ ᱯᱷᱚᱱ ᱟᱢᱟ।", "مان سلامتي سان بينگلور پهچي ويس. مان توهان کي سڀاڻي صبح فون ڪندس.", "میں خیریت سے بنگلور پہنچ گیا ہوں۔ میں آپ کو کل صبح فون کروں گا۔"],
-["Please take your evening medicine after dinner and drink warm water.", "অনুগ্রহ করে রাতের খাবারের পর সন্ধ্যার ওষুধ খেয়ে নেবেন এবং হালকা গরম জল খাবেন।", "Please take your evening medicine after dinner and drink warm water.", "કૃપા કરીને રાત્રિભોજન પછી તમારી સાંજની દવા લો અને હુંફાળું પાણી પીવો.", "कृपया रात के खाने के बाद अपनी शाम की दवा लें और गर्म पानी पिएं।", "ದಯವಿಟ್ಟು ರಾತ್ರಿ ಊಟದ ನಂತರ ಸಂಜೆಯ ಔಷಧಿಯನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ ಮತ್ತು ಬೆಚ್ಚಗಿನ ನೀರು ಕುಡಿಯಿರಿ.", "ദയവായി രാത്രി ഭക്ഷണത്തിന് ശേഷം വൈകുന്നേരത്തെ മരുന്ന് കഴിക്കുകയും ചെറുചൂടുവെള്ളം കുടിക്കുകയും ചെയ്യുക.", "कृपया रात्रीच्या जेवणानंतर संध्याकाळचे औषध घ्या आणि कोमट पाणी प्या.", "ଦୟାକରି ରାତି ଖାଇବା ପରେ ସନ୍ଧ୍ୟାର ଔଷଧ ଖାଆନ୍ତୁ ଏବଂ ଉଷୁମ ପାଣି ପିଅନ୍ତୁ।", "ਕਿਰਪਾ ਕਰਕੇ ਰਾਤ ਦੇ ਖਾਣੇ ਤੋਂ ਬਾਅਦ ਆਪਣੀ ਸ਼ਾਮ ਦੀ ਦਵਾਈ ਲਓ ਅਤੇ ਕੋਸਾ ਪਾਣੀ ਪੀਓ।", "தயவுசெய்து இரவு உணவிற்குப் பிறகு மாலை மருந்தை எடுத்துக்கொண்டு வெதுவெதுப்பான தண்ணீர் குடிக்கவும்.", "దయచేసి రాత్రి భోజనం తర్వాత మీ సాయంత్రం మందు వేసుకొని గోరువెచ్చని నీరు త్రాగండి.", "অনুগ্ৰহ কৰি ৰাতিৰ আহাৰৰ পিছত সন্ধিয়াৰ ঔষধ খাব আৰু কুহুমীয়া গৰম পানী খাব।", "अनानै मोनाबिलि जानायनि उनाव गावनि बेरामनि मुलिखौ जा आरो गुदुं दै लों।", "कृपा करियै रात दे खाने दे बाद अपनी शाम दी दवाई खाओ ते कोसा पानी पिओ।", "مهربٲنی کٔرِتھ کھیوٚو شامُک دَوا راتہِ کھٮ۪نہٕ پتہٕ تہٕ چیوٚو گَرَم آب۔", "कृपा करून रातीच्या जेवणां उपरांत सांजेचें वखद घेयात आनी कोमट उदक पियात.", "कृपा कऽ कऽ रातिक भोजन केर बाद साँझक दबाइ खाउ आ हल्का गरम पानि पीउ।", "ꯆꯥꯅꯕꯤꯗꯨꯅꯥ ꯅꯨꯃꯤꯗꯥꯡꯒꯤ ꯆꯥꯛ ꯆꯥꯔꯕꯥ ꯃꯇꯨꯡꯗꯥ ꯅꯨꯃꯤꯠ ꯌꯨꯡꯕꯒꯤ ꯍꯤꯗꯥꯛ ꯆꯥꯕꯤꯌꯨ ꯑꯃꯁꯨꯡ ꯑꯁꯥꯕꯥ ꯏꯁꯤꯡ ꯊꯛꯄꯤꯌꯨ꯫", "कृपया बेलुकाको खाना पछि साँझको औषधि खानुहोस् र मनतातो पानी पिउनुहोस्।", "कृपया रात्रिभोजनानन्तरं सायंकालिकम् औषधं सेवतां कोष्णं जलं च पिबतु।", "ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱧᱤᱫᱟᱹ ᱫᱟᱠᱟ ᱡᱚᱢ ᱛᱟᱭᱚᱢ ᱟᱹᱭᱩᱵ ᱨᱟᱱ ᱡᱚᱢ ᱢᱮ ᱟᱨ ᱞᱚᱞᱚ ᱫᱟᱜ ᱧᱩᱭ ᱢᱮ।", "مهرباني ڪري رات جي ماني کان پوءِ شام جي دوا کائو ۽ نيم گرم پاڻي پيئو.", "براہ کرم رات کے کھانے کے بعد شام کی دوا لے لیں اور نیم گرم پانی پی لیں۔"],
-["The parent teacher meeting is on Saturday at 10 am in Room 4.", "অভিভাবক-শিক্ষক সভা শনিবার সকাল ১০টায় ৪ নম্বর ঘরে অনুষ্ঠিত হবে।", "The parent teacher meeting is on Saturday at 10 am in Room 4.", "વાલી-શિક્ષક મીટિંગ શનિવારે સવારે ૧૦ વાગ્યે રૂમ નંબર ૪ માં છે.", "अभिभावक-शिक्षक बैठक शनिवार को सुबह 10 बजे कमरा नंबर 4 में है।", "ಪೋಷಕರು ಮತ್ತು ಶಿಕ್ಷಕರ ಸಭೆಯು ಶನಿವಾರ ಬೆಳಿಗ್ಗೆ ೧೦ ಗಂಟೆಗೆ ಕೊಠಡಿ ೪ ರಲ್ಲಿ ನಡೆಯಲಿದೆ.", "രക്ഷാകർത്തൃ-അധ്യാപക യോഗം ശനിയാഴ്ച രാവിലെ 10 മണിക്ക് റൂം 4-ൽ ആണ്.", "पालक-शिक्षक सभा शनिवारी सकाळी १० वाजता खोली क्रमांक ४ मध्ये आहे.", "ଅଭିଭାବକ-ଶିକ୍ଷକ ବୈଠକ ଶନିବାର ସକାଳ ୧୦ଟାରେ ରୁମ୍ ନମ୍ବର ୪ରେ ଅଛି।", "ਮਾਪੇ-ਅਧਿਆਪਕ ਮੀਟਿੰਗ ਸ਼ਨੀਵਾਰ ਸਵੇਰੇ 10 ਵਜੇ ਕਮਰਾ ਨੰਬਰ 4 ਵਿੱਚ ਹੈ।", "பெற்றோர் ஆசிரியர் சந்திப்பு சனிக்கிழமை காலை 10 மணிக்கு அறை எண் 4 இல் நடைபெறும்.", "తల్లిదండ్రుల ఉపాధ్యాయ సమావేశం శనివారం ఉదయం 10 గంటలకు గది నంబర్ 4లో జరుగుతుంది.", "অভিভাৱক-শিক্ষকৰ সভা শনিবাৰে পুৱা ১০ বজাত ৪ নম্বৰ কোঠাত অনুষ্ঠিত হ’ব।", "बिमा-बिफा आरो फोरोंगिरिनि जथुमआ सुनिबार फुंनि १० रिंगायाव खथा नम्बर ४ आव जागोन।", "माता-पिता ते अध्यापक मीटिंग शनिवार सवेरे 10 बजे कमरा नंबर 4 च ऐ।", "والدین تہٕ اُستادَن ہُنٛد میٹِنٛگ چھُ بٹوارِ صُبح ۱۰ بجے کمرہ نمبر ۴ منز۔", "पालक-शिक्षक बसका शेनवारा सकाळीं १० वरांचेर कूड ४ हांगा आसा.", "माता-पिता आ शिक्षक केर बैठक शनिदिन भोरे १० बजे कमरा संख्या ४ मे अछि।", "ꯃꯃꯥ-ꯃꯄꯥ ꯑꯃꯁꯨꯡ ꯑꯣꯖꯥꯒꯤ ꯃꯤꯐꯝ ꯊꯥꯡꯖ ꯑꯌꯨꯛ ꯄꯨꯡ ꯱꯰ ꯗꯥ ꯀꯥ ꯃꯁꯤꯡ ꯴ ꯗꯥ ꯂꯩꯒꯅꯤ꯫", "अभिभावक-शिक्षक बैठक शनिबार बिहान १० बजे कोठा नम्बर ४ मा हुनेछ।", "अभिभावक-शिक्षक-सभा शनिवासरे प्रातः दशवादने चतुर्थकक्षे भविष्यति।", "ᱟᱭᱳ-ᱵᱟᱵᱟ ᱟᱨ ᱢᱟᱪᱮᱛ ᱫᱩᱯᱲᱩᱵ ᱫᱚ ᱥᱩᱱᱩᱢ ᱢᱟᱦᱟᱸ ᱥᱮᱛᱟᱜ ᱑᱐ ᱴᱟᱲᱟᱝ ᱨᱮ ᱔ ᱱᱚᱢᱵᱚᱨ ᱠᱟᱹᱢᱨᱟᱹ ᱨᱮ ᱦᱩᱭᱩᱜᱼᱟ।", "والدين ۽ استادن جو گڏجاڻي ڇنڇر صبح 10 وڳي ڪمرو نمبر 4 ۾ آهي.", "والدین اور اساتذہ کی میٹنگ ہفتے کی صبح 10 بجے کمرہ نمبر 4 میں ہے۔"]
-]
 let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttRecording=false,draftMsg='',pendingAction=null
 /** Open the Apple-style access code dialog and remember the action to resume. */
 function showAccess(reason,error='',resume=null){
@@ -109,9 +103,6 @@ function choose(){
  syncVoiceChoice()
  refresh(true)
 }
-function syncBelowCompose(){
- $('belowCompose').hidden=false
-}
 function setMode(next){
  mode=next==='speak'?'speak':'type'
  $('chooseSpeak').classList.toggle('chosen',mode==='speak')
@@ -127,7 +118,6 @@ function setMode(next){
  }
  if(mode==='speak'&&!sttRecording)$('sttBtn').hidden=!!recordedWav
  syncVoiceChoice()
- syncBelowCompose()
 }
 $('chooseSpeak').onclick=()=>{
  if(sttRecording){stopStt();return}
@@ -140,8 +130,6 @@ $('chooseType').onclick=()=>{
  setMode('type')
  refresh(true)
  $('msg').focus()
- const val=$('msg').value.trim()
- if(val&&notes.some(r=>r[0]===val))$('msg').select?.()
 }
 
 $('uiLang').onchange=()=>{
@@ -522,31 +510,23 @@ function refresh(keepOutput=false){
  $('count').textContent=$('msg').value.length+' / 500'
  $('speakBox').hidden=mode!=='speak'
  $('typeBox').hidden=mode!=='type'
- syncBelowCompose()
  if(!jobs.size)$('note').textContent=''
- document.querySelectorAll('[data-msg]').forEach(b=>{let state=notes[b.dataset.msg][0]===$('msg').value;b.classList.toggle('chosen',state);b.setAttribute('aria-pressed',state)})
 }
 function input(str){$('msg').value=str.slice(0,500);refresh()}
 if(typeof applyI18n==='function')applyI18n()
 const hash=new URLSearchParams(location.hash.slice(1))
 const fromWidget=hash.get('text')
 if(fromWidget){setMode('type');input(fromWidget);history.replaceState(null,'',location.pathname+location.search)}
-else if(params.get('example')==='amma'){setMode('type');input('Amma ela unnav')}
 else{setMode('speak');input('')}
 
 fetch('/api/status').then(r=>r.json()).then(v=>{
  locked=Boolean(v.locked);live=Boolean(v.live)
  hideAccess()
  choose()
- if(fromWidget||params.get('example')==='amma')$('make').click()
+ if(fromWidget)$('make').click()
 }).catch(()=>{
  hideAccess()
- if(fromWidget||params.get('example')==='amma')$('make').click()
-})
-
-document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{
- setMode('type')
- input(notes[b.dataset.msg][0])
+ if(fromWidget)$('make').click()
 })
 $('togglePass').onclick=()=>{
  const show=$('pass').type==='password'
@@ -687,46 +667,6 @@ async function handleSpeakAction(lang,needCode){
  }catch(e){$('note').textContent=e.message}
 }
 
-/** Serve built-in sample translations/audio when offline or locked, or request access. */
-function handleSampleFallback(msg,lang,needCode){
- const clean=msg.toLowerCase().replace(/[?.!]+$/,'')
- const idx=notes.findIndex(r=>r.includes(msg)||r.some(x=>x.toLowerCase().replace(/[?.!]+$/,'')===clean))
- const row=idx>=0?notes[idx]:null
- const sample=({
-  'amma ela unnav':{idx:0,te:'అమ్మా, ఎలా ఉన్నావు?',hi:'माँ, कैसी हो?',en:'Mom, how are you?'},
-  'amma, dinner chesava':{idx:0,te:'అమ్మా, రాత్రి భోజనం చేశావా?',hi:'माँ, रात का खाना खा लिया?',en:'Mom, did you have dinner?'},
-  'amma, tinnava':{idx:0,te:'అమ్మా, రాత్రి భోజనం చేశావా?',hi:'अम्मा, क्या आपने रात का खाना खा लिया?',en:'Amma, did you eat dinner?'},
-  'saturday at 10 am':{idx:3,te:notes[3][11],hi:notes[3][4],en:notes[3][2]}
- })[clean]
- if(!row&&!sample?.[lang]){
-  if(needCode){showAccess('Enter your access code to continue.','',()=>$('make').click());return}
-  $('note').textContent='Live connection required.'
-  return
- }
- const translated=sample?.[lang]||row[langIndex[lang]]
- const sampleIdx=idx>=0?idx:sample?.idx
- const hasMp3=voiceMode()!=='text'&&sampleIdx>=0&&['te','hi','en'].includes(lang)
- if(live&&needCode&&voiceMode()!=='text'&&!hasMp3){
-  showTranslation(translated,lang,langName(lang))
-  showAccess('Enter your access code to continue.','',()=>$('make').click())
-  return
- }
- showTranslation(translated,lang,langName(lang))
- if(hasMp3){
-  const url='/samples/'+sampleIdx+'-'+lang+'.mp3'
-  $('audio').src=$('save').href=url;$('audio').playbackRate=Number($('rate').value)
-  $('player').hidden=false;$('shareTip').hidden=true;$('share').hidden=false
-  $('audio').play?.()?.catch(()=>{})
-  attachShare(url)
-  addTurn('text-out',lang,translated,null,url)
-  $('note').textContent='Audio ready. Tap Share audio to share anywhere.'
- }else{
-  $('player').hidden=true
-  addTurn('text-out',lang,translated)
-  $('note').textContent='Translation ready.'
- }
-}
-
 $('make').onclick=async()=>{
  stopGuide()
  const msg=$('msg').value.trim(),lang=$('lang').value
@@ -738,7 +678,8 @@ $('make').onclick=async()=>{
   $('msg').focus();$('note').textContent='Write your message first.'
   return
  }
- if(!live||needCode){handleSampleFallback(msg,lang,needCode);return}
+ if(needCode){showAccess('Enter your access code to continue.','',()=>$('make').click());return}
+ if(!live){$('note').textContent='Connect a Sarvam API key to translate and generate speech.';return}
  const useDirect=transcribedOut&&transcribedOut.transcript===msg&&transcribedOut.lang===lang
  await generateSpeechFor(useDirect?transcribedOut.translated:msg,lang,useDirect?'ready':null)
 }

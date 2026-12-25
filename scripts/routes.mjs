@@ -43,7 +43,7 @@ for(const url of urls){
   assert.equal(nodes.lang.value,'hi')
   nodes.msg.value='Amma ela unnav'
   await nodes.make.onclick()
-  assert.match(nodes.spoken.textContent,/माँ/)
+  assert.match(nodes.note.textContent,/Sarvam API/)
   nodes.lang.value='ur'
   nodes.lang.onchange()
   assert.equal(nodes.voice.selectedIndex,2)

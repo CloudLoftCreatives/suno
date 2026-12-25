@@ -59,8 +59,8 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 
 ## Quick Verification for Hackathon Judges
 
-1. **No-Code Instant Preview:** Visit https://suno-voice.vercel.app/, tap **Text**, choose any sample (**Family chat**, **Travel update**, **Care reminder**, **School notice**), select Telugu/Hindi/English, and tap **Create audio ▶**.
-2. **Live AI (Speak, Dictate, Prism, Embeddings, Cloning):** Enter the organizer demo access code when prompted (`Enter access code`), record live speech in **Speak** (automatically cleaned via Dictate), search **Previous messages** by meaning (`"doctor pills"`), or clone a 12s voice at `/my-voice`.
+1. **Multilingual UI & Spoken Voice Guide:** Visit https://suno-voice.vercel.app/, switch **App language** (23 Indian languages + English), and tap **Hear guide** to hear spoken guidance in your selected language.
+2. **Live AI (Speak, Dictate, Prism, Embeddings, Cloning):** Tap **Speak** or **Text**, enter the organizer access code when clicking **Create audio ▶** or **Translate**, filter/search **Message history** by meaning (`"doctor pills"`) or date, or clone a 12s voice at `/my-voice`.
 3. **Sarvam AI Suite (`/suite`):** Test **Document AI** (click **Load sample notice image** -> **Extract & Create audio ▶**), **Document Translation**, **Video Dubbing**, and **Voice Agent** (`/suite?tool=agent`).
 
 ---

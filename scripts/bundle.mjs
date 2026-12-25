@@ -15,10 +15,6 @@ for(const file of ['site.js','i18n.js','app.js','style.css','voice.js','suite.js
  const ext=file.split('.').pop()
  add('/'+file,readFileSync('public/'+file,ext==='webp'?null:'utf8'),{js:'application/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'}[ext])
 }
-for(let i=0;i<4;i++)for(const l of ['te','hi','en']){
- const f='samples/'+i+'-'+l+'.mp3'
- add('/'+f,readFileSync('public/'+f),'audio/mpeg')
-}
 for(const l of ['en','hi','te','ta','kn','ml','bn','mr','gu','pa','od']){
  const f='samples/guide-'+l+'.mp3'
  add('/'+f,readFileSync('public/'+f),'audio/mpeg')
