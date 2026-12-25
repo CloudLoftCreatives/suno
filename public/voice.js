@@ -44,7 +44,8 @@ $('use').onclick=async()=>{
   displaySaved(list,chosen)
  }catch{}
  if(standalone){
-  location.assign('/playground?voice=saved')
+  const back=params.get('from')==='home'?'/?voice=saved#message':'/playground?voice=saved'
+  location.assign(back)
   return
  }
  storePref('voice','own')
@@ -208,14 +209,14 @@ const libraryUrls=[]
  const addOpt=(parent,val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;parent.append(o);return o}
  const myLabel=typeof tr==='function'?tr('myVoice'):'My voice'
  const gOwn=document.createElement('optgroup')
- gOwn.label=savedList.length?('★ '+(myLabel||'My voice')):(myLabel||'My voice')
+ gOwn.label=savedList.length?('★ '+(myLabel||'My voice')):'Personal voice'
  if(savedList.length){
   for(const item of savedList){
    addOpt(gOwn,'profile:'+item.key,'★ '+(item.key==='me'?myLabel:item.label))
   }
-  addOpt(gOwn,'own','+ Record another voice…')
+  addOpt(gOwn,'own','+ Add / clone another voice')
  }else{
-  addOpt(gOwn,'own','Record my voice…')
+  addOpt(gOwn,'own','+ Add / clone your own voice')
  }
  v.append(gOwn)
  const gSarvam=document.createElement('optgroup')
@@ -401,11 +402,15 @@ async function deleteProfile(key){
 if($('savedSelect'))$('savedSelect').onchange=()=>selectSaved($('savedSelect').value,true)
 const failed=()=>{$('recStatus').textContent='Device storage unavailable. Check browser permissions.'}
 voiceStore('list').then(list=>{
+ if(!standalone&&params.get('voice')==='saved'){
+  storePref('voice','own')
+  storePref('voice-audio','own')
+ }
  displaySaved(list)
  if(!standalone&&params.get('voice')==='saved'){
   if(langIndex[$('lang').value]>12){$('lang').value='te';choose()}
-  if(!list.length)$('modal').showModal()
-  history.replaceState(null,'','/playground')
+  if(!list.length){location.assign('/my-voice');return}
+  history.replaceState(null,'',location.pathname+(location.hash||''))
  }
 }).catch(failed)
 $('persist').onclick=async()=>{

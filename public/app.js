@@ -590,8 +590,7 @@ async function postApi(endpoint,body,signal,retryFn){
 
 async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
  const own=voiceMode()==='own'
- if(own&&!clip){$('modal').showModal();return}
- if(own&&!$('consent').checked){$('modal').showModal();return}
+ if(own&&(!clip||!$('consent').checked)){location.assign('/my-voice'+(location.pathname==='/'?'?from=home':''));return}
  const id=++jobSeq
  const ctrl=new AbortController()
  jobs.set(id,{lang,ctrl})
@@ -687,6 +686,10 @@ $('rate').onchange=()=>$('audio').playbackRate=Number($('rate').value)
 
 $('voice').onchange=()=>{
  const val=$('voice').value,vm=voiceMode()
+ if(val==='own'){
+  location.assign('/my-voice'+(location.pathname==='/'?'?from=home':''))
+  return
+ }
  if(val?.startsWith('profile:')&&typeof selectSaved==='function'){
   selectSaved(val.slice(8),false)
  }else if(val?.startsWith('sarvam:')||val==='standard'){
@@ -696,7 +699,6 @@ $('voice').onchange=()=>{
  storePref('voice',vm)
  if(vm!=='text')storePref('voice-audio',vm)
  refresh(true)
- if(val==='own'||(vm==='own'&&!clip))$('modal').showModal()
 }
 $('modal').querySelector('.close').onclick=()=>$('modal').close()
 $('modal').onclose=()=>{stop();if(!clip&&voiceMode()==='own')choose()}
