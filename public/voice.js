@@ -2,7 +2,7 @@ let clip,media,timer,take,takeKey=null,voiceMon
 const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
 if(typeof applyI18n==='function')applyI18n()
-function stop(){$('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);voiceMon?.stop();voiceMon=null;resetPromptHighlight();if(media?.state==='recording')media.stop();media?.stream.getTracks().forEach(t=>t.stop())}
+function stop(){$('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);voiceMon?.stop();voiceMon=null;resetPromptHighlight();if(media?.state==='recording')media.stop();else media?.stream.getTracks().forEach(t=>t.stop())}
 if($('endTake'))$('endTake').onclick=stop
 $('consent').onchange=()=>{
  $('record').disabled=!$('consent').checked
@@ -110,13 +110,15 @@ $('record').onclick=async()=>{
   const parts=[]
   let left=12
   media=new MediaRecorder(stream)
-  media.ondataavailable=e=>parts.push(e.data)
+  media.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)}
   media.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop())
    voiceMon?.stop();voiceMon=null
    resetPromptHighlight()
    try{
     if(left>0){$('record').hidden=false;$('recStatus').textContent='Recording cancelled.';return}
-    const wav=await encodeMonoWav(new Blob(parts),{minSec:10,maxSec:14,sampleRate:24000})
+    const mime=parts[0]?.type||media.mimeType||'audio/webm'
+    const wav=await encodeMonoWav(new Blob(parts,{type:mime}),{minSec:10,maxSec:14,sampleRate:24000})
     if(!$('consent').checked||!active())return
     takeKey=null
     activateClip(wav,true)
@@ -144,7 +146,7 @@ $('record').onclick=async()=>{
    }
   })
  }
- media.start();$('consent').disabled=true;$('recStatus').textContent='Recording · 12s'
+ media.start(250);$('consent').disabled=true;$('recStatus').textContent='Recording · 12s'
  timer=setInterval(()=>{$('recStatus').textContent='Recording · '+(--left)+'s';if(!voiceMon)$('elapsed').value=(12-left)*10;if(!left)stop()},1000)
  }catch{stop();stream?.getTracks().forEach(t=>t.stop());$('record').disabled=false;$('recStatus').textContent='Microphone unavailable. Allow access in a supported browser and try again.'}
 }

@@ -384,6 +384,8 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .mode-tile small{font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)}
 .speak-box{background:linear-gradient(155deg,#f4f7ff,#fff8f3);border:1px solid #d8e1f5;border-radius:18px;padding:20px;margin-bottom:18px;text-align:center}
 .speak-controls{gap:12px;flex-wrap:wrap}
+.stt-status{margin:10px 0 0;font-size:14px;font-weight:500;color:#364261}
+.stt-status.err{color:#9a4710}
 .big-mic{min-height:54px!important;padding:0 28px!important;font-size:18px!important;font-weight:600}
 .primary-go{min-height:52px;font-weight:600;transition:opacity .18s ease,transform .18s ease,box-shadow .18s ease}
 .primary-go.btn-idle{opacity:.58}
