@@ -42,7 +42,7 @@ function syncVoiceChoice(){
  const wantOwn=savedVoice==='own'||savedVoice==='1'||voiceMode()==='own'
  for(const o of opts){
   if(o.value==='standard'||o.value?.startsWith('sarvam:')||(!o.value&&o===opts[0]))o.disabled=i>11
-  else if(o.value==='text'||o===opts[2])o.hidden=mode==='speak'&&i<=12
+  else if(o.value==='text'||o===opts[2])o.hidden=false
   else o.disabled=i>12
  }
  if(!opts.some(o=>o.value)){
@@ -53,7 +53,7 @@ function syncVoiceChoice(){
  }
  if(i>12)setVoiceKind('text')
  else if(i===12)setVoiceKind(clip?'own':'text')
- else if(wantText&&mode!=='speak')setVoiceKind('text')
+ else if(wantText)setVoiceKind('text')
  else if(wantOwn&&clip){if(!curVal?.startsWith('profile:'))setVoiceKind('own')}
  else if(!curVal?.startsWith('sarvam:')&&curVal!=='standard')setVoiceKind('standard')
  v.classList.toggle('voice-own',voiceMode()==='own')

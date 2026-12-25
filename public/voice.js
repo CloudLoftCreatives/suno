@@ -204,21 +204,20 @@ function rebuildVoiceSelect(){
  v.textContent=''
  const addOpt=(parent,val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;parent.append(o);return o}
  const myLabel=typeof tr==='function'?tr('myVoice'):'My voice'
- const stdLabel=typeof tr==='function'?tr('stdVoice'):'Standard voice'
  const gOwn=document.createElement('optgroup')
  gOwn.label='★ '+(myLabel||'My voice')
  if(savedList.length){
   for(const item of savedList){
-   addOpt(gOwn,'profile:'+item.key,'★ '+(item.key==='me'?myLabel:item.label)+' ('+myLabel+')')
+   addOpt(gOwn,'profile:'+item.key,'★ Audio · '+(item.key==='me'?myLabel:item.label))
   }
  }else{
-  addOpt(gOwn,'own',myLabel)
+  addOpt(gOwn,'own','Audio · '+myLabel)
  }
  v.append(gOwn)
  const gSarvam=document.createElement('optgroup')
- gSarvam.label='Sarvam AI voices'
- addOpt(gSarvam,'standard','Shubh · '+stdLabel)
- for(const [id,name] of [['priya','Priya · Calm female'],['ritu','Ritu · Soft female'],['ishita','Ishita · Expressive female'],['kabir','Kabir · Deep male'],['anand','Anand · Clear male']]){
+ gSarvam.label='Sarvam AI audio'
+ addOpt(gSarvam,'standard','Audio · Shubh (Default)')
+ for(const [id,name] of [['priya','Audio · Priya (Female)'],['ritu','Audio · Ritu (Female)'],['ishita','Audio · Ishita (Female)'],['kabir','Audio · Kabir (Male)'],['anand','Audio · Anand (Male)']]){
   addOpt(gSarvam,'sarvam:'+id,name)
  }
  v.append(gSarvam)
