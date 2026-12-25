@@ -4,11 +4,17 @@ const notes=[
 ["Please take your evening medicine after dinner and drink warm water.", "অনুগ্রহ করে রাতের খাবারের পর সন্ধ্যার ওষুধ খেয়ে নেবেন এবং হালকা গরম জল খাবেন।", "Please take your evening medicine after dinner and drink warm water.", "કૃપા કરીને રાત્રિભોજન પછી તમારી સાંજની દવા લો અને હુંફાળું પાણી પીવો.", "कृपया रात के खाने के बाद अपनी शाम की दवा लें और गर्म पानी पिएं।", "ದಯವಿಟ್ಟು ರಾತ್ರಿ ಊಟದ ನಂತರ ಸಂಜೆಯ ಔಷಧಿಯನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ ಮತ್ತು ಬೆಚ್ಚಗಿನ ನೀರು ಕುಡಿಯಿರಿ.", "ദയവായി രാത്രി ഭക്ഷണത്തിന് ശേഷം വൈകുന്നേരത്തെ മരുന്ന് കഴിക്കുകയും ചെറുചൂടുവെള്ളം കുടിക്കുകയും ചെയ്യുക.", "कृपया रात्रीच्या जेवणानंतर संध्याकाळचे औषध घ्या आणि कोमट पाणी प्या.", "ଦୟାକରି ରାତି ଖାଇବା ପରେ ସନ୍ଧ୍ୟାର ଔଷଧ ଖାଆନ୍ତୁ ଏବଂ ଉଷୁମ ପାଣି ପିଅନ୍ତୁ।", "ਕਿਰਪਾ ਕਰਕੇ ਰਾਤ ਦੇ ਖਾਣੇ ਤੋਂ ਬਾਅਦ ਆਪਣੀ ਸ਼ਾਮ ਦੀ ਦਵਾਈ ਲਓ ਅਤੇ ਕੋਸਾ ਪਾਣੀ ਪੀਓ।", "தயவுசெய்து இரவு உணவிற்குப் பிறகு மாலை மருந்தை எடுத்துக்கொண்டு வெதுவெதுப்பான தண்ணீர் குடிக்கவும்.", "దయచేసి రాత్రి భోజనం తర్వాత మీ సాయంత్రం మందు వేసుకొని గోరువెచ్చని నీరు త్రాగండి.", "অনুগ্ৰহ কৰি ৰাতিৰ আহাৰৰ পিছত সন্ধিয়াৰ ঔষধ খাব আৰু কুহুমীয়া গৰম পানী খাব।", "अनानै मोनाबिलि जानायनि उनाव गावनि बेरामनि मुलिखौ जा आरो गुदुं दै लों।", "कृपा करियै रात दे खाने दे बाद अपनी शाम दी दवाई खाओ ते कोसा पानी पिओ।", "مهربٲنی کٔرِتھ کھیوٚو شامُک دَوا راتہِ کھٮ۪نہٕ پتہٕ تہٕ چیوٚو گَرَم آب۔", "कृपा करून रातीच्या जेवणां उपरांत सांजेचें वखद घेयात आनी कोमट उदक पियात.", "कृपा कऽ कऽ रातिक भोजन केर बाद साँझक दबाइ खाउ आ हल्का गरम पानि पीउ।", "ꯆꯥꯅꯕꯤꯗꯨꯅꯥ ꯅꯨꯃꯤꯗꯥꯡꯒꯤ ꯆꯥꯛ ꯆꯥꯔꯕꯥ ꯃꯇꯨꯡꯗꯥ ꯅꯨꯃꯤꯠ ꯌꯨꯡꯕꯒꯤ ꯍꯤꯗꯥꯛ ꯆꯥꯕꯤꯌꯨ ꯑꯃꯁꯨꯡ ꯑꯁꯥꯕꯥ ꯏꯁꯤꯡ ꯊꯛꯄꯤꯌꯨ꯫", "कृपया बेलुकाको खाना पछि साँझको औषधि खानुहोस् र मनतातो पानी पिउनुहोस्।", "कृपया रात्रिभोजनानन्तरं सायंकालिकम् औषधं सेवतां कोष्णं जलं च पिबतु।", "ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱧᱤᱫᱟᱹ ᱫᱟᱠᱟ ᱡᱚᱢ ᱛᱟᱭᱚᱢ ᱟᱹᱭᱩᱵ ᱨᱟᱱ ᱡᱚᱢ ᱢᱮ ᱟᱨ ᱞᱚᱞᱚ ᱫᱟᱜ ᱧᱩᱭ ᱢᱮ।", "مهرباني ڪري رات جي ماني کان پوءِ شام جي دوا کائو ۽ نيم گرم پاڻي پيئو.", "براہ کرم رات کے کھانے کے بعد شام کی دوا لے لیں اور نیم گرم پانی پی لیں۔"],
 ["The parent teacher meeting is on Saturday at 10 am in Room 4.", "অভিভাবক-শিক্ষক সভা শনিবার সকাল ১০টায় ৪ নম্বর ঘরে অনুষ্ঠিত হবে।", "The parent teacher meeting is on Saturday at 10 am in Room 4.", "વાલી-શિક્ષક મીટિંગ શનિવારે સવારે ૧૦ વાગ્યે રૂમ નંબર ૪ માં છે.", "अभिभावक-शिक्षक बैठक शनिवार को सुबह 10 बजे कमरा नंबर 4 में है।", "ಪೋಷಕರು ಮತ್ತು ಶಿಕ್ಷಕರ ಸಭೆಯು ಶನಿವಾರ ಬೆಳಿಗ್ಗೆ ೧೦ ಗಂಟೆಗೆ ಕೊಠಡಿ ೪ ರಲ್ಲಿ ನಡೆಯಲಿದೆ.", "രക്ഷാകർത്തൃ-അധ്യാപക യോഗം ശനിയാഴ്ച രാവിലെ 10 മണിക്ക് റൂം 4-ൽ ആണ്.", "पालक-शिक्षक सभा शनिवारी सकाळी १० वाजता खोली क्रमांक ४ मध्ये आहे.", "ଅଭିଭାବକ-ଶିକ୍ଷକ ବୈଠକ ଶନିବାର ସକାଳ ୧୦ଟାରେ ରୁମ୍ ନମ୍ବର ୪ରେ ଅଛି।", "ਮਾਪੇ-ਅਧਿਆਪਕ ਮੀਟਿੰਗ ਸ਼ਨੀਵਾਰ ਸਵੇਰੇ 10 ਵਜੇ ਕਮਰਾ ਨੰਬਰ 4 ਵਿੱਚ ਹੈ।", "பெற்றோர் ஆசிரியர் சந்திப்பு சனிக்கிழமை காலை 10 மணிக்கு அறை எண் 4 இல் நடைபெறும்.", "తల్లిదండ్రుల ఉపాధ్యాయ సమావేశం శనివారం ఉదయం 10 గంటలకు గది నంబర్ 4లో జరుగుతుంది.", "অভিভাৱক-শিক্ষকৰ সভা শনিবাৰে পুৱা ১০ বজাত ৪ নম্বৰ কোঠাত অনুষ্ঠিত হ’ব।", "बिमा-बिफा आरो फोरोंगिरिनि जथुमआ सुनिबार फुंनि १० रिंगायाव खथा नम्बर ४ आव जागोन।", "माता-पिता ते अध्यापक मीटिंग शनिवार सवेरे 10 बजे कमरा नंबर 4 च ऐ।", "والدین تہٕ اُستادَن ہُنٛد میٹِنٛگ چھُ بٹوارِ صُبح ۱۰ بجے کمرہ نمبر ۴ منز۔", "पालक-शिक्षक बसका शेनवारा सकाळीं १० वरांचेर कूड ४ हांगा आसा.", "माता-पिता आ शिक्षक केर बैठक शनिदिन भोरे १० बजे कमरा संख्या ४ मे अछि।", "ꯃꯃꯥ-ꯃꯄꯥ ꯑꯃꯁꯨꯡ ꯑꯣꯖꯥꯒꯤ ꯃꯤꯐꯝ ꯊꯥꯡꯖ ꯑꯌꯨꯛ ꯄꯨꯡ ꯱꯰ ꯗꯥ ꯀꯥ ꯃꯁꯤꯡ ꯴ ꯗꯥ ꯂꯩꯒꯅꯤ꯫", "अभिभावक-शिक्षक बैठक शनिबार बिहान १० बजे कोठा नम्बर ४ मा हुनेछ।", "अभिभावक-शिक्षक-सभा शनिवासरे प्रातः दशवादने चतुर्थकक्षे भविष्यति।", "ᱟᱭᱳ-ᱵᱟᱵᱟ ᱟᱨ ᱢᱟᱪᱮᱛ ᱫᱩᱯᱲᱩᱵ ᱫᱚ ᱥᱩᱱᱩᱢ ᱢᱟᱦᱟᱸ ᱥᱮᱛᱟᱜ ᱑᱐ ᱴᱟᱲᱟᱝ ᱨᱮ ᱔ ᱱᱚᱢᱵᱚᱨ ᱠᱟᱹᱢᱨᱟᱹ ᱨᱮ ᱦᱩᱭᱩᱜᱼᱟ।", "والدين ۽ استادن جو گڏجاڻي ڇنڇر صبح 10 وڳي ڪمرو نمبر 4 ۾ آهي.", "والدین اور اساتذہ کی میٹنگ ہفتے کی صبح 10 بجے کمرہ نمبر 4 میں ہے۔"]
 ]
-let live=false,locked=false,epoch=0,mp3,pending,mode='type',recordedWav=null
+let live=false,locked=false,epoch=0,mp3,mode='type',recordedWav=null,transcribedOut=null
 const langIndex={"bn": 1, "en": 2, "gu": 3, "hi": 4, "kn": 5, "ml": 6, "mr": 7, "od": 8, "pa": 9, "ta": 10, "te": 11, "as": 12, "brx": 13, "doi": 14, "ks": 15, "kok": 16, "mai": 17, "mni": 18, "ne": 19, "sa": 20, "sat": 21, "sd": 22, "ur": 23}
 const say=k=>typeof tr==='function'?tr(k):''
 const requested=params.get('lang')||getPref('lang')
 $('lang').value=Object.hasOwn(langIndex,requested)?requested:'te'
+
+function langName(code){
+ const opt=[...($('lang')?.options||[])].find(o=>o.value===code)
+ return opt?opt.textContent.split(' · ')[0]:code.toUpperCase()
+}
+
 function syncVoiceChoice(){
  const v=$('voice'),i=langIndex[$('lang').value]
  const savedVoice=Number(getPref('voice'))
@@ -19,7 +25,7 @@ function syncVoiceChoice(){
 }
 function choose(){
  syncVoiceChoice()
- refresh()
+ refresh(true)
 }
 function syncBelowCompose(){
  const val=$('msg').value.trim()
@@ -58,7 +64,7 @@ $('uiLang').onchange=()=>{
  stopGuide()
  storePref('ui-lang',$('uiLang').value)
  if(typeof applyI18n==='function')applyI18n()
- refresh()
+ refresh(true)
 }
 const guideLangs=new Set(['en','hi','te','ta','kn','ml','bn','mr','gu','pa','od'])
 let guidePlaying=false
@@ -114,25 +120,47 @@ $('copyText').onclick=async()=>{
 }
 
 const threadUrls=[],turns=[]
-function addTurn(kind,sourceText,targetText,audioBlob){
+function shareBlob(blob,url){
+ return async()=>{
+  try{
+   const b=blob||await (await fetch(url)).blob()
+   const file=new File([b],'suno-ai-voice.mp3',{type:'audio/mpeg'})
+   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Suno voice message'});return}
+  }catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a')
+  a.href=blob?URL.createObjectURL(blob):url
+  a.download='suno-ai-voice.mp3'
+  a.click()
+  $('note').textContent='MP3 downloaded. Attach it in WhatsApp.'
+ }
+}
+function addTurn(kind,lang,targetText,audioBlob,sampleUrl){
  if(typeof document.createElement!=='function'||typeof $('threadList')?.append!=='function')return
- const sig=kind+'|'+sourceText+'|'+targetText
+ const sig=kind+'|'+lang+'|'+targetText
  if(turns[0]?.sig===sig)return
- turns.unshift({kind,sourceText,targetText,audioBlob,sig})
+ turns.unshift({kind,lang,targetText,audioBlob,sampleUrl,sig})
  if(turns.length<2){$('thread').hidden=true;return}
  $('threadList').textContent=''
  for(const t of turns.slice(0,10)){
   const item=document.createElement('div')
   item.className='turn '+t.kind
   const meta=document.createElement('small')
-  meta.textContent=t.kind==='voice-in'?(say('speak')||'Voice'):(say('heading')||'Message')
+  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+(t.kind==='voice-in'?(say('speak')||'Voice'):(say('heading')||'Audio'))
   const dst=document.createElement('p')
   dst.className='turn-dst';dst.dir='auto';dst.textContent=t.targetText
   item.append(meta,dst)
-  if(t.audioBlob){
-   const u=URL.createObjectURL(t.audioBlob);threadUrls.push(u)
+  if(t.audioBlob||t.sampleUrl){
+   const row=document.createElement('div')
+   row.className='turn-audio-row'
+   const u=t.audioBlob?URL.createObjectURL(t.audioBlob):t.sampleUrl
+   if(t.audioBlob)threadUrls.push(u)
    const au=document.createElement('audio');au.controls=true;au.src=u
-   item.append(au)
+   const sh=document.createElement('button')
+   sh.type='button';sh.className='pill wa'
+   sh.textContent=say('shareAudio')||'Share'
+   sh.onclick=shareBlob(t.audioBlob,t.sampleUrl)
+   row.append(au,sh)
+   item.append(row)
   }
   $('threadList').append(item)
  }
@@ -154,20 +182,57 @@ function showTranslation(text,lang,label='Translation'){
  $('result').focus()
 }
 
+const jobs=new Map()
+let jobSeq=0
+function renderJobs(){
+ const box=$('jobs')
+ if(!box)return
+ if(typeof document.createElement!=='function'){box.hidden=!jobs.size;$('cancel').hidden=!jobs.size;return}
+ box.textContent=''
+ box.hidden=!jobs.size
+ $('cancel').hidden=!jobs.size
+ for(const [id,job] of jobs){
+  const row=document.createElement('div')
+  row.className='job-pill'
+  const txt=document.createElement('span')
+  txt.textContent=langName(job.lang)+' · Generating audio…'
+  const btn=document.createElement('button')
+  btn.type='button'
+  btn.className='pill'
+  btn.textContent=say('stop')||'Cancel'
+  btn.onclick=()=>{
+   job.ctrl.abort()
+   jobs.delete(id)
+   renderJobs()
+   $('note').textContent='Cancelled '+langName(job.lang)+'.'
+  }
+  row.append(txt,btn)
+  box.append(row)
+ }
+}
+
 function makeLabel(){
  return $('voice').selectedIndex===2?(say('translate')||'Translate'):(say('createAudio')||'Create audio')+' ▶'
 }
 function syncVoiceLabel(){
  if(typeof activeVoiceLabel==='function')activeVoiceLabel()
 }
-function refresh(){
- pending?.abort();$('cancel').hidden=true;$('shareTip').hidden=true;epoch++;$('make').disabled=false;$('make').textContent=makeLabel()
+function refresh(keepOutput=false){
+ epoch++
+ $('make').disabled=false
+ $('make').textContent=makeLabel()
  syncVoiceLabel()
- $('manageVoice').hidden=$('voice').selectedIndex!==1
- $('resultLabel').textContent='Translation'
- $('result').hidden=$('player').hidden=true;$('audio').pause();$('audio').removeAttribute('src')
- if(mp3)URL.revokeObjectURL(mp3)
- $('share').onclick=null;$('save').removeAttribute('href')
+ if(!keepOutput){
+  for(const job of jobs.values())job.ctrl.abort()
+  jobs.clear()
+  renderJobs()
+  $('shareTip').hidden=true
+  $('resultLabel').textContent='Translation'
+  $('result').hidden=$('player').hidden=true
+  $('audio').pause();$('audio').removeAttribute('src')
+  if(mp3)URL.revokeObjectURL(mp3)
+  $('share').onclick=null;$('save').removeAttribute('href')
+ }
  $('count').textContent=$('msg').value.length+' / 500'
  if(mode==='speak'){
   $('typeBox').hidden=!recordedWav&&(!($('msg').value.trim())||notes.some(r=>r[0]===$('msg').value.trim()))
@@ -175,7 +240,7 @@ function refresh(){
  }
  syncBelowCompose()
  const unlocked=live&&(!locked||!!$('pass').value.trim())
- $('note').textContent=unlocked?'Ready · Speak or write a message, then tap Create audio.':'Ready · Choose a language and tap Create audio ▶.'
+ if(!jobs.size)$('note').textContent=unlocked?'Ready · Speak or write a message, then tap Create audio.':'Ready · Choose a language and tap Create audio ▶.'
  document.querySelectorAll('[data-msg]').forEach(b=>{let state=notes[b.dataset.msg][0]===$('msg').value;b.classList.toggle('chosen',state);b.setAttribute('aria-pressed',state)})
 }
 function input(str){$('msg').value=str.slice(0,500);refresh()}
@@ -206,10 +271,10 @@ $('pass').oninput=()=>{$('make').textContent=makeLabel()}
 $('pass').onkeydown=e=>{if(e.key==='Enter'&&mode==='speak'&&!sttRecording){e.preventDefault();startStt()}}
 $('msg').onfocus=()=>{$('belowCompose').hidden=true}
 $('msg').onblur=syncBelowCompose
-$('msg').oninput=()=>{recordedWav=null;refresh()}
+$('msg').oninput=()=>{recordedWav=null;transcribedOut=null;refresh()}
 $('lang').onchange=()=>{storePref('lang',$('lang').value);choose()}
-  $('clear').onclick=()=>{
- recordedWav=null
+$('clear').onclick=()=>{
+ recordedWav=null;transcribedOut=null
  if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
  $('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true
  $('sttAgain').hidden=true
@@ -219,43 +284,47 @@ $('lang').onchange=()=>{storePref('lang',$('lang').value);choose()}
 }
 
 function attachShare(audioSource){
- $('share').onclick=async()=>{
-  try{
-   const blob=audioSource instanceof Blob?audioSource:await (await fetch(audioSource)).blob()
-   const file=new File([blob],'suno-ai-voice.mp3',{type:'audio/mpeg'})
-   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Suno voice message'});return}
-  }catch(e){if(e.name==='AbortError')return}
-  $('save').click()
-  $('note').textContent='MP3 downloaded. Attach it in WhatsApp.'
- }
+ const isBlob=typeof audioSource!=='string'
+ $('share').onclick=shareBlob(isBlob?audioSource:null,isBlob?null:audioSource)
 }
 
-async function generateSpeechFor(msg){
- const lang=$('lang').value,own=$('voice').selectedIndex===1
+async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
+ const own=$('voice').selectedIndex===1
  if(own&&!clip){$('modal').showModal();return}
- if(own&&!$('consent').checked){$('modal').showModal();$('make').disabled=false;return}
- const seq=++epoch
- $('make').disabled=true;$('note').textContent='Preparing translation and audio…'
- const data=new FormData();data.set('text',msg);data.set('source',$('format').value);data.set('language',lang)
+ if(own&&!$('consent').checked){$('modal').showModal();return}
+ const id=++jobSeq
+ const ctrl=new AbortController()
+ jobs.set(id,{lang,ctrl})
+ renderJobs()
+ $('note').textContent='Generating '+langName(lang)+'… you can switch languages and generate another now.'
+ const data=new FormData()
+ data.set('text',msg)
+ data.set('source',sourceOverride||$('format').value)
+ data.set('language',lang)
  if($('voice').selectedIndex===2)data.set('mode','text')
  if(own){data.set('sample',clip,'sample.wav');data.set('consent','yes')}
  try{
-  pending=new AbortController();$('cancel').hidden=false
-  const r=await fetch('/api/speak',{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body:data,signal:pending.signal}),v=await r.json()
-  if(seq!==epoch)return
+  const r=await fetch('/api/speak',{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body:data,signal:ctrl.signal})
+  const v=await r.json()
+  if(!jobs.has(id))return
+  jobs.delete(id);renderJobs()
   if(r.status===401){$('access').hidden=false;$('pass').value='';$('pass').focus()}
   if(!r.ok)throw Error(v.error||'Please try again.')
-  if(!v.audio){showTranslation(v.translated,lang,'Translation');addTurn('text-out',msg,v.translated);$('note').textContent='Translation ready.';return}
+  $('access').hidden=true
+  if(!v.audio){showTranslation(v.translated,lang,langName(lang));addTurn('text-out',lang,v.translated);$('note').textContent=langName(lang)+' ready.';return}
   const file=new File([Uint8Array.from(atob(v.audio),a=>a.charCodeAt(0))],'suno-ai-voice.mp3',{type:'audio/mpeg'})
   if(mp3)URL.revokeObjectURL(mp3)
   mp3=URL.createObjectURL(file)
   $('audio').src=$('save').href=mp3;$('audio').playbackRate=Number($('rate').value)
-  showTranslation(v.translated,lang,'Translation');$('player').hidden=false;$('audio').play?.()?.catch(()=>{})
-  addTurn('text-out',msg,v.translated,file)
+  showTranslation(v.translated,lang,langName(lang));$('player').hidden=false;$('audio').play?.()?.catch(()=>{})
+  addTurn('text-out',lang,v.translated,file)
   $('shareTip').hidden=true;$('share').hidden=false
   attachShare(file)
-  $('note').textContent='Audio ready. Tap Share audio to send on WhatsApp.'
- }catch(e){if(seq===epoch)$('note').textContent=e.message}finally{if(seq===epoch){$('make').disabled=false;$('cancel').hidden=true}}
+  $('note').textContent=langName(lang)+' audio ready.'
+ }catch(e){
+  jobs.delete(id);renderJobs()
+  if(e.name!=='AbortError')$('note').textContent=e.message
+ }
 }
 
 async function transcribeWav(wav){
@@ -265,10 +334,12 @@ async function transcribeWav(wav){
  const v=await r.json()
  if(r.status===401){$('access').hidden=false;$('pass').value='';$('pass').focus()}
  if(!r.ok)throw Error(v.error||'Could not understand the recording.')
+ $('access').hidden=true
+ transcribedOut={lang:outLang,transcript:v.transcript,translated:v.translated}
  input(v.transcript)
  const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+')':'Voice message'
  showTranslation(v.translated,outLang,label)
- addTurn('voice-in',v.transcript,v.translated)
+ addTurn('voice-in',outLang,v.translated)
  return v
 }
 
@@ -281,8 +352,7 @@ $('make').onclick=async()=>{
   if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
   try{
    const v=await transcribeWav(recordedWav)
-   msg=v.transcript
-   if($('voice').selectedIndex!==2)await generateSpeechFor(msg)
+   if($('voice').selectedIndex!==2)await generateSpeechFor(v.translated,lang,'ready')
   }catch(e){$('note').textContent=e.message}
   return
  }
@@ -308,28 +378,29 @@ $('make').onclick=async()=>{
   const translated=sample?.[lang]||row[langIndex[lang]]
   const sampleIdx=idx>=0?idx:sample?.idx
   const hasMp3=$('voice').selectedIndex!==2&&sampleIdx>=0&&['te','hi','en'].includes(lang)
-  showTranslation(translated,lang,'Translation')
+  showTranslation(translated,lang,langName(lang))
   if(hasMp3){
    const url='/samples/'+sampleIdx+'-'+lang+'.mp3'
    $('audio').src=$('save').href=url;$('audio').playbackRate=Number($('rate').value)
    $('player').hidden=false;$('shareTip').hidden=true;$('share').hidden=false
    $('audio').play?.()?.catch(()=>{})
    attachShare(url)
-   addTurn('text-out',msg,translated)
+   addTurn('text-out',lang,translated,null,url)
    $('note').textContent='Audio ready. Tap Share audio to send on WhatsApp.'
   }else{
-   addTurn('text-out',msg,translated)
+   addTurn('text-out',lang,translated)
    $('note').textContent='Translation ready.'
   }
   return
  }
- await generateSpeechFor(msg)
+ const useDirect=transcribedOut&&transcribedOut.transcript===msg&&transcribedOut.lang===lang
+ await generateSpeechFor(useDirect?transcribedOut.translated:msg,lang,useDirect?'ready':null)
 }
 $('rate').onchange=()=>$('audio').playbackRate=Number($('rate').value)
 
 $('voice').onchange=()=>{
  storePref('voice',String($('voice').selectedIndex))
- refresh()
+ refresh(true)
  if($('voice').selectedIndex===1&&!clip)$('modal').showModal()
 }
 $('manageVoice').onclick=()=>$('modal').showModal()
@@ -341,7 +412,11 @@ $('format').onchange=()=>{
  if(sum)sum.textContent=$('format').selectedOptions[0].textContent.split(' · ')[0]
  refresh()
 }
-$('cancel').onclick=()=>{refresh();$('note').textContent='Stopped waiting.'}
+$('cancel').onclick=()=>{
+ for(const job of jobs.values())job.ctrl.abort()
+ jobs.clear();renderJobs()
+ $('note').textContent='Cancelled.'
+}
 $('shareText').hidden=!navigator.share
 $('shareText').onclick=async()=>{
  try{await navigator.share({text:$('spoken').textContent})}catch(e){if(e.name!=='AbortError')$('note').textContent='Copy the translation to share it manually.'}
@@ -394,13 +469,13 @@ async function encodeSpeechWav(blob){
  return new Blob([bytes],{type:'audio/wav'})
 }
 $('sttAgain').onclick=()=>{
- recordedWav=null
+ recordedWav=null;transcribedOut=null
  $('sttAgain').hidden=true
  startStt()
 }
 async function startStt(){
  if(sttRecording){stopStt();return}
- if(live&&locked&&!$('pass').value.trim()){$('access').hidden=false;$('pass').focus();$('note').textContent='Enter the demo access code above to record live voice messages.';return}
+ if(live&&locked&&!$('pass').value.trim()){$('access').hidden=false;$('pass').focus();$('note').textContent='Paste demo access code above, then tap Record your message.';return}
  $('note').textContent='Allow microphone access to speak your message.'
  let stream
  try{
@@ -423,9 +498,9 @@ async function startStt(){
     if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
     $('note').textContent='Understanding your voice and preparing audio…'
     const v=await transcribeWav(wav)
-    if($('voice').selectedIndex!==2)await generateSpeechFor(v.transcript)
+    if($('voice').selectedIndex!==2)await generateSpeechFor(v.translated,$('lang').value,'ready')
    }catch(e){
-    $('speakBox').hidden=mode!=='speak'||!recordedWav
+    $('speakBox').hidden=mode!=='speak'&&!recordedWav
     $('note').textContent=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
    }
   }

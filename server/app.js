@@ -112,6 +112,11 @@ async function transcribe(req,key,db){
  if(!translated)return json({error:'Could not translate that voice message. Please try again.'},422)
  return json({transcript,translated,detected},200,{'X-Suno-Pipeline':pipe.join(' -> ')})
 }
+const nativeScript=s=>{
+ if(/[A-Za-z]/.test(s))return null
+ for(const [code,re] of [['te',/[\u0C00-\u0C7F]/],['ta',/[\u0B80-\u0BFF]/],['kn',/[\u0C80-\u0CFF]/],['ml',/[\u0D00-\u0D7F]/],['gu',/[\u0A80-\u0AFF]/],['pa',/[\u0A00-\u0A7F]/],['od',/[\u0B00-\u0B7F]/],['bn',/[\u0980-\u09FF]/]])if(re.test(s))return code
+ return null
+}
 async function generate(req,key,db){
  if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))fail('Use form data.',415)
  const form=await (await bounded(req,3400000)).formData().catch(()=>null)
@@ -125,19 +130,27 @@ async function generate(req,key,db){
  const language_code=language+'-IN'
  const send=(p,b)=>sarvam(key,p,b)
  const source=form.get('source')||'auto'
- if(!['auto','english','roman-te','mixed'].includes(source))return json({error:'Invalid input format.'},400)
+ if(!['auto','english','roman-te','mixed','ready'].includes(source))return json({error:'Invalid input format.'},400)
  await quota(db,'generation',60000,12)
  await quota(db,'daily',86400000,150)
  const roman=source==='roman-te'||(source==='auto'&&/^\s*amma[ ,]+(ela (unnav|unnavu|unnaru)|tinnava)[?.! ]*$/i.test(text))
+ const detectedNative=source==='auto'&&!roman?nativeScript(text):null
  const safeText=text.replaceAll('</message>','').replaceAll('<message>','')
  let translated=text
  const pipe=[]
- if(roman){
+ if(source==='ready'){
+  pipe.push('direct')
+ }else if(roman){
  pipe.push('transliterate')
  const native=await send('transliterate',{input:text,source_language_code:'en-IN',target_language_code:'te-IN'})
  if(!native.transliterated_text)throw Error()
  if(language==='te'){translated=native.transliterated_text}
  else{pipe.push('sarvam-translate:v1');translated=(await send('translate',{input:native.transliterated_text,source_language_code:'te-IN',target_language_code:language_code,model:'sarvam-translate:v1',mode:'formal'})).translated_text}
+ }else if(detectedNative){
+  if(detectedNative!==language){
+   pipe.push('sarvam-translate:v1')
+   translated=(await send('translate',{input:text,source_language_code:detectedNative+'-IN',target_language_code:language_code,model:'sarvam-translate:v1',mode:'formal'})).translated_text
+  }
  }else if(source==='english'){
  if(language!=='en'){pipe.push('sarvam-translate:v1');translated=(await send('translate',{input:text,source_language_code:'en-IN',target_language_code:language_code,model:'sarvam-translate:v1',mode:'formal'})).translated_text}
  }else if(textOnly&&language!=='en'){
