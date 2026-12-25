@@ -347,7 +347,6 @@ if($('savedSelect'))$('savedSelect').onchange=()=>selectSaved($('savedSelect').v
 const failed=()=>{$('recStatus').textContent='Device storage unavailable. Check browser permissions.'}
 voiceStore('list').then(list=>{
  displaySaved(list)
- if(list.length)$('recStatus').textContent='Saved voices ready above. Tap play to listen, or record a new voice.'
  if(!standalone&&params.get('voice')==='saved'){
   if(langIndex[$('lang').value]>12){$('lang').value='te';choose()}
   if(!list.length)$('modal').showModal()
@@ -361,7 +360,7 @@ $('persist').onclick=async()=>{
   const list=await voiceStore('list')
   displaySaved(list,key)
   $('voiceName').value=''
-  $('recStatus').textContent='Saved "'+(key==='me'?'My voice':key)+'" to your saved voices above.'
+  $('recStatus').textContent='Saved "'+(key==='me'?'My voice':key)+'" to your saved voices.'
  }catch{failed()}
 }
 $('modal').addEventListener('close',()=>{$('sample').pause()})
