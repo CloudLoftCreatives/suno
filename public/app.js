@@ -8,7 +8,7 @@ let live=false,locked=false,epoch=0,mp3,mode='speak',recordedWav=null,transcribe
 /** Open the Apple-style access code dialog and remember the action to resume. */
 function showAccess(reason,error='',resume=null){
  if(resume!==null)pendingAction=resume
- $('accessMsg').textContent=reason||'Enter your demo access code to translate custom messages and speak across all 23 languages.'
+ $('accessMsg').textContent=reason||'Enter your access code to continue.'
  $('accessErr').textContent=error||''
  $('accessErr').hidden=!error
  $('access').showModal?.()
@@ -129,7 +129,7 @@ $('chooseSpeak').onclick=()=>{
  if($('msg').value){draftMsg=$('msg').value;$('msg').value=''}
  setMode('speak')
  if(!locked||$('pass').value.trim())startStt()
- else showAccess('Enter your demo access code to record live speech and translate it across 23 languages.','',()=>startStt())
+ else showAccess('Enter your access code to continue.','',()=>startStt())
 }
 $('chooseType').onclick=()=>{
  if(sttRecording)stopStt()
@@ -330,7 +330,7 @@ async function runSemanticSearch(){
  if(!q){$('searchReset').hidden=true;$('searchStatus').hidden=true;renderTurnList(turns);return}
  if(!turns.length)return
  if(live&&locked&&!$('pass').value.trim()){
-  showAccess('Enter your demo access code to search saved messages by meaning.','',()=>runSemanticSearch())
+  showAccess('Enter your access code to continue.','',()=>runSemanticSearch())
   return
  }
  if(!live){
@@ -348,7 +348,7 @@ async function runSemanticSearch(){
   const headers={'Content-Type':'application/json',...(locked?{'x-suno-code':$('pass').value.trim()}:{})}
   const r=await fetch('/api/search',{method:'POST',headers,body:JSON.stringify({query:q,items:turns.slice(0,20).map(t=>({id:t.id,text:(t.sourceText?t.sourceText+' | ':'')+t.targetText}))})})
   const v=await r.json()
-  if(r.status===401){$('pass').value='';showAccess('Enter your demo access code to continue.','That access code did not match.',()=>runSemanticSearch());return}
+  if(r.status===401){$('pass').value='';showAccess('Enter your access code to continue.','Invalid access code.',()=>runSemanticSearch());return}
   if(!r.ok)throw Error(v.error||'Search failed.')
   const scores=new Map((v.matches||[]).map(m=>[m.id,m.score]))
   const ranked=(v.matches||[]).filter(m=>m.score>=25).map(m=>turns.find(t=>t.id===m.id)).filter(Boolean)
@@ -462,8 +462,8 @@ $('togglePass').onclick=()=>{
 }
 function submitAccess(){
  const code=$('pass').value.trim()
- if(!code){
-  $('accessErr').textContent='Please enter your demo access code.'
+ if(!$('pass').value.trim()){
+  $('accessErr').textContent='Please enter an access code.'
   $('accessErr').hidden=false
   $('pass').focus()
   return
@@ -508,7 +508,7 @@ function attachShare(audioSource){
 async function postApi(endpoint,body,signal,retryFn){
  const r=await fetch(endpoint,{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body,signal})
  const v=await r.json()
- if(r.status===401){$('pass').value='';showAccess('Enter your demo access code to continue.','That access code did not match. Please check and try again.',retryFn)}
+ if(r.status===401){$('pass').value='';showAccess('Enter your access code to continue.','Invalid access code. Please try again.',retryFn)}
  if(!r.ok)throw Error(v.error||'Please try again.')
  hideAccess()
  return v
@@ -575,7 +575,7 @@ async function transcribeWav(wav){
 /** Handle primary Translate / Create audio action while in Speak mode. */
 async function handleSpeakAction(lang,needCode){
  if(!recordedWav){startStt();return}
- if(needCode){showAccess('Enter your demo access code to translate and speak your recorded message.','',()=>handleSpeakAction(lang,false));return}
+ if(needCode){showAccess('Enter your access code to continue.','',()=>handleSpeakAction(lang,false));return}
  if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
  try{
   if(!transcribedOut){
@@ -606,8 +606,8 @@ function handleSampleFallback(msg,lang,needCode){
   'saturday at 10 am':{idx:3,te:notes[3][11],hi:notes[3][4],en:notes[3][2]}
  })[clean]
  if(!row&&!sample?.[lang]){
-  if(needCode){showAccess('Enter your demo access code to translate custom messages.','',()=>$('make').click());return}
-  $('note').textContent='Custom messages need a live Sarvam API connection. Pick an example below to preview.'
+  if(needCode){showAccess('Enter your access code to continue.','',()=>$('make').click());return}
+  $('note').textContent='Live connection required.'
   return
  }
  const translated=sample?.[lang]||row[langIndex[lang]]
@@ -615,7 +615,7 @@ function handleSampleFallback(msg,lang,needCode){
  const hasMp3=voiceMode()!=='text'&&sampleIdx>=0&&['te','hi','en'].includes(lang)
  if(live&&needCode&&voiceMode()!=='text'&&!hasMp3){
   showTranslation(translated,lang,langName(lang))
-  showAccess('Enter your demo access code to generate live '+langName(lang)+' audio.','',()=>$('make').click())
+  showAccess('Enter your access code to continue.','',()=>$('make').click())
   return
  }
  showTranslation(translated,lang,langName(lang))
@@ -641,7 +641,7 @@ $('make').onclick=async()=>{
  if(mode==='speak'&&(recordedWav||!msg)){await handleSpeakAction(lang,needCode);return}
  if(!msg){
   if(mode==='speak'){startStt();return}
-  if(needCode){showAccess('Write your message and enter your demo access code to get started.', '', ()=>{if($('msg').value.trim())$('make').click();else $('msg').focus()});return}
+  if(needCode){showAccess('Enter your access code to continue.','',()=>{if($('msg').value.trim())$('make').click();else $('msg').focus()});return}
   $('msg').focus();$('note').textContent='Write your message first.'
   return
  }
@@ -711,7 +711,7 @@ $('sttAgain').onclick=()=>{
 async function startStt(){
  if(sttRecording){stopStt();return}
  if(live&&locked&&!$('pass').value.trim()){
-  showAccess('Enter your demo access code to record live speech and translate it across 23 languages.','',()=>startStt())
+  showAccess('Enter your access code to continue.','',()=>startStt())
   return
  }
  $('note').textContent=''

@@ -3,7 +3,7 @@ const accessHdr=()=>locked?{'x-suno-code':$('pass').value.trim()}:{}
 
 function showSuiteAccess(reason,err='',resume=null){
  if(resume!==null)pendingFn=resume
- $('accessMsg').textContent=reason||'Enter your demo access code to run Sarvam AI Suite tools.'
+ $('accessMsg').textContent=reason||'Enter your access code to continue.'
  $('accessErr').textContent=err||''
  $('accessErr').hidden=!err
  $('access').showModal?.()
@@ -24,7 +24,7 @@ $('togglePass').onclick=()=>{
  $('pass').focus()
 }
 function commitAccess(){
- if(!$('pass').value.trim()){$('accessErr').textContent='Please enter your demo access code.';$('accessErr').hidden=false;$('pass').focus();return}
+ if(!$('pass').value.trim()){$('accessErr').textContent='Please enter an access code.';$('accessErr').hidden=false;$('pass').focus();return}
  const fn=pendingFn;pendingFn=null;hideSuiteAccess()
  if(typeof fn==='function')fn()
 }
@@ -54,7 +54,7 @@ else if(tabParam==='agent')openTab('tabAgent')
 async function apiJson(url,init,retry){
  const r=await fetch(url,{...init,headers:{...(init?.headers||{}),...accessHdr()}})
  const v=await r.json()
- if(r.status===401){$('pass').value='';showSuiteAccess('Enter your demo access code to continue.','That access code did not match.',retry);return null}
+ if(r.status===401){$('pass').value='';showSuiteAccess('Enter your access code to continue.','Invalid access code.',retry);return null}
  if(!r.ok)throw Error(v.error||'Request failed.')
  return v
 }
@@ -99,7 +99,7 @@ $('docAiGo').onclick=async()=>{
   $('docAiStatus').textContent='Sample preview ready. Connect a Sarvam API key for live Document AI parsing.'
   return
  }
- if(requireUnlocked('Enter your demo access code to parse documents with Sarvam Document AI.',()=>$('docAiGo').click()))return
+ if(requireUnlocked('Enter your access code to continue.',()=>$('docAiGo').click()))return
  $('docAiGo').disabled=true
  $('docAiOut').hidden=true
  $('docAiPlayer').hidden=true
@@ -156,7 +156,7 @@ $('docTrGo').onclick=async()=>{
  const file=$('docTrFile').files[0]||sampleTxtFile
  if(!file){$('docTrStatus').textContent='Choose a PDF, DOCX, or TXT file first.';return}
  if(!live){$('docTrStatus').textContent='Connect a Sarvam API key to translate full documents.';return}
- if(requireUnlocked('Enter your demo access code to run Sarvam Document Translation.',()=>$('docTrGo').click()))return
+ if(requireUnlocked('Enter your access code to continue.',()=>$('docTrGo').click()))return
  $('docTrGo').disabled=true;$('docTrOut').hidden=true
  $('docTrStatus').textContent='Starting document translation…'
  try{
@@ -184,7 +184,7 @@ $('dubGo').onclick=async()=>{
  const file=$('dubFile').files[0]
  if(!file){$('dubStatus').textContent='Choose an MP4, WebM, MOV, MP3, or WAV clip up to 3.5 MB.';return}
  if(!live){$('dubStatus').textContent='Connect a Sarvam API key to dub videos.';return}
- if(requireUnlocked('Enter your demo access code to run Sarvam Dubbing.',()=>$('dubGo').click()))return
+ if(requireUnlocked('Enter your access code to continue.',()=>$('dubGo').click()))return
  $('dubGo').disabled=true;$('dubOut').hidden=true;$('dubProg').hidden=false;$('dubProg').value=5
  $('dubStatus').textContent='Uploading media to Sarvam Dubbing…'
  try{
@@ -237,7 +237,7 @@ async function askAgent({wav=null,text=''}){
   $('agentStatus').textContent='Connect a Sarvam API key for live Voice Agent audio.'
   return
  }
- if(requireUnlocked('Enter your demo access code to talk to Suno Voice Agent.',()=>askAgent({wav,text})))return
+ if(requireUnlocked('Enter your access code to continue.',()=>askAgent({wav,text})))return
  $('agentSend').disabled=true;$('agentMic').disabled=true
  $('agentStatus').textContent='Listening & thinking…'
  try{
@@ -268,7 +268,7 @@ $('agentText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('agentSend
 document.querySelectorAll('.agent-prompts button').forEach(b=>b.onclick=()=>askAgent({text:b.dataset.q}))
 $('agentMic').onclick=async()=>{
  if(agentRec){clearInterval(agentTimer);agentRec=false;$('agentMic').textContent='Talk (15s)';if(agentMedia?.state==='recording')agentMedia.stop();return}
- if(requireUnlocked('Enter your demo access code to talk to Suno Voice Agent.',()=>$('agentMic').click()))return
+ if(requireUnlocked('Enter your access code to continue.',()=>$('agentMic').click()))return
  let stream
  try{
   stream=await openMic(()=>{$('agentStatus').textContent='Allow microphone access to talk.'})
