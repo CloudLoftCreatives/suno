@@ -17,34 +17,40 @@ function choose(){
 }
 $('copyText').onclick=async()=>{try{await navigator.clipboard.writeText($('spoken').textContent);$('copyText').textContent='Copied ✓';setTimeout(()=>{$('copyText').textContent='Copy'},2000);$('note').textContent='Copied.'}catch{$('note').textContent='Select the translation above to copy.'}}
 
-const threadUrls=[]
+const threadUrls=[],turns=[]
 function addTurn(kind,sourceText,targetText,pipeline,audioBlob){
  if(typeof document.createElement!=='function'||typeof $('threadList')?.append!=='function')return
- const item=document.createElement('div')
- item.className='turn '+kind
- const meta=document.createElement('small')
- meta.textContent=(kind==='voice-in'?'Voice -> Text':'Text -> Voice')+(pipeline?' · Sarvam: '+pipeline:'')
- const src=document.createElement('p')
- src.className='turn-src';src.dir='auto';src.textContent=sourceText
- const dst=document.createElement('p')
- dst.className='turn-dst';dst.dir='auto';dst.textContent=targetText
- item.append(meta,src,dst)
- if(audioBlob){
-  const u=URL.createObjectURL(audioBlob);threadUrls.push(u)
-  const au=document.createElement('audio');au.controls=true;au.src=u
-  item.append(au)
+ const sig=kind+'|'+sourceText+'|'+targetText
+ if(turns[0]?.sig===sig)return
+ turns.unshift({kind,sourceText,targetText,pipeline,audioBlob,sig})
+ if(turns.length<2){$('thread').hidden=true;return}
+ $('threadList').textContent=''
+ for(const t of turns.slice(0,10)){
+  const item=document.createElement('div')
+  item.className='turn '+t.kind
+  const meta=document.createElement('small')
+  meta.textContent=(t.kind==='voice-in'?'Voice -> Text':'Text -> Voice')+(t.pipeline?' · '+t.pipeline:'')
+  const dst=document.createElement('p')
+  dst.className='turn-dst';dst.dir='auto';dst.textContent=t.targetText
+  item.append(meta,dst)
+  if(t.audioBlob){
+   const u=URL.createObjectURL(t.audioBlob);threadUrls.push(u)
+   const au=document.createElement('audio');au.controls=true;au.src=u
+   item.append(au)
+  }
+  $('threadList').append(item)
  }
- $('threadList').prepend(item)
  $('thread').hidden=false
 }
 $('clearThread').onclick=()=>{
  while(threadUrls.length)URL.revokeObjectURL(threadUrls.pop())
+ turns.length=0
  $('threadList').textContent=''
  $('thread').hidden=true
 }
-function showTranslation(text,lang,label='Ready to share',pipeline=''){
+function showTranslation(text,lang,label='Translation',pipeline=''){
  $('resultLabel').textContent=label
- if(pipeline){$('pipelineTag').textContent='Sarvam: '+pipeline;$('pipelineTag').hidden=false}
+ if(pipeline){$('pipelineTag').textContent=pipeline;$('pipelineTag').hidden=false}
  else{$('pipelineTag').textContent='';$('pipelineTag').hidden=true}
  $('spoken').textContent=text
  $('spoken').lang=lang==='od'?'or':lang
@@ -108,12 +114,12 @@ $('make').onclick=async()=>{
   const translated=sample?.[lang]||row[langIndex[lang]]
   const sampleIdx=idx>=0?idx:sample?.idx
   const hasMp3=$('voice').selectedIndex!==2&&sampleIdx>=0&&['te','hi','en'].includes(lang)
-  const pipe=hasMp3?'Sarvam sample · sarvam-translate:v1 -> bulbul:v3':''
-  showTranslation(translated,lang,'Instant demo preview',pipe)
+  const pipe=hasMp3?'sarvam-translate:v1 · bulbul:v3':''
+  showTranslation(translated,lang,'Sample preview',pipe)
   if(hasMp3){
    const url='/samples/'+sampleIdx+'-'+lang+'.mp3'
    $('audio').src=$('save').href=url;$('audio').playbackRate=Number($('rate').value)
-   $('player').hidden=false;$('shareTip').hidden=false;$('share').hidden=false
+   $('player').hidden=false;$('shareTip').hidden=true;$('share').hidden=false
    $('audio').play?.()?.catch(()=>{})
    $('share').onclick=async()=>{
     try{
@@ -122,13 +128,13 @@ $('make').onclick=async()=>{
      if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Suno AI voice message'});return}
     }catch(e){if(e.name==='AbortError')return}
     $('save').click()
-    $('note').textContent='MP3 downloaded. Attach suno-ai-voice.mp3 in your WhatsApp chat.'
+    $('note').textContent='MP3 downloaded. Attach it in WhatsApp.'
    }
-   addTurn('text-out',msg,translated,'sarvam-translate:v1 -> bulbul:v3 (sample)')
-   $('note').textContent=needCode?'Playing sample · Enter demo code above for custom text, voice-to-text & cloning.':'Playing sample.'
+   addTurn('text-out',msg,translated,'bulbul:v3 sample')
+   $('note').textContent=needCode?'Sample audio · Enter demo code for custom text or voice.':'Sample audio.'
   }else{
-   addTurn('text-out',msg,translated,'built-in translation')
-   $('note').textContent=needCode?'Preview ready · Switch to Telugu, Hindi, or English for sample MP3, or enter demo code for live AI.':'Preview ready.'
+   addTurn('text-out',msg,translated,'preview')
+   $('note').textContent=needCode?'Preview · Select Telugu, Hindi, or English for sample MP3, or enter demo code.':'Preview ready.'
   }
   return
  }
@@ -150,18 +156,18 @@ $('make').onclick=async()=>{
  mp3=URL.createObjectURL(file)
  $('audio').src=$('save').href=mp3;$('audio').playbackRate=Number($('rate').value)
  const pipe=r.headers?.get('x-suno-pipeline')||''
- showTranslation(v.translated,lang,'Ready to share',pipe);$('player').hidden=false;$('audio').play().catch(()=>{})
+ showTranslation(v.translated,lang,'Translation',pipe);$('player').hidden=false;$('audio').play?.()?.catch(()=>{})
  addTurn('text-out',msg,v.translated,pipe,file)
- $('shareTip').hidden=false;$('share').hidden=false
+ $('shareTip').hidden=true;$('share').hidden=false
  $('share').onclick=async()=>{
   if(navigator.canShare?.({files:[file]})){
    try{await navigator.share({files:[file],title:'Suno AI voice message'});return}
    catch(e){if(e.name==='AbortError')return}
   }
   $('save').click()
-  $('note').textContent='MP3 downloaded. Attach suno-ai-voice.mp3 in your WhatsApp chat (direct file push to WhatsApp requires a mobile share sheet or WhatsApp Business API).'
+  $('note').textContent='MP3 downloaded. Attach it in WhatsApp.'
  }
- $('note').textContent='AI voice ready · Check names and numbers, then share to WhatsApp or download MP3.'
+ $('note').textContent='AI voice ready.'
  }catch(e){if(seq===epoch)$('note').textContent=e.message}finally{if(seq===epoch){$('make').disabled=false;$('cancel').hidden=true}}
 }
 $('rate').onchange=()=>$('audio').playbackRate=Number($('rate').value)
