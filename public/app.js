@@ -1,4 +1,4 @@
-let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttRecording=false,pendingAction=null
+let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttPending=null,sttRecording=false,pendingAction=null
 /** Open the Apple-style access code dialog and remember the action to resume. */
 function showAccess(reason,error='',resume=null){
  if(resume!==null)pendingAction=resume
@@ -639,7 +639,7 @@ function attachShare(audioSource){
 async function postApi(endpoint,body,signal,retryFn){
  const r=await fetch(endpoint,{method:'POST',headers:locked?{'x-suno-code':$('pass').value.trim()}:{},body,signal})
  const v=await r.json()
- if(r.status===401){$('pass').value='';showAccess('Enter your access code to continue.','Invalid access code. Please try again.',retryFn)}
+ if(r.status===401){$('pass').value='';showAccess('Enter your access code to continue.','Invalid access code. Please try again.',retryFn);throw Object.assign(Error(v.error||'Enter access code.'),{accessPrompt:true})}
  if(!r.ok)throw Error(v.error||'Please try again.')
  hideAccess()
  return v
@@ -684,7 +684,10 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
   $('note').textContent=langName(lang)+' audio ready.'
  }catch(e){
   jobs.delete(id);renderJobs()
-  if(e.name!=='AbortError')$('note').textContent=e.message
+  if(e.name!=='AbortError'){
+   $('note').textContent=e.message
+   if(!e.accessPrompt)setGoPrompt(e.message)
+  }
  }
 }
 
@@ -715,8 +718,13 @@ async function handleSpeakGo(){
  setGoPrompt('')
  if(needCode){showAccess('Enter your access code to continue.','',()=>handleSpeakGo());return}
  if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
+ const btn=$('makeSpeak')
+ btn.setAttribute('aria-busy','true')
+ btn.textContent=voiceMode()==='text'?'Translating…':'Creating audio…'
  try{
+  if(sttPending)await sttPending
   if(!transcribedOut){
+   $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
    const v=await transcribeWav(recordedWav)
    if(voiceMode()!=='text')await generateSpeechFor(v.translated,lang,'ready')
    else $('note').textContent=langName(lang)+' ready.'
@@ -729,7 +737,13 @@ async function handleSpeakGo(){
   }else{
    await generateSpeechFor(transcribedOut.transcript,lang)
   }
- }catch(e){$('note').textContent=e.message}
+ }catch(e){
+  $('note').textContent=e.message
+  if(!e.accessPrompt)setGoPrompt(e.message)
+ }finally{
+  btn.removeAttribute('aria-busy')
+  syncActionLabels()
+ }
 }
 
 /** Handle primary Translate / Create audio action for Text mode only. */
@@ -809,7 +823,7 @@ function stopStt(){
 }
 $('sttBtn').onclick=()=>{if(sttRecording)stopStt();else startStt()}
 $('sttAgain').onclick=()=>{
- recordedWav=null;transcribedOut=null
+ recordedWav=null;transcribedOut=null;sttPending=null
  if(sttUrl)URL.revokeObjectURL(sttUrl);sttUrl=null
  $('sttPreview').pause();$('sttPreview').removeAttribute('src');$('sttPreview').hidden=true
  $('liveCaption').textContent='';$('liveCaption').hidden=true
@@ -844,13 +858,18 @@ async function startStt(){
     if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
     if(locked&&!$('pass').value.trim()){$('note').textContent='Recording ready. Tap '+makeLabel().replace(' ▶','')+' to continue.';return}
     $('note').textContent=voiceMode()==='text'?'Understanding your voice…':'Understanding your voice and preparing audio…'
-    const v=await transcribeWav(wav)
+    sttPending=transcribeWav(wav)
+    const v=await sttPending
+    sttPending=null
     if(voiceMode()!=='text')await generateSpeechFor(v.translated,$('lang').value,'ready')
     else $('note').textContent=langName($('lang').value)+' ready.'
    }catch(e){
+    sttPending=null
     syncSpeakReady()
     $('speakBox').hidden=mode!=='speak'
-    $('note').textContent=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
+    const em=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
+    $('note').textContent=em
+    if(!e.accessPrompt&&recordedWav)setGoPrompt(em)
    }
   }
   sttRecording=true

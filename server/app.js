@@ -108,13 +108,14 @@ async function putSigned(url,file,blobHeader=false){
 }
 async function runSpeechRecognition(key,clip,language,useDictate=false){
  if(useDictate){
-  const fd=new FormData()
-  fd.set('file',clip,'voice.wav')
-  fd.set('mode','codemix')
-  fd.set('style','clean')
-  const dic=await sarvam(key,'v2/dictate',fd)
-  const txt=(dic.text||dic.transcript||'').trim()
-  if(txt)return {transcript:txt,detected:dic.language_code||'unknown',engine:'dictate-v1'}
+  try{
+   const fd=new FormData()
+   fd.set('file',clip,'voice.wav')
+   fd.set('mode','codemix')
+   const dic=await sarvam(key,'v2/dictate',fd)
+   const txt=(dic.text||dic.transcript||'').trim()
+   if(txt)return {transcript:txt,detected:dic.language_code||'unknown',engine:'dictate-v1'}
+  }catch{}
  }
  const data=new FormData()
  data.set('file',clip,'voice.wav')
@@ -138,7 +139,7 @@ async function transcribe(req,key,db){
  const srcLang=detected.split('-')[0]
  const pipe=[engine]
  let translated=transcript
- if(language!=='en'&&detected!==language+'-IN'){
+ if(engine!=='saaras:v4 (translate)'&&detected!==language+'-IN'){
   if(Object.hasOwn(languages,srcLang)){
    pipe.push('sarvam-translate:v1')
    translated=(await sarvam(key,'translate',{input:transcript,source_language_code:detected,target_language_code:language+'-IN',model:'sarvam-translate:v1',mode:'formal'})).translated_text
