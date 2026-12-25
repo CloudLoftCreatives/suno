@@ -456,4 +456,15 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .out-tab .ico{width:16px;height:16px;flex:none}
 .out-tab.chosen{background:#ffffff;color:#1d3573;font-weight:600;box-shadow:0 2px 6px rgba(25,31,52,.1)}
 .out-tab:disabled{opacity:.42;cursor:not-allowed}
-@media(max-width:640px){.out-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.out-tab{width:100%}}
+.speak-box{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:176px;margin-bottom:18px}
+#typeBox{min-height:176px;margin-bottom:18px;display:flex;flex-direction:column;justify-content:space-between}
+#typeBox textarea{flex:1;min-height:76px;margin:0 0 10px!important}
+#typeBox textarea+.line,.quick .sheet #typeBox textarea+.line{margin:0!important}
+@media(min-width:761px){
+ body:not(.large) .settings{display:grid;grid-template-columns:auto minmax(0,1.35fr) minmax(0,1fr) auto;gap:18px;align-items:end}
+ body:not(.large) .settings .out-pick{grid-column:1}
+ body:not(.large) .settings .lang-pick{grid-column:2}
+ body:not(.large) .settings #voiceWrap{grid-column:3}
+ body:not(.large) .settings #make{grid-column:4}
+}
+@media(max-width:640px){.out-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.out-tab{width:100%}.speak-box,#typeBox{min-height:212px}}

@@ -95,7 +95,7 @@ function choose(){
  refresh(true)
 }
 function syncBelowCompose(){
- $('belowCompose').hidden=mode!=='type'
+ $('belowCompose').hidden=false
 }
 function setMode(next){
  mode=next==='speak'?'speak':'type'
