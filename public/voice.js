@@ -3,14 +3,31 @@ const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
 if(typeof applyI18n==='function')applyI18n()
 function stop(){$('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);if(media?.state==='recording')media.stop();media?.stream.getTracks().forEach(t=>t.stop())}
-$('consent').onchange=()=>{$('loadVoice').disabled=$('record').disabled=!$('consent').checked;if($('consent').checked)$('recStatus').textContent='Ready. Tap Record 12 seconds (or load a saved profile).';else{$('remove').click();$('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'}}
+$('consent').onchange=()=>{
+ $('record').disabled=!$('consent').checked
+ if($('consent').checked){
+  $('recStatus').textContent=clip?'Saved voice ready. Press play above or tap Use voice.':'Ready. Tap Record 12 seconds.'
+ }else{
+  $('remove').click()
+  $('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'
+ }
+}
 if(!$('consent').checked)$('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'
-function resetClip(){if($('persistRow'))$('persistRow').hidden=true;if(take)URL.revokeObjectURL(take);take=null;clip=null;$('sample').removeAttribute('src');$('sample').hidden=$('use').hidden=$('remove').hidden=true;if(!standalone)choose()}
-$('remove').onclick=()=>{stop();resetClip();$('recStatus').textContent='Recording removed.'}
+function resetClip(){
+ if($('persistRow'))$('persistRow').hidden=true
+ if(take)URL.revokeObjectURL(take)
+ take=null;clip=null
+ $('sample').pause();$('sample').removeAttribute('src')
+ $('sample').hidden=$('use').hidden=$('remove').hidden=true
+ $('record').hidden=false
+ $('record').disabled=!$('consent').checked
+ if(!standalone)choose()
+}
+$('remove').onclick=()=>{stop();resetClip();$('recStatus').textContent='Ready. Tap Record 12 seconds.'}
 $('use').onclick=async()=>{
  if(!clip||!$('consent').checked)return
- const name=$('voiceName')?.value.trim()||'me'
- try{await voiceStore('save',clip,name);storePref('voice','1')}catch{}
+ const name=$('voiceName')?.value.trim()||$('savedSelect')?.value||'me'
+ try{await voiceStore('save',clip,name);storePref('voice-key',name);storePref('voice','1')}catch{}
  if(standalone){
   location.assign('/playground?voice=saved')
   return
@@ -76,19 +93,28 @@ $('record').onclick=async()=>{
  media.onstop=async()=>{try{if(left>0){$('recStatus').textContent='Recording cancelled.';return}
  let wav=await toWav(new Blob(parts));if(!$('consent').checked||!active())return
  activateClip(wav)
- $('recStatus').textContent='Ready · Preview your voice and tap Use voice.'}catch{$('recStatus').textContent='Could not read the recording. Please try again.'}finally{$('record').disabled=!$('consent').checked;$('consent').disabled=false}}
+ $('recStatus').textContent='Ready · Preview your voice above and tap Use voice.'}catch{$('recStatus').textContent='Could not read the recording. Speak steadily for all 12 seconds.'}finally{$('record').disabled=!$('consent').checked;$('consent').disabled=false}}
  $('endTake').hidden=false;$('elapsed').value=0;$('elapsed').hidden=false;media.start();$('consent').disabled=true;$('recStatus').textContent='Recording · 12s'
  timer=setInterval(()=>{$('recStatus').textContent='Recording · '+(--left)+'s';$('elapsed').value=12-left;if(!left)stop()},1000)
  }catch{stop();stream?.getTracks().forEach(t=>t.stop());$('record').disabled=false;$('recStatus').textContent='Microphone unavailable. Allow access in a supported browser and try again.'}
 }
 function activateClip(blob){
- resetClip()
+ if(take)URL.revokeObjectURL(take)
  clip=blob
  take=URL.createObjectURL(clip)
  $('sample').src=take
+ $('sample').load?.()
  for(const id of ['sample','remove','use','persistRow'])if($(id))$(id).hidden=false
+ $('record').hidden=true
 }
-function voiceStore(action,blob,name='me'){
+function toBlob(val){
+ if(val instanceof Blob)return val
+ if(val?.bytes)return new Blob([val.bytes],{type:val.type||'audio/wav'})
+ if(val instanceof ArrayBuffer||ArrayBuffer.isView(val))return new Blob([val],{type:'audio/wav'})
+ return null
+}
+async function voiceStore(action,blob,name='me'){
+ const payload=action==='save'&&blob?{bytes:await blob.arrayBuffer(),type:blob.type||'audio/wav'}:null
  return new Promise((resolve,reject)=>{
   const open=indexedDB.open('suno-private-voice',1)
   open.onupgradeneeded=()=>open.result.createObjectStore('samples')
@@ -98,55 +124,49 @@ function voiceStore(action,blob,name='me'){
    const table=tx.objectStore('samples')
    if(action==='list'){
     const keysReq=table.getAllKeys(),valsReq=table.getAll()
-    tx.oncomplete=()=>{db.close();resolve(keysReq.result.map((k,i)=>({key:String(k),label:k==='me'?'My voice':String(k),blob:valsReq.result[i]})))}
+    tx.oncomplete=()=>{db.close();resolve(keysReq.result.map((k,i)=>({key:String(k),label:k==='me'?'My voice':String(k),blob:toBlob(valsReq.result[i])})).filter(x=>x.blob))}
     tx.onabort=()=>{db.close();reject(tx.error)}
     return
    }
-   const request=action==='save'?table.put(blob,name):action==='delete'?table.delete(name):table.get(name)
+   const request=action==='save'?table.put(payload,name):action==='delete'?table.delete(name):table.get(name)
    tx.oncomplete=()=>{db.close();resolve(request.result)}
    tx.onabort=()=>{db.close();reject(tx.error)}
   }
  })
 }
-let savedList=[],storedClip,savedURL
-function selectSaved(key){
+let savedList=[]
+function selectSaved(key,announce=false){
  const entry=savedList.find(x=>x.key===key)||savedList[0]
- if(savedURL)URL.revokeObjectURL(savedURL)
- storedClip=entry?.blob||null
- $('stored').hidden=!storedClip
- $('savedAudio').removeAttribute('src')
- if(storedClip)$('savedAudio').src=savedURL=URL.createObjectURL(storedClip)
+ $('stored').hidden=!savedList.length
+ if(!entry){resetClip();return}
+ storePref('voice-key',entry.key)
+ $('consent').checked=true
+ activateClip(entry.blob)
+ if(!standalone){choose();if(getPref('voice')==='1'){$('voice').selectedIndex=1;refresh()}}
+ if(announce)$('recStatus').textContent='Loaded "'+(entry.label)+'". Press play above to listen.'
 }
 function displaySaved(list,prefer){
  savedList=Array.isArray(list)?list:[]
  const sel=$('savedSelect')
+ const target=prefer||getPref('voice-key')||'me'
  if(sel&&typeof document.createElement==='function'){
   sel.textContent=''
   for(const item of savedList){
    const o=document.createElement('option');o.value=item.key;o.textContent=item.label;sel.append(o)
   }
-  if(prefer&&savedList.some(x=>x.key===prefer))sel.value=prefer
+  if(savedList.some(x=>x.key===target))sel.value=target
+  else if(savedList[0])sel.value=savedList[0].key
  }
  selectSaved(sel?.value)
 }
-if($('savedSelect'))$('savedSelect').onchange=()=>selectSaved($('savedSelect').value)
+if($('savedSelect'))$('savedSelect').onchange=()=>selectSaved($('savedSelect').value,true)
 const failed=()=>{$('recStatus').textContent='Device storage unavailable. Check browser permissions.'}
 voiceStore('list').then(list=>{
  displaySaved(list)
- const saved=(list.find(x=>x.key==='me')||list[0])?.blob
- if(saved){
-  $('consent').checked=true
-  $('loadVoice').disabled=$('record').disabled=false
-  activateClip(saved)
-  if(!standalone){
-   choose()
-   if(getPref('voice')==='1'){$('voice').selectedIndex=1;refresh()}
-  }
-  $('recStatus').textContent='Saved voice ready.'
- }
+ if(list.length)$('recStatus').textContent='Saved voice ready. Press play above to listen.'
  if(!standalone&&params.get('voice')==='saved'){
   if(langIndex[$('lang').value]>12){$('lang').value='te';choose()}
-  if(!saved)$('modal').showModal()
+  if(!list.length)$('modal').showModal()
   history.replaceState(null,'','/playground')
  }
 }).catch(failed)
@@ -155,16 +175,12 @@ $('persist').onclick=async()=>{
  const blob=clip,raw=$('voiceName')?.value.trim(),key=raw||'me'
  try{
   await voiceStore('save',blob,key)
+  storePref('voice-key',key)
   const list=await voiceStore('list')
   displaySaved(list,key)
+  $('voiceName').value=''
   $('recStatus').textContent='Saved profile "'+(key==='me'?'My voice':key)+'" in this browser.'
  }catch{failed()}
-}
-$('loadVoice').onclick=()=>{
- if(!storedClip||!$('consent').checked||media?.state==='recording')return
- const label=$('savedSelect')?.selectedOptions?.[0]?.textContent||'Saved voice'
- activateClip(storedClip)
- $('recStatus').textContent=standalone?label+' loaded.':label+' loaded. Tap Use voice.'
 }
 $('forget').onclick=async()=>{
  const key=$('savedSelect')?.value||'me'
@@ -172,8 +188,7 @@ $('forget').onclick=async()=>{
   await voiceStore('delete',null,key)
   const list=await voiceStore('list')
   displaySaved(list)
-  resetClip()
   $('recStatus').textContent='Saved profile removed from this browser.'
  }catch{failed()}
 }
-$('modal').addEventListener('close',()=>{$('sample').pause();$('savedAudio').pause()})
+$('modal').addEventListener('close',()=>{$('sample').pause()})
