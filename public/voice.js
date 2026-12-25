@@ -90,10 +90,10 @@ function showPrompt(lang){
  }
  if($('promptLang')){$('promptLang').value=cur[0];if(typeof syncSunoSelect==='function')syncSunoSelect($('promptLang'))}
 }
-if($('shufflePrompt'))$('shufflePrompt').onclick=()=>{promptIdx=(promptIdx+1)%prompts.length;showPrompt();if(standalone)storePref('lang',prompts[promptIdx][0])}
-if($('promptLang'))$('promptLang').onchange=()=>{const l=$('promptLang').value;showPrompt(l);if(standalone)storePref('lang',l)}
+if($('shufflePrompt'))$('shufflePrompt').onclick=()=>{promptIdx=(promptIdx+1)%prompts.length;showPrompt();storePref('lang-voice',prompts[promptIdx][0])}
+if($('promptLang'))$('promptLang').onchange=()=>{const l=$('promptLang').value;showPrompt(l);storePref('lang-voice',l)}
 const prefLang=typeof getUiLang==='function'?getUiLang():'en'
-showPrompt(standalone?(getPref('lang')||prefLang):($('lang')?.value||prefLang))
+showPrompt(getPref('lang-voice')||prefLang)
 
 $('record').onclick=async()=>{
  $('record').disabled=true

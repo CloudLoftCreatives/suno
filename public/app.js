@@ -16,8 +16,16 @@ function hideAccess(){
 }
 const langIndex={"bn": 1, "en": 2, "gu": 3, "hi": 4, "kn": 5, "ml": 6, "mr": 7, "od": 8, "pa": 9, "ta": 10, "te": 11, "as": 12, "brx": 13, "doi": 14, "ks": 15, "kok": 16, "mai": 17, "mni": 18, "ne": 19, "sa": 20, "sat": 21, "sd": 22, "ur": 23}
 const say=k=>typeof tr==='function'?tr(k):''
-const requested=params.get('lang')||getPref('lang')
-$('lang').value=Object.hasOwn(langIndex,requested)?requested:'te'
+const langKeyFor=(m=mode)=>m==='speak'?'lang-speak':'lang-type'
+const audioLangKeyFor=(m=mode)=>m==='speak'?'lang-speak-audio':'lang-type-audio'
+function savedLangFor(m=mode){
+ const picked=getPref(langKeyFor(m))||(m==='speak'?getPref('lang'):null)
+ return Object.hasOwn(langIndex,picked)?picked:'te'
+}
+const paramLang=params.get('lang')
+let modeLangOverride=Object.hasOwn(langIndex,paramLang)?paramLang:null
+const requested=modeLangOverride||savedLangFor(mode)
+$('lang').value=requested
 
 function langName(code){
  const opt=[...($('lang')?.options||[])].find(o=>o.value===code)
@@ -113,9 +121,9 @@ $('outAudio').onclick=()=>{
  }
  const maxAudio=clip?12:11
  if(langIndex[$('lang').value]>maxAudio){
-  const prevAudio=getPref('lang-audio')
+  const prevAudio=getPref(audioLangKeyFor())
   $('lang').value=(prevAudio&&langIndex[prevAudio]<=maxAudio)?prevAudio:'te'
-  storePref('lang',$('lang').value)
+  storePref(langKeyFor(),$('lang').value)
  }
  storePref('voice',voiceMode())
  refresh(true)
@@ -147,7 +155,16 @@ function setMode(next){
  $('typeBox').hidden=mode!=='type'
  $('makeSpeak').hidden=mode!=='speak'
  $('make').hidden=mode!=='type'
- if(changed)setGoPrompt('')
+ if(changed){
+  setGoPrompt('')
+  if(modeLangOverride){
+   $('lang').value=modeLangOverride
+   storePref(langKeyFor(mode),modeLangOverride)
+   modeLangOverride=null
+  }else{
+   $('lang').value=savedLangFor(mode)
+  }
+ }
  if(resultMode&&resultMode!==mode){
   $('result').hidden=$('player').hidden=$('shareTip').hidden=true
   $('audio').pause();$('audio').removeAttribute('src')
@@ -574,7 +591,10 @@ if(typeof applyI18n==='function')applyI18n()
 const hash=new URLSearchParams(location.hash.slice(1))
 const fromWidget=hash.get('text')
 if(fromWidget){setMode('type');input(fromWidget);history.replaceState(null,'',location.pathname+location.search)}
-else{setMode('speak');input('')}
+else{
+ if(modeLangOverride){storePref(langKeyFor('speak'),modeLangOverride);modeLangOverride=null}
+ setMode('speak');input('')
+}
 
 fetch('/api/status').then(r=>r.json()).then(v=>{
  locked=Boolean(v.locked);live=Boolean(v.live)
@@ -621,8 +641,8 @@ const onTextChange=()=>refresh()
 $('msg').oninput=onTextChange
 $('msg').onchange=onTextChange
 $('lang').onchange=()=>{
- storePref('lang',$('lang').value)
- if(langIndex[$('lang').value]<=11)storePref('lang-audio',$('lang').value)
+ storePref(langKeyFor(),$('lang').value)
+ if(langIndex[$('lang').value]<=11)storePref(audioLangKeyFor(),$('lang').value)
  choose()
 }
 $('clear').onclick=()=>{
