@@ -408,3 +408,8 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .wa-msg.has-btn{padding-bottom:0}
 .wa-action{margin:6px -12px 0;padding:8px 12px;border-top:1px solid #e9edef;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;color:#027eb5}
 .wa-action svg{width:13px;height:13px}
+
+.wa-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wa-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.wa-tag.upcoming{background:#fff3e6;color:#9a4d09;border:1px solid #f4d3b0}
+.wa-tag.live{background:#e7f6ee;color:#146b3c;border:1px solid #bfe6d0}
