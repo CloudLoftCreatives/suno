@@ -389,7 +389,13 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
   const v=await postApi('/api/speak',data,ctrl.signal)
   if(!jobs.has(id))return
   jobs.delete(id);renderJobs()
-  if(!v.audio){showTranslation(v.translated,lang,langName(lang));addTurn('text-out',lang,v.translated);$('note').textContent=langName(lang)+' ready.';return}
+  if(!v.audio){
+   $('player').hidden=true
+   showTranslation(v.translated,lang,langName(lang))
+   addTurn('text-out',lang,v.translated)
+   $('note').textContent=langName(lang)+' ready.'
+   return
+  }
   const file=new File([Uint8Array.from(atob(v.audio),a=>a.charCodeAt(0))],'suno-ai-voice.mp3',{type:'audio/mpeg'})
   if(mp3)URL.revokeObjectURL(mp3)
   mp3=URL.createObjectURL(file)
@@ -473,6 +479,7 @@ function handleSampleFallback(msg,lang,needCode){
   addTurn('text-out',lang,translated,null,url)
   $('note').textContent='Audio ready. Tap Share audio to share anywhere.'
  }else{
+  $('player').hidden=true
   addTurn('text-out',lang,translated)
   $('note').textContent='Translation ready.'
  }
@@ -485,7 +492,7 @@ $('make').onclick=async()=>{
  if(mode==='speak'&&(recordedWav||!msg)){await handleSpeakAction(lang,needCode);return}
  if(!msg){
   if(mode==='speak'){startStt();return}
-  if(needCode){showAccess('Write a message below and enter your demo access code above (or pick an example).');$('msg').focus();return}
+  if(needCode){showAccess('Enter your demo access code above, then write a message below (or pick an example).');return}
   $('msg').focus();$('note').textContent='Write your message first.'
   return
  }
@@ -554,7 +561,10 @@ $('sttAgain').onclick=()=>{
 }
 async function startStt(){
  if(sttRecording){stopStt();return}
- if(live&&locked&&!$('pass').value.trim()){showAccess('Paste your demo access code above, then tap Record your message.');return}
+ if(live&&locked&&!$('pass').value.trim()){
+  showAccess(voiceMode()==='text'?'Paste your demo access code above, then tap Record your message to translate it to text.':'Paste your demo access code above, then tap Record your message.')
+  return
+ }
  $('note').textContent=''
  let stream
  try{
