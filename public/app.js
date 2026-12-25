@@ -577,8 +577,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
 
 async function transcribeWav(wav){
  const outLang=$('lang').value
- const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang)
- if($('dictateToggle')?.checked)fd.set('dictate','yes')
+ const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang);fd.set('dictate','yes')
  const v=await postApi('/api/transcribe',fd,undefined,()=>transcribeWav(wav))
  transcribedOut={lang:outLang,transcript:v.transcript,translated:v.translated}
  const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+')':'Voice message'

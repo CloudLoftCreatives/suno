@@ -28,7 +28,7 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 | Sarvam Product | Endpoint Used | How Suno Uses It | Where to Test |
 | :--- | :--- | :--- | :--- |
 | **Speech Recognition (`saaras:v4`)** | `POST /speech-to-text` | Multilingual voice message transcription & English speech translation | `/` & `/playground` (**Speak**) |
-| **Sarvam Dictate (`dictate-v1`)** | `POST /v2/dictate` | Cleans elder speech (removes hesitations, pauses & fillers into styled text) | `/` & `/playground` (**Clean elder speech**) |
+| **Sarvam Dictate (`dictate-v1`)** | `POST /v2/dictate` | Automatically cleans pauses, hesitations & fillers into clear text during speech | `/` & `/playground` (**Speak**) |
 | **Translate & Transliterate** | `POST /translate`, `/transliterate` | Native-script inter-Indic translation (23 languages) & Romanised Telugu | `/` & `/playground` |
 | **Sarvam 105B** | `POST /v2/chat/completions` | Code-mixed Hinglish / Tenglish translation & conversational agent reasoning | `/` & `/suite?tool=agent` |
 | **Bulbul v3 TTS** | `POST /text-to-speech` | Natural spoken MP3 output across 11 languages & 6 selectable AI voices | `/` & `/suite` |
@@ -60,7 +60,7 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 ## Quick Verification for Hackathon Judges
 
 1. **No-Code Instant Preview:** Visit https://suno-voice.vercel.app/, tap **Text**, choose any sample (**Family chat**, **Travel update**, **Care reminder**, **School notice**), select Telugu/Hindi/English, and tap **Create audio ▶**.
-2. **Live AI (Speak, Dictate, Prism, Embeddings, Cloning):** Enter the organizer demo access code when prompted (`Unlock live studio`), try **Speak** with **Clean elder speech**, search **Saved & recent messages** by meaning (`"doctor pills"`), or clone a 12s voice at `/my-voice`.
+2. **Live AI (Speak, Dictate, Prism, Embeddings, Cloning):** Enter the organizer demo access code when prompted (`Enter access code`), record live speech in **Speak** (automatically cleaned via Dictate), search **Previous messages** by meaning (`"doctor pills"`), or clone a 12s voice at `/my-voice`.
 3. **Sarvam AI Suite (`/suite`):** Test **Document AI** (click **Load sample notice image** -> **Extract & Create audio ▶**), **Document Translation**, **Video Dubbing**, and **Voice Agent** (`/suite?tool=agent`).
 
 ---

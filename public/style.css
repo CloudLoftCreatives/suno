@@ -481,8 +481,6 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
  body:not(.large) .settings #make{grid-column:4}
 }
 @media(max-width:640px){.out-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.out-tab{width:100%}.speak-box,#typeBox{min-height:212px}}
-.dictate-opt{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 12px;border-radius:999px;background:#ffffffc4;border:1px solid #d9e2f5;font-size:13px!important;color:#3d4968;cursor:pointer}
-.dictate-opt input{width:16px;height:16px;accent-color:#294694;margin:0}
 .tags-row{gap:6px}
 .prism-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:#e8effe;color:#233d82}
 .prism-badge.urgent{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
