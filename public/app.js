@@ -32,11 +32,17 @@ function refresh(){
 function input(str){$('msg').value=str.slice(0,500);refresh()}
 input(params.get('example')==='amma'?'Amma ela unnav':notes[0][0])
 const hash=new URLSearchParams(location.hash.slice(1))
-if(hash.has('text')){input(hash.get('text'));history.replaceState(null,'',location.pathname+location.search)}
+const fromWidget=hash.get('text')
+if(fromWidget){input(fromWidget);history.replaceState(null,'',location.pathname+location.search)}
 fetch('/api/status').then(r=>r.json()).then(v=>{
  $('access').hidden=!v.locked;live=v.live
- if(live)refresh()
- else if(hash.has('text')||params.get('example')==='amma')$('make').click()
+ if(live){
+  refresh()
+  if(fromWidget){
+   if(!v.locked)$('make').click()
+   else $('note').textContent='Notice loaded. Enter your access code above and press Create voice message ▶.'
+  }
+ }else if(fromWidget||params.get('example')==='amma')$('make').click()
 }).catch(()=>{$('note').textContent='Unable to connect. You can still preview the suggested messages.'})
 document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{$('format').value='auto';document.querySelector('.advanced summary').textContent='Input language · Automatic';input(notes[b.dataset.msg][0])})
 
@@ -74,8 +80,15 @@ $('make').onclick=async()=>{
  mp3=URL.createObjectURL(file)
  $('audio').src=$('save').href=mp3;$('audio').playbackRate=Number($('rate').value)
  showTranslation(v.translated,lang);$('player').hidden=false;$('audio').play().catch(()=>{})
- $('shareTip').hidden=false;$('share').hidden=!navigator.canShare?.({files:[file]})
- $('share').onclick=async()=>{try{await navigator.share({files:[file],title:'Suno • AI voice message'})}catch(e){if(e.name!=='AbortError')$('note').textContent='Download the MP3 and attach it in WhatsApp.'}}
+ $('shareTip').hidden=false;$('share').hidden=false
+ $('share').onclick=async()=>{
+  if(navigator.canShare?.({files:[file]})){
+   try{await navigator.share({files:[file],title:'Suno AI voice message'});return}
+   catch(e){if(e.name==='AbortError')return}
+  }
+  $('save').click()
+  $('note').textContent='MP3 downloaded. Attach suno-ai-voice.mp3 in your WhatsApp chat (direct file push to WhatsApp requires a mobile share sheet or WhatsApp Business API).'
+ }
  $('note').textContent='AI voice ready · Check names and numbers, then share to WhatsApp or download MP3.'
  }catch(e){if(seq===epoch)$('note').textContent=e.message}finally{if(seq===epoch){$('make').disabled=false;$('cancel').hidden=true}}
 }
