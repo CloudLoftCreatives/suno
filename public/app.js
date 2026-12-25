@@ -21,6 +21,14 @@ function choose(){
  syncVoiceChoice()
  refresh()
 }
+function syncBelowCompose(){
+ const val=$('msg').value.trim()
+ const isPreset=!val||notes.some(r=>r[0]===val)
+ const activeInput=typeof document.activeElement!=='undefined'&&document.activeElement===$('msg')
+ const show=mode==='type'&&isPreset&&!activeInput
+ $('belowCompose').hidden=!show
+ if($('advancedWrap'))$('advancedWrap').hidden=!val||!show
+}
 function setMode(next){
  mode=next==='speak'?'speak':'type'
  $('chooseSpeak').classList.toggle('chosen',mode==='speak')
@@ -29,6 +37,7 @@ function setMode(next){
  $('chooseType').setAttribute('aria-pressed',mode==='type')
  $('speakBox').hidden=mode!=='speak'
  $('typeBox').hidden=mode==='speak'&&!$('msg').value.trim()
+ syncBelowCompose()
  if(mode==='type')$('msg').focus()
 }
 $('chooseSpeak').onclick=()=>setMode('speak')
@@ -146,6 +155,7 @@ function refresh(){
  $('share').onclick=null;$('save').removeAttribute('href')
  $('count').textContent=$('msg').value.length+' / 500'
  if(mode==='speak')$('typeBox').hidden=!$('msg').value.trim()
+ syncBelowCompose()
  const unlocked=live&&(!locked||!!$('pass').value.trim())
  $('note').textContent=unlocked?'Ready · Speak or write a message, then tap Create audio.':'Ready · Choose a language and tap Create audio ▶.'
  document.querySelectorAll('[data-msg]').forEach(b=>{let state=notes[b.dataset.msg][0]===$('msg').value;b.classList.toggle('chosen',state);b.setAttribute('aria-pressed',state)})
@@ -175,6 +185,8 @@ document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{
  input(notes[b.dataset.msg][0])
 })
 $('pass').oninput=()=>{$('make').textContent=makeLabel()}
+$('msg').onfocus=()=>{$('belowCompose').hidden=true}
+$('msg').onblur=syncBelowCompose
 $('msg').oninput=()=>{recordedWav=null;refresh()}
 $('lang').onchange=()=>{storePref('lang',$('lang').value);choose()}
 $('clear').onclick=()=>{
