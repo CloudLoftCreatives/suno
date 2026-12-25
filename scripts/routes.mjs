@@ -6,7 +6,7 @@ const get=(path,opts)=>app.fetch(new Request(new URL(path,root),opts),{})
 const read=async path=>(await get(path)).text()
 const xml=await read('/sitemap.xml')
 const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
-assert.equal(urls.length,13)
+assert.equal(urls.length,14)
 assert((await read('/robots.txt')).includes(root+'/sitemap.xml'))
 const titles=new Set()
 let links=0

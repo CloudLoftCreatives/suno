@@ -477,3 +477,43 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
  body:not(.large) .settings #make{grid-column:4}
 }
 @media(max-width:640px){.out-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.out-tab{width:100%}.speak-box,#typeBox{min-height:212px}}
+.dictate-opt{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 12px;border-radius:999px;background:#ffffffc4;border:1px solid #d9e2f5;font-size:13px!important;color:#3d4968;cursor:pointer}
+.dictate-opt input{width:16px;height:16px;accent-color:#294694;margin:0}
+.tags-row{gap:6px}
+.prism-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:#e8effe;color:#233d82}
+.prism-badge.urgent{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.prism-badge.school{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.prism-badge.care{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.prism-badge.family{background:#e8effe;color:#233d82;border:1px solid #c7d7fe}
+.search-row{display:flex;gap:8px;margin:10px 0 8px;align-items:center}
+.search-row input[type=search]{flex:1;min-width:0;height:42px;margin:0;padding:8px 14px;font-size:14px}
+.search-row .pill{min-height:42px!important;padding:0 16px!important;font-size:14px!important}
+.turn-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.score-pill{font-size:11px;font-weight:700;color:#1d3573;background:#eef3ff;padding:2px 8px;border-radius:999px}
+.suite-shell{max-width:1040px}
+.suite-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.suite-tab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border-radius:16px;border:1.5px solid #dfe5f2;background:#f7f9ff;text-align:left;font-weight:650;font-size:15px;color:var(--ink);transition:border-color .18s,background .18s,box-shadow .18s}
+.suite-tab span{font-size:12px;font-weight:400;color:var(--muted)}
+.suite-tab.chosen{background:#ffffff;border-color:#294694;box-shadow:0 6px 18px rgba(41,70,148,.12)}
+.suite-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.suite-head h3{font-size:28px;margin:4px 0 6px}
+.suite-head .hint{margin:0;max-width:640px}
+.suite-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;align-items:end;margin-bottom:16px}
+.suite-grid.two-col{grid-template-columns:1fr 1fr}
+.file-drop input[type=file]{display:block;width:100%;margin-top:8px;padding:10px 12px;border:1.5px dashed #b9c6e4;border-radius:12px;background:#f8faff;font-size:14px}
+.suite-actions{justify-content:flex-start;gap:14px;margin-top:6px}
+.suite-status{font-size:14px;color:var(--muted)}
+.suite-result{margin-top:20px;padding:18px 20px;border-radius:16px;background:#f7f9ff;border:1px solid #dfe6f6}
+.suite-pre{white-space:pre-wrap;font-size:15px;line-height:1.55;color:var(--ink);background:#ffffff;padding:12px 14px;border-radius:12px;border:1px solid #e3e8f4;margin:8px 0 14px}
+.suite-trans{font-size:21px;line-height:1.5;color:var(--ink);margin:6px 0 12px}
+.agent-prompts{justify-content:flex-start;margin:10px 0 14px;flex-wrap:wrap}
+.agent-compose{display:flex;gap:10px;flex-wrap:wrap}
+.agent-compose input[type=text]{flex:1;min-width:200px;height:48px;padding:10px 14px;border:1px solid #dfe1ea;border-radius:12px;font:inherit}
+.agent-log{display:grid;gap:10px;margin-top:16px;max-height:320px;overflow-y:auto;padding:12px;border-radius:16px;background:#f7f9ff;border:1px solid #dfe6f6}
+.agent-msg{padding:10px 14px;border-radius:14px;max-width:85%}
+.agent-msg.user{justify-self:end;background:#e8effe;color:#1b2c5e}
+.agent-msg.bot{justify-self:start;background:#ffffff;border:1px solid #e1e6f4}
+.agent-msg small{display:block;font-size:11px;margin-bottom:4px}
+.agent-msg p{margin:0;font-size:15px;color:var(--ink)}
+@media(max-width:900px){.suite-tabs{grid-template-columns:1fr 1fr}.suite-grid,.suite-grid.two-col{grid-template-columns:1fr}}
+@media(max-width:540px){.suite-tabs{grid-template-columns:1fr}}

@@ -200,35 +200,57 @@ $('copyText').onclick=async()=>{
 }
 
 const threadUrls=[],turns=[]
-function shareBlob(blob,url){
- return async()=>{
-  try{
-   const b=blob||await (await fetch(url)).blob()
-   const file=new File([b],'suno-ai-voice.mp3',{type:'audio/mpeg'})
-   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Suno voice message'});return}
-  }catch(e){if(e.name==='AbortError')return}
-  const a=document.createElement('a')
-  a.href=blob?URL.createObjectURL(blob):url
-  a.download='suno-ai-voice.mp3'
-  a.click()
-  $('note').textContent='MP3 downloaded. Attach it in any app or chat.'
- }
+const SAVED_KEY='suno-saved-msgs'
+function loadSavedTurns(){
+ try{
+  const list=JSON.parse(localStorage.getItem(SAVED_KEY)||'[]')
+  if(Array.isArray(list))for(const it of list.slice(0,20))if(it?.targetText)turns.push({...it,id:it.id||('m'+Math.random().toString(36).slice(2,9))})
+ }catch{}
 }
-function addTurn(kind,lang,targetText,audioBlob,sampleUrl){
+function persistTurns(){
+ try{
+  const compact=turns.slice(0,20).map(({id,kind,lang,sourceText,targetText,category,sig})=>({id,kind,lang,sourceText,targetText,category,sig}))
+  localStorage.setItem(SAVED_KEY,JSON.stringify(compact))
+ }catch{}
+}
+loadSavedTurns()
+function renderTurnList(list,scores=null){
  if(typeof document.createElement!=='function'||typeof $('threadList')?.append!=='function')return
- const sig=kind+'|'+lang+'|'+targetText
- if(turns[0]?.sig===sig)return
- turns.unshift({kind,lang,targetText,audioBlob,sampleUrl,sig})
- if(turns.length<2){$('thread').hidden=true;return}
+ while(threadUrls.length)URL.revokeObjectURL(threadUrls.pop())
+ if(!list.length){$('thread').hidden=true;$('threadList').textContent='';return}
  $('threadList').textContent=''
- for(const t of turns.slice(0,10)){
+ for(const t of list.slice(0,12)){
   const item=document.createElement('div')
   item.className='turn '+t.kind
+  const head=document.createElement('div')
+  head.className='turn-head'
   const meta=document.createElement('small')
-  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+(t.kind==='voice-in'?(say('speak')||'Voice'):(say('heading')||'Audio'))
+  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+(t.kind==='voice-in'?(say('speak')||'Voice'):(say('heading')||'Saved'))
+  head.append(meta)
+  const badges=document.createElement('div')
+  badges.className='pair'
+  if(t.category){
+   const cat=document.createElement('span')
+   cat.className='prism-badge '+t.category
+   cat.textContent=t.category
+   badges.append(cat)
+  }
+  const sc=scores?.get(t.id)
+  if(typeof sc==='number'){
+   const sp=document.createElement('span')
+   sp.className='score-pill'
+   sp.textContent=sc+'% match'
+   badges.append(sp)
+  }
+  if(badges.children.length)head.append(badges)
   const dst=document.createElement('p')
   dst.className='turn-dst';dst.dir='auto';dst.textContent=t.targetText
-  item.append(meta,dst)
+  item.append(head,dst)
+  if(t.sourceText&&t.sourceText!==t.targetText){
+   const src=document.createElement('p')
+   src.className='turn-src';src.dir='auto';src.textContent=t.sourceText
+   item.append(src)
+  }
   if(t.audioBlob||t.sampleUrl){
    const row=document.createElement('div')
    row.className='turn-audio-row'
@@ -246,14 +268,104 @@ function addTurn(kind,lang,targetText,audioBlob,sampleUrl){
  }
  $('thread').hidden=false
 }
+renderTurnList(turns)
+function shareBlob(blob,url){
+ return async()=>{
+  try{
+   const b=blob||await (await fetch(url)).blob()
+   const file=new File([b],'suno-ai-voice.mp3',{type:'audio/mpeg'})
+   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Suno voice message'});return}
+  }catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a')
+  a.href=blob?URL.createObjectURL(blob):url
+  a.download='suno-ai-voice.mp3'
+  a.click()
+  $('note').textContent='MP3 downloaded. Attach it in any app or chat.'
+ }
+}
+function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
+ const sig=kind+'|'+lang+'|'+targetText
+ if(turns[0]?.sig===sig)return turns[0]
+ const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind,lang,sourceText,targetText,audioBlob,sampleUrl,sig}
+ turns.unshift(entry)
+ if(turns.length>20)turns.length=20
+ persistTurns()
+ renderTurnList(turns)
+ return entry
+}
 $('clearThread').onclick=()=>{
  while(threadUrls.length)URL.revokeObjectURL(threadUrls.pop())
  turns.length=0
+ persistTurns()
+ $('searchQuery').value=''
+ $('searchStatus').hidden=true
+ $('searchReset').hidden=true
  $('threadList').textContent=''
  $('thread').hidden=true
 }
+function showPrism(cat,urgent){
+ const b=$('prismBadge')
+ if(!b)return
+ if(!cat){b.textContent='';b.hidden=true;return}
+ const label=urgent&&cat!=='urgent'?'Urgent · '+cat:cat
+ b.textContent=label[0].toUpperCase()+label.slice(1)
+ b.className='prism-badge '+(urgent?'urgent':cat)
+ b.hidden=false
+}
+async function runPrism(text,turnEntry){
+ if(!live||!text||typeof fetch!=='function')return
+ try{
+  const headers={'Content-Type':'application/json',...(locked?{'x-suno-code':$('pass').value.trim()}:{})}
+  const r=await fetch('/api/classify',{method:'POST',headers,body:JSON.stringify({text:text.slice(0,500)})})
+  if(!r.ok)return
+  const v=await r.json()
+  if(v.category){
+   showPrism(v.category,v.urgent)
+   if(turnEntry){turnEntry.category=v.urgent?'urgent':v.category;persistTurns();renderTurnList(turns)}
+  }
+ }catch{}
+}
+async function runSemanticSearch(){
+ const q=$('searchQuery').value.trim()
+ if(!q){$('searchReset').hidden=true;$('searchStatus').hidden=true;renderTurnList(turns);return}
+ if(!turns.length)return
+ if(live&&locked&&!$('pass').value.trim()){
+  showAccess('Enter your demo access code to search saved messages by meaning.','',()=>runSemanticSearch())
+  return
+ }
+ if(!live){
+  const ql=q.toLowerCase()
+  const filtered=turns.filter(t=>(t.targetText+' '+(t.sourceText||'')).toLowerCase().includes(ql))
+  $('searchStatus').textContent='Showing text matches ('+filtered.length+'). Connect a Sarvam API key for AI meaning search.'
+  $('searchStatus').hidden=false;$('searchReset').hidden=false
+  renderTurnList(filtered)
+  return
+ }
+ $('searchBtn').disabled=true
+ $('searchStatus').textContent='Searching by meaning…'
+ $('searchStatus').hidden=false
+ try{
+  const headers={'Content-Type':'application/json',...(locked?{'x-suno-code':$('pass').value.trim()}:{})}
+  const r=await fetch('/api/search',{method:'POST',headers,body:JSON.stringify({query:q,items:turns.slice(0,20).map(t=>({id:t.id,text:(t.sourceText?t.sourceText+' | ':'')+t.targetText}))})})
+  const v=await r.json()
+  if(r.status===401){$('pass').value='';showAccess('Enter your demo access code to continue.','That access code did not match.',()=>runSemanticSearch());return}
+  if(!r.ok)throw Error(v.error||'Search failed.')
+  const scores=new Map((v.matches||[]).map(m=>[m.id,m.score]))
+  const ranked=(v.matches||[]).filter(m=>m.score>=25).map(m=>turns.find(t=>t.id===m.id)).filter(Boolean)
+  const list=ranked.length?ranked:(v.matches||[]).slice(0,3).map(m=>turns.find(t=>t.id===m.id)).filter(Boolean)
+  $('searchStatus').textContent='Ranked '+list.length+' saved message(s) via Sarvam Embeddings.'
+  $('searchReset').hidden=false
+  renderTurnList(list,scores)
+ }catch(e){
+  $('searchStatus').textContent=e.message
+ }finally{$('searchBtn').disabled=false}
+}
+$('searchBtn').onclick=runSemanticSearch
+$('searchReset').onclick=()=>{$('searchQuery').value='';$('searchStatus').hidden=true;$('searchReset').hidden=true;renderTurnList(turns)}
+$('searchQuery').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runSemanticSearch()}}
 function showTranslation(text,lang,label='Translation'){
  $('resultLabel').textContent=label
+ $('prismBadge').hidden=true;$('prismBadge').textContent=''
  $('pipelineTag').textContent='';$('pipelineTag').hidden=true
  $('spoken').textContent=text
  $('spoken').lang=lang==='od'?'or':lang
@@ -425,7 +537,8 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
   if(!v.audio){
    $('player').hidden=true
    showTranslation(v.translated,lang,langName(lang))
-   addTurn('text-out',lang,v.translated)
+   const entry=addTurn('text-out',lang,v.translated,null,null,msg)
+   runPrism(msg,entry)
    $('note').textContent=langName(lang)+' ready.'
    return
   }
@@ -434,7 +547,8 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
   mp3=URL.createObjectURL(file)
   $('audio').src=$('save').href=mp3;$('audio').playbackRate=Number($('rate').value)
   showTranslation(v.translated,lang,langName(lang));$('player').hidden=false;$('audio').play?.()?.catch(()=>{})
-  addTurn('text-out',lang,v.translated,file)
+  const entry=addTurn('text-out',lang,v.translated,file,null,msg)
+  runPrism(msg,entry)
   $('shareTip').hidden=true;$('share').hidden=false
   attachShare(file)
   $('note').textContent=langName(lang)+' audio ready.'
@@ -447,12 +561,14 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null){
 async function transcribeWav(wav){
  const outLang=$('lang').value
  const fd=new FormData();fd.set('audio',wav,'voice.wav');fd.set('language',outLang)
+ if($('dictateToggle')?.checked)fd.set('dictate','yes')
  const v=await postApi('/api/transcribe',fd,undefined,()=>transcribeWav(wav))
  transcribedOut={lang:outLang,transcript:v.transcript,translated:v.translated}
  const label=v.detected&&v.detected!=='unknown'?'Heard ('+v.detected+')':'Voice message'
  if(v.transcript){$('liveCaption').textContent=label+': '+v.transcript;$('liveCaption').hidden=false}
  showTranslation(v.translated,outLang,label)
- addTurn('voice-in',outLang,v.translated)
+ const entry=addTurn('voice-in',outLang,v.translated,null,null,v.transcript)
+ runPrism(v.transcript,entry)
  return v
 }
 

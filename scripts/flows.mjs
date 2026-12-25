@@ -52,3 +52,61 @@ const sttHi=new FormData();sttHi.set('audio',wav(),'voice.wav');sttHi.set('langu
 const resHi=await (await request('/api/transcribe',{method:'POST',body:sttHi,headers:{origin}})).json()
 assert.equal(resHi.translated,'माँ, मैं पहुँच गया हूँ।')
 console.log('Voice-to-text transcription and translation flows passed with mock APIs.')
+
+// Dictate, Prism, Embeddings Search, Document AI, Document Translation, Dubbing, and Voice Agent mock flows
+globalThis.fetch=async(url,opt)=>{
+ const u=new URL(url),path=u.pathname
+ if(path==='/v2/dictate')return Response.json({text:'Amma take medicine at eight PM',language_code:'en-IN'})
+ if(path==='/translate')return Response.json({translated_text:'అమ్మా రాత్రి 8 గంటలకు మందు వేసుకో'})
+ if(path==='/v2/systemone')return Response.json({answers:{urgent:{noul:0.82},category:{choice:'care',confidence:0.91}}})
+ if(path==='/v2/embeddings')return Response.json({data:[{embedding:[1,0]},{embedding:[0.92,0.1]},{embedding:[0.2,0.9]}]})
+ if(path==='/doc-ai/v1/job/upload')return Response.json({upload_id:'upl_1',url:'https://storage.test/doc.pdf'})
+ if(url.startsWith('https://storage.test/'))return new Response('',{status:200})
+ if(path==='/doc-ai/v1/job/parse')return Response.json({job_id:'job_doc1',status:'pending'})
+ if(path==='/doc-ai/v1/job/job_doc1/status')return Response.json({status:'completed'})
+ if(path==='/doc-ai/v1/job/job_doc1/results')return Response.json({pages:[{blocks:[{text:'School meeting Saturday 10 AM'}]}]})
+ if(path==='/translate/document/jobs')return Response.json({job_id:'job_tr1',upload_url:'https://storage.test/tr.pdf'})
+ if(path==='/translate/document/jobs/job_tr1/start')return Response.json({ok:true})
+ if(path==='/translate/document/jobs/job_tr1/live-status')return Response.json({translations:[{target_language_code:'hi-IN',state:'Completed'}]})
+ if(path==='/translate/document/jobs/job_tr1/export/status')return Response.json({exports:[{target_language_code:'hi-IN',export_state:'Completed',download_url:'https://storage.test/out.pdf'}]})
+ if(path==='/jobs')return Response.json({data:{job_id:'job_dub1',upload_url:'https://storage.test/clip.mp4'}})
+ if(path==='/jobs/job_dub1/start')return Response.json({ok:true})
+ if(path==='/jobs/job_dub1/live-status')return Response.json({data:{status:'completed',progress:100,current_step_label:'Done'}})
+ if(path==='/jobs/job_dub1/export-status')return Response.json({data:{exports:[{export_type:'video',target_language:'te-IN',status:'completed',download_url:'https://storage.test/dub.mp4'}]}})
+ if(path==='/v2/chat/completions')return Response.json({choices:[{message:{content:'శనివారం ఉదయం 10 గంటలకు మీటింగ్ ఉంది.'}}]})
+ if(path==='/text-to-speech')return Response.json({audios:['YWJj']})
+ throw Error(url)
+}
+const dicFd=new FormData();dicFd.set('audio',wav(),'d.wav');dicFd.set('language','te');dicFd.set('dictate','yes')
+const dicRes=await request('/api/transcribe',{method:'POST',body:dicFd,headers:{origin}})
+assert.equal(dicRes.headers.get('X-Suno-Pipeline'),'dictate-v1 -> sarvam-translate:v1')
+assert.equal((await dicRes.json()).translated,'అమ్మా రాత్రి 8 గంటలకు మందు వేసుకో')
+
+const clsRes=await (await request('/api/classify',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({text:'Take medicine urgently'})})).json()
+assert.equal(clsRes.urgent,true);assert.equal(clsRes.category,'care')
+
+const srchRes=await (await request('/api/search',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({query:'medicine',items:[{id:'1',text:'Evening tablet'},{id:'2',text:'School bus'}]})})).json()
+assert.equal(srchRes.matches[0].id,'1')
+
+const docFd=new FormData();docFd.set('file',new Blob(['%PDF-1.4 sample '.repeat(8)],{type:'application/pdf'}),'notice.pdf');docFd.set('language','en')
+const docJob=await (await request('/api/doc-parse',{method:'POST',body:docFd,headers:{origin}})).json()
+assert.equal(docJob.jobId,'job_doc1')
+const docDone=await (await request('/api/doc-parse?jobId=job_doc1',{method:'GET',headers:{origin}})).json()
+assert.match(docDone.text,/School meeting/)
+
+const trFd=new FormData();trFd.set('file',new Blob(['School notice text'],{type:'text/plain'}),'notice.txt');trFd.set('sourceLang','en');trFd.set('targetLang','hi')
+const trJob=await (await request('/api/doc-translate',{method:'POST',body:trFd,headers:{origin}})).json()
+assert.equal(trJob.jobId,'job_tr1')
+const trDone=await (await request('/api/doc-translate?jobId=job_tr1&lang=hi',{method:'GET',headers:{origin}})).json()
+assert.equal(trDone.downloadUrl,'https://storage.test/out.pdf')
+
+const dubFd=new FormData();dubFd.set('file',new Blob(['fake-video-bytes'.repeat(10)],{type:'video/mp4'}),'clip.mp4');dubFd.set('sourceLang','en');dubFd.set('targetLang','te')
+const dubJob=await (await request('/api/dub',{method:'POST',body:dubFd,headers:{origin}})).json()
+assert.equal(dubJob.jobId,'job_dub1')
+const dubDone=await (await request('/api/dub?jobId=job_dub1',{method:'GET',headers:{origin}})).json()
+assert.equal(dubDone.exports[0].url,'https://storage.test/dub.mp4')
+
+const agFd=new FormData();agFd.set('text','When is school meeting?');agFd.set('language','te')
+const agRes=await (await request('/api/agent',{method:'POST',body:agFd,headers:{origin}})).json()
+assert.equal(agRes.audio,'YWJj')
+console.log('Dictate, Prism, Embeddings Search, Document AI, Doc Translate, Dubbing and Voice Agent flows passed.')
