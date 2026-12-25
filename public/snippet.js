@@ -6,7 +6,7 @@ if(location.pathname==='/docs'){
   const lang=$('preset').value
   const attr=lang?' data-lang="'+lang+'"':''
   $('embed').dataset.lang=lang
-  $('code').textContent='<p id="notice">Saturday at 10 am</p>\n<script src="'+origin+'/widget.js"\n  data-target="#notice"'+attr+'><\/script>'
+  $('code').textContent='<p id="notice">The parent teacher meeting is on Saturday at 10 am in Room 4.</p>\n<script src="'+origin+'/widget.js"\n  data-target="#notice"'+attr+'><\/script>'
  }
  $('preset').onchange=update
  update()

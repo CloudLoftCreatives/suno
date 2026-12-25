@@ -15,6 +15,10 @@ for(const file of ['site.js','app.js','style.css','voice.js','languages.js','fee
  const ext=file.split('.').pop()
  add('/'+file,readFileSync('public/'+file,ext==='webp'?null:'utf8'),{js:'application/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'}[ext])
 }
+for(let i=0;i<4;i++)for(const l of ['te','hi','en']){
+ const f='samples/'+i+'-'+l+'.mp3'
+ add('/'+f,readFileSync('public/'+f),'audio/mpeg')
+}
 for(const [path,html] of Object.entries(pages)){
  const content=html.replace(/(href|src)="(\/[^"]+\.(?:js|css|webp|svg))"/g,(match,attr,file)=>versions.has(file)?attr+'="'+file+'?v='+versions.get(file)+'"':match)
  add(path,content,'text/html; charset=utf-8')

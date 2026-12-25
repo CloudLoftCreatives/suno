@@ -1,11 +1,11 @@
 import {readFileSync} from 'node:fs'
 const view=name=>readFileSync('views/'+name+'.html','utf8').trim()
 const titles={
- home:['Home','Your words, their language.','Translate messages into 22 Indian languages and English, with two-way AI speech and voice cloning in 12 languages.'],
- playground:['Voice studio','Two-way voice & text studio','Type, paste, or speak a message. Translate into 23 languages with AI speech or voice-to-text.'],
- 'my-voice':['My voice','A voice they know','Record a 12-second sample in your regional language to create named local voice profiles.'],
- languages:['Languages','Find any Indian language','23 text languages. 11 languages with standard speech. My voice adds Assamese.'],
- families:['Use cases','Speak across every state','Built for families, elders, clinics, schools, and local businesses communicating across languages.'],
+ home:['Home','Your words, their language.','Translate into 23 languages (22 Indian + English) with two-way AI speech in 12 voice languages.'],
+ playground:['Voice studio','Two-way voice & text studio','Type or speak a message. Translate into 23 languages, with AI speech in 12 voice languages.'],
+ 'my-voice':['My voice','A voice they know','Record a 12-second sample in your regional language to unlock personal speech in 12 voice languages.'],
+ languages:['Languages','23 text & 12 voice languages','Browse all 23 supported languages (22 Indian languages + English) and 12 AI voice languages.'],
+ families:['Use cases','Speak across every state','Built for families, elders, clinics, schools, and local businesses communicating across 23 languages.'],
  developers:['Developers','Give your website a voice','Let visitors turn public text into a voice note in their preferred language.'],
  docs:['Integration guide','Listen with Suno','Embed a language and speech shortcut on your website with a single script.'],
  demo:['School demo','School notices','Try the Listen with Suno widget on a sample school website.'],
@@ -27,17 +27,17 @@ function render(name){
  const title=home?'Suno · '+heading:label+' · Suno'
  const path=url(name)
  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#fffaf7">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="__BASE__${path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="__BASE__/family.webp"><meta property="og:url" content="__BASE__${path}"><meta property="og:type" content="website">
 <link rel="stylesheet" href="/style.css">${home?'<link rel="preload" href="/family.webp" as="image">':''}
 </head><body class="page-${name}"><a class="skip" href="#main">Skip to content</a>
-${home?'<div class="announcement"><span>✦</span>22 Indian languages + English <a href="/languages">Explore all →</a><span>✦</span></div>':''}
+${home?'<div class="announcement"><span>✦</span>23 languages (22 Indian + English) · 12 voice languages <a href="/languages">Explore all →</a><span>✦</span></div>':''}
 <header><div class="bar">${view('logo')}
 <nav id="nav" aria-label="Main">${['families','languages','developers','docs','help'].map(k=>link(k,name)).join('')}${link('playground',name,'mobile')}${link('my-voice',name,'mobile')}${link('demo',name,'mobile')}${link('feedback',name,'mobile')}${link('sitemap',name,'mobile')}</nav>
 <div class="actions">${link('my-voice',name,'pill')}<a href="/playground" class="pill dark"${name==='playground'?' aria-current="page"':''}>${name==='playground'?'Studio':'Open studio'}</a><button id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false">☰</button></div></div></header>
 <main id="main">${home?body.replace('__STUDIO__',view('playground')):`<section class="wrap content"><div class="intro"><small><a href="/">Suno</a> &nbsp; / &nbsp; ${label}</small><h1>${heading}</h1><p>${desc}</p></div>${['docs','privacy','help','terms'].includes(name)?'<div class="prose">'+body+'</div>':body}</section>`}</main>
-<footer><div class="foot"><div>${view('logo')}<p>Two-way Voice AI for 23 Indian languages</p><button class="pill" id="textSize" aria-pressed="false">Larger text</button></div>${list(name)}</div><div class="legal">© 2026 Suno <span>Powered by Sarvam AI</span></div></footer>
+<footer><div class="foot"><div>${view('logo')}<p>Two-way Voice AI · 23 text &amp; 12 voice languages</p><button class="pill" id="textSize" aria-pressed="false">Larger text</button></div>${list(name)}</div><div class="legal">© 2026 Suno <span>Powered by Sarvam AI</span></div></footer>
 ${(home||name==='playground')?view('recorder'):''}
 <script src="/site.js"></script>${(scripts[name]||[]).map(x=>'<script src="/'+x+'.js"></script>').join('')}</body></html>`
 }
