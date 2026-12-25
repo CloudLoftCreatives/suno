@@ -205,13 +205,13 @@ function rebuildVoiceSelect(){
  const addOpt=(parent,val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;parent.append(o);return o}
  const myLabel=typeof tr==='function'?tr('myVoice'):'My voice'
  const gOwn=document.createElement('optgroup')
- gOwn.label='★ '+(myLabel||'My voice')
+ gOwn.label='★ '+(myLabel||'My voice')+' (Output)'
  if(savedList.length){
   for(const item of savedList){
    addOpt(gOwn,'profile:'+item.key,'★ Audio · '+(item.key==='me'?myLabel:item.label))
   }
  }else{
-  addOpt(gOwn,'own','Audio · '+myLabel)
+  addOpt(gOwn,'own','Audio · '+myLabel+' (Cloned)')
  }
  v.append(gOwn)
  const gSarvam=document.createElement('optgroup')
