@@ -336,7 +336,12 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .mode-tile:hover{transform:translateY(-2px);border-color:#9bb1e8;color:var(--ink)}
 .mode-tile.chosen{border-color:#294694;background:linear-gradient(150deg,#edf3ff,#ffffff);box-shadow:0 6px 20px rgba(41,70,148,.14)}
 [dir="rtl"] .mode-tile{align-items:flex-end;text-align:right}
-.tile-ico{font-size:26px;line-height:1;margin-bottom:4px}
+.tile-ico{width:42px;height:42px;border-radius:12px;background:#eef3ff;color:#294694;display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px;transition:background .18s,color .18s}
+.mode-tile.chosen .tile-ico{background:#294694;color:#ffffff}
+.ico{width:20px;height:20px;flex:none;display:inline-block;vertical-align:middle}
+.pill .ico{width:17px;height:17px;margin-right:7px}
+[dir="rtl"] .pill .ico{margin-right:0;margin-left:7px}
+.big-mic .ico{width:20px;height:20px;margin-right:8px}
 .mode-tile strong{font-size:20px;font-weight:650;color:var(--ink)}
 .mode-tile small{font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)}
 .speak-box{background:linear-gradient(155deg,#f4f7ff,#fff8f3);border:1px solid #d8e1f5;border-radius:18px;padding:20px;margin-bottom:18px;text-align:center}
