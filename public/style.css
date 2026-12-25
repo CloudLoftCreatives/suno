@@ -260,16 +260,16 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 @media(max-width:640px){
  .cards,.prose .cards{grid-template-columns:1fr}
  .pill{min-height:48px}
- .bar{height:58px!important;padding:0 14px!important;max-width:100%}
+ .bar{height:60px!important;padding:0 14px!important;max-width:100%}
  .logo{font-size:28px!important;gap:6px!important}
  .logo svg{width:26px!important;height:26px!important}
- .actions .pill{min-height:36px!important;height:36px;padding:0 14px!important;font-size:14px!important}
- #menu{min-height:38px!important;min-width:38px!important;font-size:21px}
- nav.open{top:62px!important}
+ .actions .pill{min-height:40px!important;height:40px;padding:0 14px!important;font-size:14px!important}
+ #menu{min-height:44px!important;min-width:44px!important;font-size:22px}
+ nav.open{top:64px!important}
  #result{padding:16px}
  .announcement{padding:6px 12px;height:auto;min-height:36px;flex-wrap:wrap;text-align:center}
  .announcement span{display:none}
- .hero{padding:42px 14px 0!important}
+ .hero{padding:36px 14px 0!important}
  .hero h1{font-size:clamp(34px,10vw,48px)!important;max-width:100%!important;padding-inline:4px!important}
  .hero p{font-size:16px!important;max-width:100%!important;padding-inline:4px!important}
  .intro h1{font-size:clamp(32px,9vw,44px)!important}
@@ -522,7 +522,14 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 #typeBox{min-height:176px;margin-bottom:18px;display:flex;flex-direction:column;justify-content:space-between}
 #typeBox textarea{flex:1;min-height:76px;margin:0 0 10px!important}
 #typeBox textarea+.line,.quick .sheet #typeBox textarea+.line{margin:0!important}
-@media(min-width:761px){
+@media(min-width:761px) and (max-width:960px){
+ body:not(.large) .settings{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+ body:not(.large) .settings .out-pick{flex:0 0 auto}
+ body:not(.large) .settings .lang-pick{flex:1 1 280px}
+ body:not(.large) .settings #voiceWrap{flex:1 1 240px}
+ body:not(.large) .settings .go-wrap{flex:0 0 auto;width:auto;margin-left:auto}
+}
+@media(min-width:961px){
  body:not(.large) .settings{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1.25fr) auto;gap:14px;align-items:end}
  body:not(.large) .settings .out-pick{grid-column:1}
  body:not(.large) .settings .lang-pick{grid-column:2}
@@ -618,3 +625,61 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .session-lock:hover{background:#ffffff;border-color:rgba(20,82,52,.32)}
 @keyframes sessionPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.72}}
 @media(max-width:600px){.ui-tools{justify-content:space-between;width:100%}.session-pill{flex:1;justify-content:space-between}}
+
+/* Cross-Site Mobile & Tablet Optimization (360px - 1120px) */
+a,button,select,summary,input[type=checkbox],.pill,.mode-tile,.out-tab,.suite-tab,.suno-trigger,.suno-opt{touch-action:manipulation}
+.suno-menu,.agent-log,dialog{overscroll-behavior-y:contain}
+.suno-trigger{min-height:50px;height:auto;padding:10px 14px}
+.ui-lang-pick .suno-trigger{min-height:42px;height:auto;padding:8px 12px}
+.read-prompt .suno-trigger{min-height:40px;height:auto;padding:6px 12px}
+.out-tabs{min-height:50px;height:auto}
+.out-tab{min-height:40px;height:auto;padding:6px 14px}
+.suno-select.drop-right .suno-menu{left:auto;right:0}
+.back-pill{min-height:40px!important}
+#dubOut video,#dubOut audio,#panelAgent audio,#panelDocAi audio{max-width:100%;width:100%;border-radius:12px}
+@media(min-width:1121px){
+ nav{position:static;left:auto;transform:none;margin:0 auto;gap:clamp(14px,1.7vw,26px)}
+}
+@media(max-width:1120px){
+ nav{display:none}
+ nav.open{display:grid;position:absolute;left:50%;transform:translateX(-50%);top:68px;padding:18px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);width:min(94%,460px);border:1px solid rgba(25,31,52,.08);border-radius:22px;box-shadow:0 24px 60px rgba(18,24,45,.18);text-align:center;gap:6px;max-height:78dvh;overflow:auto;overscroll-behavior-y:contain}
+ nav.open a{min-height:46px;padding:10px 14px;display:flex;align-items:center;justify-content:center;border-radius:12px}
+ nav.open a:hover{background:#f2f5ff}
+ #menu,.mobile{display:block}
+ .actions a.pill.dark{display:inline-flex}
+}
+@media(max-width:960px){
+ input[type=text],input[type=search],input[type=password],textarea,select,#voiceName,.rename-input,.agent-compose input[type=text],.search-field input[type=search]{font-size:16px!important}
+ .suno-trigger{font-size:16px}
+ .large :is(p,details,summary,.foot a,label,button,select,.hint,#note){font-size:1.12rem}
+ .large .sheet :is(label,textarea,button,select,p,#note),.large #spoken{font-size:1.18rem;line-height:1.45}
+ .large .suno-trigger{min-height:56px}
+}
+@media(max-width:640px){
+ .suite-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+ .suite-tab{padding:11px 12px;font-size:14px;border-radius:14px}
+ .suite-tab span{font-size:11px;line-height:1.3}
+ .suite-head h3{font-size:24px}
+ .suite-actions{flex-direction:column;align-items:stretch}
+ .suite-actions .pill{width:100%;justify-content:center}
+ .agent-compose{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .agent-compose input[type=text]{grid-column:1/-1;width:100%;min-width:0}
+ .agent-compose .pill{width:100%;justify-content:center}
+ #docAiPlayer{flex-direction:column;align-items:stretch}
+ #docAiPlayer .pill{width:100%;justify-content:center}
+ .history-controls{display:grid;grid-template-columns:1fr auto;gap:8px}
+ .history-controls .search-field{grid-column:1/-1;width:100%}
+ .history-controls .suno-select{width:100%}
+ .turn{padding:15px 14px}
+ .turn-audio-row{flex-direction:column;align-items:stretch}
+ .turn-audio-slot{flex:none;width:100%}
+ .turn-audio-btns{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .turn-audio-btns .pill{width:100%;justify-content:center;min-height:42px;padding:0 10px}
+ .persist-row{flex-direction:column;align-items:stretch}
+ #voiceName,#persist{width:100%}
+ .rec-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .rec-btn-row #record,.rec-btn-row #use{grid-column:1/-1;width:100%}
+ .read-prompt .line{flex-direction:column;align-items:stretch}
+ #shufflePrompt{width:100%}
+ .suno-menu{max-width:calc(100vw - 24px)}
+}

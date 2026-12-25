@@ -226,7 +226,7 @@ async function encodeMonoWav(blob,{minSec=1,maxSec=25,sampleRate=16000}={}){
 /** Close any open custom Suno dropdown menus and optionally refocus the active trigger. */
 function closeSunoMenus(focusBtn=false){
  document.querySelectorAll('.suno-select.open').forEach(w=>{
-  w.classList.remove('open','drop-up')
+  w.classList.remove('open','drop-up','drop-right')
   const m=w.querySelector('.suno-menu'),b=w.querySelector('.suno-trigger')
   if(m)m.hidden=true
   if(b){
@@ -283,6 +283,8 @@ function syncSunoSelect(sel){
    btn.setAttribute('aria-expanded','true')
    const r=btn.getBoundingClientRect()
    if(r.bottom+260>window.innerHeight&&r.top>260)wrap.classList.add('drop-up')
+   const mr=menu.getBoundingClientRect()
+   if(mr.right>window.innerWidth-12&&r.right>180)wrap.classList.add('drop-right')
    menu.querySelector('.suno-opt.selected')?.scrollIntoView?.({block:'nearest'})
   }
   btn.onkeydown=e=>{if(e.key==='Escape')close()}
