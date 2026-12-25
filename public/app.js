@@ -163,7 +163,7 @@ function shareBlob(blob,url){
   a.href=blob?URL.createObjectURL(blob):url
   a.download='suno-ai-voice.mp3'
   a.click()
-  $('note').textContent='MP3 downloaded. Attach it in WhatsApp.'
+  $('note').textContent='MP3 downloaded. Attach it in any app or chat.'
  }
 }
 function addTurn(kind,lang,targetText,audioBlob,sampleUrl){
@@ -417,7 +417,7 @@ $('make').onclick=async()=>{
    $('audio').play?.()?.catch(()=>{})
    attachShare(url)
    addTurn('text-out',lang,translated,null,url)
-   $('note').textContent='Audio ready. Tap Share audio to send on WhatsApp.'
+   $('note').textContent='Audio ready. Tap Share audio to share anywhere.'
   }else{
    addTurn('text-out',lang,translated)
    $('note').textContent='Translation ready.'
