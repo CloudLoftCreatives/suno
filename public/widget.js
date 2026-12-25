@@ -19,13 +19,9 @@
   if(/^[a-z]{2,3}$/.test(mount.dataset.lang||''))url.searchParams.set('lang',mount.dataset.lang)
   url.hash=new URLSearchParams({text}).toString()
   button.textContent=label
-  if(typeof document.body?.append==='function'){
-   const link=document.createElement('a')
-   link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.style.display='none'
-   document.body.append(link);link.click();link.remove()
-  }else{
-   window.open(url.href,'_blank','noopener,noreferrer')
-  }
+  const w=window.open(url.href,'_blank')
+  if(w){try{w.opener=null}catch{}}
+  else if(typeof location==='object'&&typeof location.assign==='function'){location.assign(url.href)}
  }
  mount.after(button)
 })()
