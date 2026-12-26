@@ -1,4 +1,4 @@
-let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttPending=null,sttRecording=false,pendingAction=null,draftReady=false
+let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttPending=null,sttRecording=false,pendingAction=null,draftReady=false,lastMsgVal=''
 const ownClip=()=>typeof clip!=='undefined'?clip:null
 /** Open the Apple-style access code dialog and remember the action to resume. */
 function showAccess(reason,error='',resume=null){
@@ -819,43 +819,47 @@ function audioFilename(text,ext='mp3'){
  const base=words.join('-').slice(0,48).replace(/-+$/,'')
  return (base||'voice-message')+'.'+ext
 }
-function saveDraftMeta(){
+function saveDraftMeta(extra={}){
  try{
-  if(typeof sessionStorage==='undefined'||!draftReady)return
+  if(typeof sessionStorage==='undefined'||(!draftReady&&!extra.pendingReturn))return
   const msg=$('msg')?.value||''
   if(!recordedWav&&!msg.trim()){sessionStorage.removeItem(DRAFT_KEY);return}
+  let existing=null
+  try{existing=JSON.parse(sessionStorage.getItem(DRAFT_KEY)||'null')}catch{}
   sessionStorage.setItem(DRAFT_KEY,JSON.stringify({
    mode,
    msg,
    transcribedOut,
+   pendingReturn:extra.pendingReturn!==undefined?Boolean(extra.pendingReturn):Boolean(existing?.pendingReturn),
    returnTo:location.pathname==='/'?'/?voice=saved#message':'/playground?voice=saved'
   }))
  }catch{}
 }
-async function saveComposeDraft(){
- saveDraftMeta()
+async function saveComposeDraft(extra={}){
+ saveDraftMeta(extra)
  if(recordedWav)await draftDb('save',recordedWav)
  else await draftDb('clear')
 }
 async function openVoiceLibrary(){
- await saveComposeDraft()
+ draftReady=true
+ await saveComposeDraft({pendingReturn:true})
  location.assign('/my-voice'+(location.pathname==='/'?'?from=home':''))
 }
 async function restoreComposeDraft(){
  const fromSaved=params.get('voice')==='saved'
- if(!fromSaved){
+ let meta=null
+ try{if(typeof sessionStorage!=='undefined')meta=JSON.parse(sessionStorage.getItem(DRAFT_KEY)||'null')}catch{}
+ if(!fromSaved&&!meta?.pendingReturn){
   try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(DRAFT_KEY)}catch{}
   await draftDb('clear')
   draftReady=true
   return
  }
- let meta=null
- try{if(typeof sessionStorage!=='undefined')meta=JSON.parse(sessionStorage.getItem(DRAFT_KEY)||'null')}catch{}
  if(meta?.mode==='type'||meta?.mode==='speak')setMode(meta.mode)
  if(meta?.msg&&$('msg')){
   $('msg').value=String(meta.msg).slice(0,500)
-  $('count').textContent=$('msg').value.length+' / 500'
-  syncTextReady()
+  lastMsgVal=$('msg').value
+  refresh(true)
  }
  const wav=await draftDb('get')
  if(wav){
@@ -877,18 +881,17 @@ async function restoreComposeDraft(){
   $('speakBox').hidden=mode!=='speak'
   syncSpeakReady()
  }
- try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(DRAFT_KEY)}catch{}
- draftDb('clear')
- if(location.search){
+ draftReady=true
+ saveDraftMeta({pendingReturn:false})
+ if(location.search&&fromSaved){
   const q=new URLSearchParams(location.search)
   q.delete('voice')
   const qs=q.toString()
   history.replaceState?.(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)
  }
  if(recordedWav||$('msg')?.value.trim()){
-  $('note').textContent='Saved voice ready with your message.'
+  $('note').textContent=ownClip()?'Saved voice ready with your message.':'Your message was kept.'
  }
- draftReady=true
 }
 const hash=new URLSearchParams(location.hash.slice(1))
 const fromWidget=hash.get('text')
@@ -951,7 +954,13 @@ $('pass').onkeydown=e=>{
  e.preventDefault()
  submitAccess()
 }
-const onTextChange=()=>{refresh();saveDraftMeta()}
+const onTextChange=()=>{
+ const cur=$('msg')?.value||''
+ if(cur===lastMsgVal)return
+ lastMsgVal=cur
+ refresh(true)
+ saveDraftMeta()
+}
 $('msg').oninput=onTextChange
 $('msg').onchange=onTextChange
 $('lang').onchange=()=>{
@@ -960,6 +969,7 @@ $('lang').onchange=()=>{
  choose()
 }
 $('clear').onclick=()=>{
+ lastMsgVal=''
  input('')
  saveDraftMeta()
  $('msg').focus()
@@ -1016,7 +1026,11 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,ac
   if(mp3)URL.revokeObjectURL(mp3)
   mp3=URL.createObjectURL(file)
   $('audio').src=$('save').href=mp3;$('save').download=fname;$('audio').playbackRate=Number($('rate').value)
-  showTranslation(v.translated,lang,langName(lang));$('player').hidden=false;$('audio').play?.()?.catch(()=>{})
+  $('audio').load?.()
+  showTranslation(v.translated,lang,langName(lang));$('player').hidden=false
+  $('audio').dispatchEvent?.(new Event('loadedmetadata'))
+  $('result').scrollIntoView?.({behavior:'smooth',block:'nearest'})
+  $('audio').play?.()?.catch(()=>{})
   const entry=addTurn(turnKind,lang,v.translated,file,null,turnSrc)
   runPrism(msg,entry,accessCode)
   $('share').hidden=false
@@ -1107,7 +1121,11 @@ async function handleTextGo(){
  if(!live){$('note').textContent='Connect a Sarvam API key to translate and generate speech.';return}
  const code=locked?consumeAccessCode():''
  if(locked&&!code){showAccess('Enter your access code once to unlock for 30 minutes.','',()=>handleTextGo());return}
- await generateSpeechFor(msg,lang,null,code)
+ const btn=$('make')
+ btn.setAttribute('aria-busy','true')
+ btn.textContent=voiceMode()==='text'?'Translating…':'Creating audio…'
+ try{await generateSpeechFor(msg,lang,null,code)}
+ finally{btn.removeAttribute('aria-busy');syncActionLabels()}
 }
 
 $('makeSpeak').onclick=()=>handleSpeakGo()

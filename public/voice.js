@@ -2,11 +2,11 @@ let clip,media,timer,take,takeKey=null,voiceMon
 const standalone=location.pathname==='/my-voice'
 const active=()=>standalone||$('modal').open
 if($('backToCompose')){
- let backHref='/playground'
+ let backHref='/playground?voice=saved'
  try{
   const rt=typeof sessionStorage!=='undefined'?JSON.parse(sessionStorage.getItem('suno-draft')||'null')?.returnTo:null
-  if(params.get('from')==='home'||rt?.startsWith('/?'))backHref='/#message'
-  else if(rt)backHref='/playground'
+  if(params.get('from')==='home'||rt?.startsWith('/?'))backHref='/?voice=saved#message'
+  else if(rt)backHref=rt
  }catch{}
  $('backToCompose').href=backHref
 }
@@ -230,7 +230,7 @@ const libraryUrls=[]
  const v=$('voice')
  if(!v)return
  const prefVoice=getPref('voice'),prefSpeaker=getPref('sarvam-speaker')
- const prev=prefVoice==='text'?'text':((prefVoice==='standard'||!prefVoice)&&prefSpeaker?prefSpeaker:(v.value||(v.selectedIndex===2?'text':v.selectedIndex===1?'own':'standard')))
+ const prev=prefVoice==='text'?'text':(prefVoice==='own'&&activeProfile?'profile:'+activeProfile.key:((prefVoice==='standard'||!prefVoice)&&prefSpeaker?prefSpeaker:(v.value||(v.selectedIndex===2?'text':v.selectedIndex===1?'own':'standard'))))
  v.textContent=''
  const addOpt=(parent,val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;parent.append(o);return o}
  const myLabel=typeof tr==='function'?tr('myVoice'):'My voice'
@@ -430,21 +430,23 @@ async function deleteProfile(key){
 if($('savedSelect'))$('savedSelect').onchange=()=>selectSaved($('savedSelect').value,true)
 const failed=()=>{$('recStatus').textContent='Device storage unavailable. Check browser permissions.'}
 voiceStore('list').then(list=>{
- if(!standalone&&params.get('voice')==='saved'){
+ if(!standalone&&params.get('voice')==='saved'&&list.length){
   storePref('voice','own')
   storePref('voice-audio','own')
  }
  displaySaved(list)
  if(!standalone&&params.get('voice')==='saved'){
+  if(!list.length){storePref('voice','standard')}
   if(langIndex[$('lang').value]>12){$('lang').value='te';choose()}
-  if(!list.length){location.assign('/my-voice');return}
-  history.replaceState(null,'',location.pathname+(location.hash||''))
+  history.replaceState?.(null,'',location.pathname+(location.hash||''))
  }
 }).catch(failed)
 $('persist').onclick=async()=>{
  if(!clip||!$('consent').checked)return
  try{
   const key=await saveCurrentTake()
+  storePref('voice','own')
+  storePref('voice-audio','own')
   const list=await voiceStore('list')
   displaySaved(list,key)
   $('voiceName').value=''
