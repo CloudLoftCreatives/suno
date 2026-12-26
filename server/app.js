@@ -217,7 +217,8 @@ async function generate(req,key,db){
  const form=await (await bounded(req,3400000)).formData().catch(()=>null)
  if(!form||[...form.keys()].some(k=>!['text','sample','language','source','consent','mode','speaker'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
  if(form.has('mode')&&form.get('mode')!=='text')fail('Invalid output mode.',400)
- const text=form.get('text'),language=form.get('language'),clip=form.get('sample')
+ const rawText=form.get('text'),language=form.get('language'),clip=form.get('sample')
+ const text=typeof rawText==='string'?rawText.replace(/\r\n?/g,'\n'):rawText
  const speaker=(form.get('speaker')||'shubh').toLowerCase()
  if(!speakers.has(speaker))fail('Select a valid voice.',400)
  if(typeof text!=='string'||!text.trim()||text.length>500||typeof language!=='string'||!Object.hasOwn(languages,language))return json({error:'Check your language and message length.'},400)

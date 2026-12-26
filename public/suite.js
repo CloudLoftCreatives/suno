@@ -295,15 +295,16 @@ $('docAiGo').onclick=async()=>{
    }
   )
   if(!done)return
-  const extracted=(done.text||'').trim().slice(0,500)
-  if(!extracted)throw Error('No readable text found in document.')
-  $('docAiRaw').textContent=extracted
+  const rawExtracted=(done.text||'').replace(/\r\n?/g,'\n').trim()
+  if(!rawExtracted)throw Error('No readable text found in document.')
+  const speakText=rawExtracted.replace(/\s+/g,' ').slice(0,480).trim()
+  $('docAiRaw').textContent=rawExtracted.slice(0,1500)
   $('docAiOut').hidden=false
   const dstName=pickLabel('docAiDst')
   docAiProg.stage('Detecting urgency & generating '+dstName+' voice…',78,['Analyzing notice urgency with Sarvam Prism…','Translating notice into '+dstName+'…','Synthesizing clear natural speech…'],95)
   const [cls,spk]=await Promise.all([
-   apiJson('/api/classify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:extracted})},null).catch(()=>null),
-   (()=>{const s=new FormData();s.set('text',extracted);s.set('language',$('docAiDst').value);s.set('source','auto');return apiJson('/api/speak',{method:'POST',body:s},()=>$('docAiGo').click())})()
+   apiJson('/api/classify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:speakText})},null).catch(()=>null),
+   (()=>{const s=new FormData();s.set('text',speakText);s.set('language',$('docAiDst').value);s.set('source','auto');return apiJson('/api/speak',{method:'POST',body:s},()=>$('docAiGo').click())})()
   ])
   if(cls?.category){
    $('docAiCat').textContent=cls.urgent?'Urgent · '+cls.category:cls.category
