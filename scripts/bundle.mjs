@@ -1,4 +1,4 @@
-import {readFileSync,appendFileSync} from 'node:fs'
+import {readFileSync,appendFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {pages,sitemap,termsXml} from './pages.mjs'
 let output='\nconst assets=new Map()\n'
@@ -21,6 +21,10 @@ for(const file of ['site.js','i18n.js','app.js','style.css','voice.js','suite.js
 for(const l of ['en','hi','te','ta','kn','ml','bn','mr','gu','pa','od']){
  const f='samples/guide-'+l+'.mp3'
  add('/'+f,readFileSync('public/'+f),'audio/mpeg')
+}
+for(const l of ['bn','gu','hi','kn','ml','mr','od','pa','ta','te','as','brx','doi','ks','kok','mai','mni','ne','sa','sat','sd','ur']){
+ const f='public/i18n/'+l+'.json'
+ if(existsSync(f))add('/i18n/'+l+'.json',readFileSync(f,'utf8'),'application/json; charset=utf-8')
 }
 for(const [path,html] of Object.entries(pages)){
  let content=html.replace(/(href|src)="(\/[^"]+\.(?:js|css|webp|svg|png|ico|jpg))"/g,(match,attr,file)=>versions.has(file)?attr+'="'+file+'?v='+versions.get(file)+'"':match)

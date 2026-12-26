@@ -50,7 +50,7 @@ const groups={'Product':['home','playground','my-voice','suite','languages'],'AI
 const url=name=>name==='home'?'/':'/'+name
 const link=(name,current,cls='')=>`<a href="${url(name)}" class="${cls}"${name===current?' aria-current="page"':''}>${titles[name][0]}</a>`
 const list=(current,map=false)=>Object.entries(groups).map(([key,items])=>`<div><small>${key}</small>${items.map(k=>link(k,current)+(map?'<p>'+titles[k][2]+'</p>':'')).join('')}</div>`).join('')
-const scripts={home:['i18n','app','voice'],playground:['i18n','app','voice'],suite:['suite'],'document-ai':['suite'],'document-translation':['suite'],'video-dubbing':['suite'],'voice-agent':['suite'],'my-voice':['i18n','voice'],feedback:['feedback'],docs:['snippet'],developers:['snippet'],languages:['languages']}
+const scripts={home:['app','voice'],playground:['app','voice'],suite:['suite'],'document-ai':['suite'],'document-translation':['suite'],'video-dubbing':['suite'],'voice-agent':['suite'],'my-voice':['voice'],feedback:['feedback'],docs:['snippet'],developers:['snippet'],languages:['languages']}
 const seoPriority=p=>p==='/'?'1.0':['/playground','/my-voice','/suite','/document-ai','/document-translation','/video-dubbing','/voice-agent','/languages'].includes(p)?'0.9':p.startsWith('/languages/')||['/families','/developers','/docs'].includes(p)?'0.8':['/help','/feedback','/sitemap'].includes(p)?'0.6':'0.4'
 const headIcons=`<link rel="shortcut icon" href="/favicon.ico"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">`
 function seoSchema(name,label,desc,path,extraLang){
@@ -134,9 +134,9 @@ ${home?'<div class="announcement"><span>✦</span>Uniting India · Removing lang
 <nav id="nav" aria-label="Main">${['families','languages','suite','developers','docs','help'].map(k=>link(k,name)).join('')}${link('playground',name,'mobile')}${link('my-voice',name,'mobile')}${link('feedback',name,'mobile')}${link('sitemap',name,'mobile')}</nav>
 <div class="actions">${link('my-voice',name,'pill')}<a href="/playground" class="pill dark"${name==='playground'?' aria-current="page"':''}>Send message</a><button id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false">☰</button></div></div></header>
 <main id="main">${home?body.replace('__STUDIO__',view('playground')):`<section class="wrap content"><div class="intro"><small><a href="/">Suno</a>${suiteNames.has(name)&&name!=='suite'?' &nbsp; / &nbsp; <a href="/suite">AI Suite</a>':''} &nbsp; / &nbsp; ${label}</small><h1>${heading}</h1><p>${desc}</p></div>${['docs','privacy','help','terms'].includes(name)?'<div class="prose">'+body+'</div>':body}</section>`}</main>
-<footer><div class="foot"><div>${view('logo')}<p>Uniting India by removing language barriers.</p><div class="foot-tools"><button class="pill" id="textSize" aria-pressed="false">Larger text</button>${scripts[name]?.includes('i18n')?footLangControl:''}</div></div>${list(name)}</div><div class="legal">© 2026 Suno <span>Powered by Sarvam AI</span></div></footer>
+<footer><div class="foot"><div>${view('logo')}<p>Uniting India by removing language barriers.</p><div class="foot-tools"><button class="pill" id="textSize" aria-pressed="false">Larger text</button>${footLangControl}</div></div>${list(name)}</div><div class="legal">© 2026 Suno <span>Powered by Sarvam AI</span></div></footer>
 ${(home||name==='playground')?view('recorder'):''}${suiteNames.has(name)?view('access'):''}
-<script src="/site.js" defer></script>${(scripts[name]||[]).map(x=>'<script src="/'+x+'.js" defer></script>').join('')}</body></html>`
+<script src="/site.js" defer></script><script src="/i18n.js" defer></script>${(scripts[name]||[]).map(x=>'<script src="/'+x+'.js" defer></script>').join('')}</body></html>`
 }
 function renderLang([code,slug,name,native,stdVoice,ownVoice,region]){
  const path='/languages/'+slug
@@ -156,8 +156,8 @@ function renderLang([code,slug,name,native,stdVoice,ownVoice,region]){
 <nav id="nav" aria-label="Main">${['families','languages','suite','developers','docs','help'].map(k=>link(k,'languages')).join('')}${link('playground','languages','mobile')}${link('my-voice','languages','mobile')}${link('feedback','languages','mobile')}${link('sitemap','languages','mobile')}</nav>
 <div class="actions">${link('my-voice','languages','pill')}<a href="/playground" class="pill dark">Send message</a><button id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false">☰</button></div></div></header>
 <main id="main"><section class="wrap content"><div class="intro"><small><a href="/">Suno</a> &nbsp; / &nbsp; <a href="/languages">Languages</a> &nbsp; / &nbsp; ${name}</small><h1>${name} (${native}) Translator</h1><p>${desc}</p></div>${body}</section></main>
-<footer><div class="foot"><div>${view('logo')}<p>Uniting India by removing language barriers.</p><button class="pill" id="textSize" aria-pressed="false">Larger text</button></div>${list('languages')}</div><div class="legal">© 2026 Suno <span>Powered by Sarvam AI</span></div></footer>
-<script src="/site.js" defer></script></body></html>`
+<footer><div class="foot"><div>${view('logo')}<p>Uniting India by removing language barriers.</p><div class="foot-tools"><button class="pill" id="textSize" aria-pressed="false">Larger text</button>${footLangControl}</div></div>${list('languages')}</div><div class="legal">© 2026 Suno <span>Powered by Sarvam AI</span></div></footer>
+<script src="/site.js" defer></script><script src="/i18n.js" defer></script></body></html>`
 }
 export const pages={
  ...Object.fromEntries(Object.keys(titles).map(k=>[url(k),render(k)])),

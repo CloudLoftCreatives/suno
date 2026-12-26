@@ -707,6 +707,9 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .session-pill.warn .session-dot{background:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,.2)}
 .session-ico{width:15px;height:15px;flex:none;opacity:.88}
 #sessionLeft{font-variant-numeric:tabular-nums;white-space:nowrap}
+[dir="rtl"] .sheet,[dir="rtl"] article,[dir="rtl"] dialog,[dir="rtl"] .foot,[dir="rtl"] .map,[dir="rtl"] details,[dir="rtl"] .lang-map,[dir="rtl"] .policy-cards,[dir="rtl"] .intro,[dir="rtl"] .policy-section,[dir="rtl"] .doc-section{text-align:right}
+[dir="rtl"] .code,[dir="rtl"] pre,[dir="rtl"] code,[dir="rtl"] .suite-pre,[dir="rtl"] #pass{direction:ltr;text-align:left}
+[dir="rtl"] .access-dialog{text-align:center}
 @keyframes sessionPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.72}}
 @media(max-width:600px){.ui-bar{justify-content:space-between;width:100%}.session-pill{flex:1;justify-content:center}}
 

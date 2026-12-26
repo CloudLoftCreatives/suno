@@ -45,14 +45,149 @@ function applyI18n(){
   if(k)el.placeholder=tr(k)
  })
  const isRtl=['ur','ks','sd'].includes(l)
+ if(document.documentElement){
+  document.documentElement.lang=l==='od'?'or':l
+  document.documentElement.dir=isRtl?'rtl':'ltr'
+ }
  if($('composeCard'))$('composeCard').dir=isRtl?'rtl':'ltr'
  if($('modal'))$('modal').dir=isRtl?'rtl':'ltr'
  if(typeof syncSunoSelect==='function')document.querySelectorAll('.sheet select, .foot-lang-pick select').forEach(s=>syncSunoSelect(s))
+ applyWholeSiteI18n(l)
 }
-if($('uiLang')&&!$('uiLang').dataset.bound){
- $('uiLang').dataset.bound='1'
+
+const i18nPacks=new Map()
+const i18nInflight=new Map()
+const origTextMap=typeof WeakMap==='function'?new WeakMap():null
+const origPhMap=typeof WeakMap==='function'?new WeakMap():null
+const origOptMap=typeof WeakMap==='function'?new WeakMap():null
+const PACK_PREFIX='suno-i18n-v1-'
+const NO_SITE_TR='script,style,pre,code,svg,#uiLang,#lang,#promptLang,#docAiSrc,#docAiDst,#docTrSrc,#docTrDst,#dubSrc,#dubDst,#agentLang,#promptText,#spoken,#docAiRaw,#docAiTrans,.turn-dst,.turn-src,.agent-msg p,#guideText,[lang],[data-no-i18n],.suno-trigger,.suno-menu'
+const LANG_SELECT_IDS=new Set(['uiLang','lang','promptLang','docAiSrc','docAiDst','docTrSrc','docTrDst','dubSrc','dubDst','agentLang'])
+let siteApplying=false,siteTimer=null,siteObs=null
+
+function readCachedPack(l){
+ if(i18nPacks.has(l))return i18nPacks.get(l)
+ try{
+  if(typeof localStorage==='undefined')return null
+  const raw=localStorage.getItem(PACK_PREFIX+l)
+  if(!raw)return null
+  const parsed=JSON.parse(raw)
+  if(parsed&&typeof parsed==='object'){i18nPacks.set(l,parsed);return parsed}
+ }catch{}
+ return null
+}
+function fetchSitePack(l){
+ if(!l||l==='en'||typeof fetch!=='function')return Promise.resolve(null)
+ if(i18nPacks.has(l))return Promise.resolve(i18nPacks.get(l))
+ if(i18nInflight.has(l))return i18nInflight.get(l)
+ const p=fetch('/i18n/'+encodeURIComponent(l)+'.json').then(r=>r.ok?r.json():null).then(d=>{
+  i18nInflight.delete(l)
+  if(d&&typeof d==='object'){
+   i18nPacks.set(l,d)
+   try{if(typeof localStorage!=='undefined')localStorage.setItem(PACK_PREFIX+l,JSON.stringify(d))}catch{}
+   if(getUiLang()===l)applyWholeSiteI18n(l)
+  }
+  return d
+ }).catch(()=>{i18nInflight.delete(l);return null})
+ i18nInflight.set(l,p)
+ return p
+}
+function lookupPhrase(dict,raw){
+ if(!dict||!raw)return ''
+ const clean=String(raw).replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim()
+ if(!clean)return ''
+ if(Object.hasOwn(dict,clean))return dict[clean]
+ return ''
+}
+function applyWholeSiteI18n(l=getUiLang()){
+ if(siteApplying||!origTextMap||typeof document.createTreeWalker!=='function')return
+ let dict=null
+ if(l!=='en'){
+  const cached=readCachedPack(l)
+  fetchSitePack(l)
+  if(cached)dict=cached
+ }
+ siteApplying=true
+ try{
+  const roots=document.querySelectorAll('header,main,footer,.announcement,dialog')
+  const filter=typeof NodeFilter!=='undefined'?NodeFilter.SHOW_TEXT:4
+  for(const root of roots){
+   const w=document.createTreeWalker(root,filter)
+   let node
+   while((node=w.nextNode())){
+    const p=node.parentElement
+    if(!p||p.closest?.(NO_SITE_TR)||p.closest?.('[data-i18n]'))continue
+    let orig=origTextMap.get(node)
+    if(orig===undefined){
+     orig=node.nodeValue
+     if(!orig||!/[A-Za-z]{2,}/.test(orig))continue
+     origTextMap.set(node,orig)
+    }
+    if(!dict){
+     if(node.nodeValue!==orig)node.nodeValue=orig
+     continue
+    }
+    const crumb=orig.match(/^([\s\u00a0]*\/[\s\u00a0]+)(.+?)([\s\u00a0]*)$/)
+    if(crumb){
+     const trVal=lookupPhrase(dict,crumb[2])
+     if(trVal){const next=crumb[1]+trVal+crumb[3];if(node.nodeValue!==next)node.nodeValue=next}
+     continue
+    }
+    const parts=orig.match(/^([\s\u00a0]*)([\s\S]*?)([\s\u00a0]*)$/)
+    const core=parts?parts[2]:orig
+    const trVal=lookupPhrase(dict,core)
+    if(trVal){
+     const next=(parts?parts[1]:'')+trVal+(parts?parts[3]:'')
+     if(node.nodeValue!==next)node.nodeValue=next
+    }
+   }
+  }
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{
+   if(el.closest?.('[data-i18n-ph],[data-no-i18n]'))return
+   let orig=origPhMap.get(el)
+   if(orig===undefined){orig=el.getAttribute('placeholder')||'';if(!orig)return;origPhMap.set(el,orig)}
+   if(!dict){if(el.placeholder!==orig)el.placeholder=orig;return}
+   const trVal=lookupPhrase(dict,orig)
+   if(trVal&&el.placeholder!==trVal)el.placeholder=trVal
+  })
+  document.querySelectorAll('select').forEach(sel=>{
+   if(LANG_SELECT_IDS.has(sel.id)||sel.closest?.('[data-no-i18n]'))return
+   let changed=false
+   for(const opt of sel.options||[]){
+    let orig=origOptMap.get(opt)
+    if(orig===undefined){orig=opt.textContent||'';origOptMap.set(opt,orig)}
+    if(!dict){if(opt.textContent!==orig){opt.textContent=orig;changed=true};continue}
+    const trVal=lookupPhrase(dict,orig)
+    if(trVal&&opt.textContent!==trVal){opt.textContent=trVal;changed=true}
+   }
+   if(sel.id==='voice'&&sel.children){
+    for(const grp of sel.children){
+     if(grp.tagName!=='OPTGROUP'||!grp.label)continue
+     let origLbl=origOptMap.get(grp)
+     if(origLbl===undefined){origLbl=grp.label;origOptMap.set(grp,origLbl)}
+     if(!dict){if(grp.label!==origLbl){grp.label=origLbl;changed=true}}
+     else{const trVal=lookupPhrase(dict,origLbl);if(trVal&&grp.label!==trVal){grp.label=trVal;changed=true}}
+    }
+   }
+   if(changed&&typeof syncSunoSelect==='function')syncSunoSelect(sel)
+  })
+ }finally{
+  siteApplying=false
+ }
+}
+if(typeof MutationObserver==='function'&&document.body&&typeof document.createTreeWalker==='function'){
+ siteObs=new MutationObserver(()=>{
+  if(siteApplying||getUiLang()==='en')return
+  clearTimeout(siteTimer)
+  siteTimer=setTimeout(()=>applyWholeSiteI18n(getUiLang()),40)
+ })
+ siteObs.observe(document.body,{childList:true,subtree:true})
+}
+if($('uiLang')&&!$('uiLang').dataset?.bound){
+ if($('uiLang').dataset)$('uiLang').dataset.bound='1'
  $('uiLang').addEventListener('change',()=>{
   storePref('ui-lang',$('uiLang').value)
   applyI18n()
  })
 }
+if(document.querySelectorAll&&!$('composeCard')&&!$('record'))applyI18n()
