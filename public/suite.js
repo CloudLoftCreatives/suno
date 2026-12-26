@@ -363,6 +363,7 @@ $('docTrGo').onclick=async()=>{
   )
   if(!done)return
   $('docTrDownload').href=done.downloadUrl
+  if($('docTrMsg'))$('docTrMsg').textContent='Translated to '+dstName+' with original layout preserved.'
   $('docTrOut').hidden=false
   docTrProg.done('Translated '+dstName+' document ready.')
  }catch(e){docTrProg.fail(e.message)}finally{$('docTrGo').disabled=false}
@@ -400,7 +401,7 @@ $('dubGo').onclick=async()=>{
   $('dubLinks').textContent=''
   for(const ex of done.exports||[]){
    const a=document.createElement('a')
-   a.className='pill wa';a.href=ex.url;a.target='_blank';a.rel='noopener noreferrer'
+   a.className='pill dark';a.href=ex.url;a.target='_blank';a.rel='noopener noreferrer'
    a.textContent='Download '+ex.type.toUpperCase()+' ('+ex.lang+')'
    $('dubLinks').append(a)
   }
