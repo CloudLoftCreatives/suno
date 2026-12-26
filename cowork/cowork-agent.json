@@ -1,0 +1,25 @@
+{
+  "name": "Suno Family Care Digest Agent",
+  "platform": "Sarvam Cowork (indus.sarvam.ai)",
+  "mcpServer": {
+    "name": "suno-voice-cowork-mcp",
+    "transport": "streamable-http",
+    "url": "https://suno-voice.vercel.app/api/mcp",
+    "authHeader": "x-suno-code"
+  },
+  "webhook": {
+    "url": "https://suno-voice.vercel.app/api/cowork/webhook",
+    "method": "POST",
+    "samplePayload": {
+      "message": "Parent teacher meeting is on Saturday at 10 am in Room 4.",
+      "targetLanguage": "te",
+      "speaker": "shubh",
+      "includeAudio": true
+    }
+  },
+  "tools": [
+    "suno_classify_notice",
+    "suno_translate_and_speak",
+    "suno_list_languages"
+  ]
+}

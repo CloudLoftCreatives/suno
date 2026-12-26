@@ -40,6 +40,7 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 | **Token Factory (`embeddinggemma-2`)** | `POST /v2/embeddings` | Semantic search across saved **Message history** (e.g. searching `"medicine"` or `"doctor pills"` matches prescriptions) | `/playground` (**Message history**) |
 | **Document AI & Document Translation** | `POST /doc-ai/v1/job/*`, `POST /translate/document/jobs/*` | Extracts PDF/photo notices -> checks urgency -> creates spoken MP3; translates documents preserving layout | `/suite` (**Document AI** & **Document Translation**) |
 | **Voice Agents (Samvaad & Realtime WS)** | `POST /api/agent`, `POST /api/agent/session`, `wss://api.sarvam.ai/text-to-speech/ws` | Multi-turn spoken call/chat assistant with `bulbul:v3` WebSocket TTS streaming (automatic REST fallback) and realtime session metadata | `/suite?tool=agent` |
+| **Sarvam Cowork (MCP + Skill + Webhook)** | `POST /api/mcp`, `POST /api/cowork/webhook`, [`cowork/suno-family-translator/SKILL.md`](cowork/suno-family-translator/SKILL.md) | Remote JSON-RPC 2.0 MCP connector (`suno_translate_and_speak`, `suno_classify_notice`, `suno_list_languages`) & scheduled Cowork workflow webhook | `/docs` & `indus.sarvam.ai` |
 
 ---
 
@@ -73,9 +74,13 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 
 ### 6. Website Embed, Guides & Mobile Optimization
 - **1-Line Embed Widget (`/developers`, `/docs`, `public/widget.js`):** Any website can add `<script src="https://suno-voice.vercel.app/widget.js" data-target="#notice"></script>` to attach a **Listen with Suno** button that opens pre-filled speech generation in Suno.
-- **Pages Across the Site:** `/` (Home + Studio), `/playground` (Full Studio + History), `/my-voice` (Voice Library), `/suite` (4-Tool AI Suite), `/languages` (Interactive 23-Language Directory), `/families` (Use Cases & WhatsApp Workflow), `/developers` (Interactive Snippet Builder), `/docs` (Integration & WhatsApp Business Cloud API Roadmap `/docs#whatsapp`), `/help`, `/feedback`, `/privacy`, `/terms`, `/sitemap`.
+- **Pages Across the Site:** `/` (Home + Studio), `/playground` (Full Studio + History), `/my-voice` (Voice Library), `/suite` (4-Tool AI Suite), `/languages` (Interactive 23-Language Directory), `/families` (Use Cases & WhatsApp Workflow), `/developers` (Interactive Snippet Builder), `/docs` (Integration, Cowork MCP & WhatsApp Business Cloud API Roadmap `/docs#whatsapp`), `/help`, `/feedback`, `/privacy`, `/terms`, `/sitemap`.
 - **Upcoming WhatsApp Roadmap (`/docs#whatsapp`):** Documents the planned WhatsApp Business Cloud API webhook flow (currently not active in WhatsApp consumer threads; all live translation and voice sharing run on the web app today).
 - **Responsive Mobile & Tablet UI:** Audited across `360px`–`1120px` phones and tablets with responsive header drawer (`max-width: 1120px`), portrait-tablet composer wrapping, right-edge clamped dropdowns, `16px` mobile inputs to prevent iOS zoom, and `touch-action: manipulation`.
+
+### 7. Sarvam Cowork Agent Integration (`indus.sarvam.ai`)
+- **Remote MCP Server (`https://suno-voice.vercel.app/api/mcp`):** Implements JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) exposing `suno_translate_and_speak`, `suno_classify_notice`, and `suno_list_languages` for Sarvam Cowork's Custom Remote MCP connector.
+- **Cowork Workflow Webhook & Skill ([`cowork/suno-family-translator/SKILL.md`](cowork/suno-family-translator/SKILL.md) & [`cowork/cowork-agent.json`](cowork/cowork-agent.json)):** Ready-to-use Indus Cowork skill and `POST /api/cowork/webhook` endpoint that classifies urgent clinic/school triggers with `sarvam-prism`, translates into 23 languages, and generates spoken MP3 briefs.
 
 ---
 
