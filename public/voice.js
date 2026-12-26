@@ -50,6 +50,7 @@ $('consent').onchange=()=>{
 syncConsentUi()
 function resetClip(){
  if($('persistRow'))$('persistRow').hidden=true
+ setVoiceNameErr('')
  if(take)URL.revokeObjectURL(take)
  take=null;clip=null;takeKey=null
  $('sample').pause();$('sample').removeAttribute('src')
@@ -62,6 +63,23 @@ function resetClip(){
 }
 if($('clearSample'))$('clearSample').onclick=()=>{stop(true);resetClip();$('recStatus').textContent='Ready. Tap Record voice.'}
 $('remove').onclick=()=>{stop(true);resetClip();$('record').click()}
+function voiceNameTaken(name,ignoreKey=null){
+ const low=String(name||'').trim().toLowerCase()
+ if(!low)return false
+ return savedList.some(x=>x.key!==ignoreKey&&(x.key.toLowerCase()===low||x.label.toLowerCase()===low))
+}
+function setVoiceNameErr(msg=''){
+ const row=$('persistRow')
+ if(!row||typeof document.createElement!=='function')return
+ let err=$('voiceNameErr')
+ if(!err&&msg){
+  err=document.createElement('p')
+  err.id='voiceNameErr';err.className='access-err';err.setAttribute('role','alert')
+  row.after(err)
+ }
+ if(err){err.textContent=msg;err.hidden=!msg}
+ if(msg&&$('recStatus'))$('recStatus').textContent=msg
+}
 async function saveCurrentTake(explicitName){
  let fallback='me'
  if(savedList.some(x=>x.key==='me')){
@@ -69,7 +87,9 @@ async function saveCurrentTake(explicitName){
   while(savedList.some(x=>x.key.toLowerCase()==='voice '+n||x.label.toLowerCase()==='voice '+n))n++
   fallback='Voice '+n
  }
- const name=explicitName||$('voiceName')?.value.trim()||takeKey||fallback
+ const typed=explicitName||$('voiceName')?.value.trim()||''
+ if(typed&&voiceNameTaken(typed,takeKey))throw Object.assign(Error('exists'),{nameError:'A voice named "'+typed+'" already exists. Choose a different name.'})
+ const name=typed||takeKey||fallback
  if(takeKey&&takeKey!==name){
   try{await voiceStore('delete',null,takeKey)}catch{}
  }
@@ -315,7 +335,7 @@ function renderSavedCards(){
 async function renameProfile(oldKey,newKey){
  const entry=savedList.find(x=>x.key===oldKey)
  if(!entry)return
- if(newKey.toLowerCase()==='me'||savedList.some(x=>x.key!==oldKey&&(x.key.toLowerCase()===newKey.toLowerCase()||x.label.toLowerCase()===newKey.toLowerCase()))){
+ if(newKey.toLowerCase()==='me'||voiceNameTaken(newKey,oldKey)){
   $('recStatus').textContent='A voice named "'+newKey+'" already exists. Choose a different name.'
   renderSavedCards()
   return
@@ -438,6 +458,7 @@ $('persist').onclick=async()=>{
  if(!clip||!$('consent').checked)return
  try{
   const key=await saveCurrentTake()
+  setVoiceNameErr('')
   storePref('voice','own')
   storePref('voice-audio','own')
   const list=await voiceStore('list')
@@ -445,7 +466,16 @@ $('persist').onclick=async()=>{
   $('voiceName').value=''
   $('recStatus').textContent='Saved "'+(key==='me'?'My voice':key)+'" to Your saved voices. Record another or go Back to messages.'
   if(!standalone&&$('modal')?.open)$('modal').close()
- }catch{failed()}
+ }catch(e){
+  if(e?.nameError){
+   setVoiceNameErr(e.nameError)
+   $('voiceName')?.focus?.()
+   $('voiceName')?.select?.()
+  }else{failed()}
+ }
 }
-if($('voiceName'))$('voiceName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('persist').click()}}
+if($('voiceName')){
+ $('voiceName').oninput=()=>setVoiceNameErr('')
+ $('voiceName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('persist').click()}}
+}
 $('modal').addEventListener('close',()=>{$('sample').pause()})
