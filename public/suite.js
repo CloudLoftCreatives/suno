@@ -109,6 +109,139 @@ async function pollUntil(fn,onTick,maxTries=30){
  throw Error('Job is still running. Check again in a moment.')
 }
 
+function createProgress(statusId){
+ let box=null,dot=null,txt=null,pctEl=null,timeEl=null,fill=null
+ let timer=null,started=0,pct=0,capPct=92,lines=[],lineIdx=0,tickCount=0,active=false
+ function mount(){
+  if(box||typeof document.createElement!=='function')return
+  const st=$(statusId)
+  if(!st||!st.parentElement)return
+  box=document.createElement('div')
+  box.className='live-progress'
+  box.hidden=true
+  box.setAttribute('aria-live','polite')
+  const row=document.createElement('div')
+  row.className='lp-row'
+  const main=document.createElement('div')
+  main.className='lp-main'
+  dot=document.createElement('span')
+  dot.className='lp-dot'
+  dot.setAttribute('aria-hidden','true')
+  txt=document.createElement('span')
+  txt.className='lp-text'
+  main.append(dot,txt)
+  const meta=document.createElement('div')
+  meta.className='lp-meta'
+  pctEl=document.createElement('span')
+  pctEl.className='lp-pct'
+  timeEl=document.createElement('span')
+  timeEl.className='lp-time'
+  meta.append(pctEl,timeEl)
+  row.append(main,meta)
+  const track=document.createElement('div')
+  track.className='lp-track'
+  fill=document.createElement('div')
+  fill.className='lp-fill'
+  track.append(fill)
+  box.append(row,track)
+  st.insertAdjacentElement('afterend',box)
+ }
+ function fmtTime(sec){
+  if(sec<60)return sec+'s'
+  const m=Math.floor(sec/60),s=sec%60
+  return m+'m '+(s<10?'0':'')+s+'s'
+ }
+ function showText(msg){
+  const st=$(statusId)
+  if(st)st.textContent=msg
+  if(!txt)return
+  if(txt.textContent===msg)return
+  txt.classList.add('swap')
+  setTimeout(()=>{if(txt){txt.textContent=msg;txt.classList.remove('swap')}},140)
+ }
+ function syncBar(){
+  if(fill)fill.style.width=Math.round(pct)+'%'
+  if(pctEl)pctEl.textContent=Math.round(pct)+'%'
+  if(timeEl)timeEl.textContent=fmtTime(Math.max(0,Math.floor((Date.now()-started)/1000)))
+ }
+ function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+ return{
+  start(msg,p=12,sub=[],cap=0){
+   mount()
+   stopTimer()
+   active=true
+   started=Date.now()
+   pct=Math.max(4,Math.min(96,p))
+   capPct=Math.min(95,Math.max(cap||pct+14,pct+12))
+   lines=[msg,...sub.filter(Boolean)]
+   lineIdx=0;tickCount=0
+   const st=$(statusId)
+   if(st){st.textContent=msg;if(box)st.hidden=true}
+   if(box){
+    box.className='live-progress is-running'
+    box.hidden=false
+    txt.textContent=msg
+    syncBar()
+   }
+   timer=setInterval(()=>{
+    if(!active)return
+    tickCount++
+    if(pct<capPct)pct=Math.min(capPct,pct+Math.max(0.5,(capPct-pct)*0.12))
+    if(tickCount%3===0&&lines.length>1){
+     lineIdx=(lineIdx+1)%lines.length
+     showText(lines[lineIdx])
+    }
+    syncBar()
+   },1000)
+  },
+  stage(msg,p,sub=[],cap=0){
+   if(!active){this.start(msg,p,sub);return}
+   pct=Math.max(pct,Math.min(96,p))
+   capPct=Math.max(cap||pct+14,pct)
+   capPct=Math.min(95,capPct)
+   const nextLines=[msg,...sub.filter(Boolean)]
+   if(nextLines.join('|')!==lines.join('|')){
+    lines=nextLines;lineIdx=0;tickCount=0
+    showText(msg)
+   }
+   syncBar()
+  },
+  done(msg){
+   stopTimer();active=false;pct=100
+   const st=$(statusId)
+   if(st){st.textContent=msg;st.hidden=Boolean(box)}
+   if(box){
+    box.className='live-progress is-done'
+    box.hidden=false
+    showText(msg)
+    syncBar()
+   }
+  },
+  fail(msg){
+   stopTimer();active=false
+   const st=$(statusId)
+   if(st){st.textContent=msg;st.hidden=Boolean(box)}
+   if(box){
+    box.className='live-progress is-error'
+    box.hidden=false
+    if(fill)fill.style.width=Math.max(12,Math.round(pct))+'%'
+    showText(msg)
+   }
+  },
+  idle(msg){
+   stopTimer();active=false
+   if(box)box.hidden=true
+   const st=$(statusId)
+   if(st){st.hidden=false;st.textContent=msg}
+  }
+ }
+}
+const docAiProg=createProgress('docAiStatus')
+const docTrProg=createProgress('docTrStatus')
+const dubTracker=createProgress('dubStatus')
+const agentProg=createProgress('agentStatus')
+const pickLabel=id=>{const el=$(id);return el?.options?.[el.selectedIndex]?.textContent?.split('·')?.[0]?.trim()||'Target language'}
+
 // 1. Document AI -> Text -> Voice
 let sampleImgFile=null
 $('sampleDocImg').onclick=()=>{
@@ -125,38 +258,39 @@ $('sampleDocImg').onclick=()=>{
  ctx.fillText('and submit signed consent forms before Friday.',48,235)
  c.toBlob(b=>{
   sampleImgFile=new File([b],'school-notice.png',{type:'image/png'})
-  $('docAiStatus').textContent='Sample notice image loaded. Tap Extract & Create audio.'
+  docAiProg.idle('Sample notice image loaded. Tap Extract & Create audio.')
  },'image/png')
 }
 $('docAiFile').onchange=()=>{sampleImgFile=null}
 let docAiUrl=null
 $('docAiGo').onclick=async()=>{
  const file=$('docAiFile').files[0]||sampleImgFile
- if(!file){$('docAiStatus').textContent='Choose a PDF/image or load the sample notice.';return}
+ if(!file){docAiProg.idle('Choose a PDF/image or load the sample notice.');return}
  const fileErr=await checkUploadFile(file)
- if(fileErr){$('docAiStatus').textContent=fileErr;return}
+ if(fileErr){docAiProg.idle(fileErr);return}
  if(!live){
   $('docAiRaw').textContent='Greenwood Public School Notice: Parent-Teacher Meeting is on Saturday at 10:00 AM in Room 4.'
   $('docAiTrans').textContent='గ్రీన్‌వుడ్ పాఠశాల ప్రకటన: శనివారం ఉదయం 10 గంటలకు రూమ్ 4లో తల్లిదండ్రుల సమావేశం ఉంది.'
   $('docAiOut').hidden=false
-  $('docAiStatus').textContent='Sample preview ready. Connect a Sarvam API key for live Document AI parsing.'
+  docAiProg.idle('Sample preview ready. Connect a Sarvam API key for live Document AI parsing.')
   return
  }
  if(requireUnlocked('Enter your access code to continue.',()=>$('docAiGo').click()))return
  $('docAiGo').disabled=true
  $('docAiOut').hidden=true
  $('docAiPlayer').hidden=true
- $('docAiStatus').textContent='Uploading & parsing document…'
+ docAiProg.start('Uploading '+file.name+' to Document AI…',14,['Sending file securely…','Preparing document pages…'],30)
  try{
   const fd=new FormData();fd.set('file',file,file.name);fd.set('language',$('docAiSrc').value)
   const job=await apiJson('/api/doc-parse',{method:'POST',body:fd},()=>$('docAiGo').click())
-  if(!job){$('docAiStatus').textContent='Enter your access code to continue.';return}
+  if(!job){docAiProg.idle('Enter your access code to continue.');return}
+  docAiProg.stage('Scanning pages & detecting text blocks…',34,['Running Sarvam Vision OCR…','Reading headings, lines & tables…','Cleaning extracted text…'],68)
   const done=await pollUntil(
    ()=>apiJson('/api/doc-parse?jobId='+encodeURIComponent(job.jobId),{method:'GET'},()=>$('docAiGo').click()),
    r=>{
     if(r.status==='failed'||r.status==='rejected')throw Error(r.error||'Could not parse document.')
     if(r.status==='completed'||r.status==='partially_completed')return true
-    $('docAiStatus').textContent='Document AI status: '+r.status+'…'
+    if(r.status==='running'||r.status==='processing')docAiProg.stage('Reading document text & tables…',52,['Extracting readable paragraphs…','Preserving column & line order…'],72)
     return false
    }
   )
@@ -165,7 +299,8 @@ $('docAiGo').onclick=async()=>{
   if(!extracted)throw Error('No readable text found in document.')
   $('docAiRaw').textContent=extracted
   $('docAiOut').hidden=false
-  $('docAiStatus').textContent='Classifying urgency & generating voice…'
+  const dstName=pickLabel('docAiDst')
+  docAiProg.stage('Detecting urgency & generating '+dstName+' voice…',78,['Analyzing notice urgency with Sarvam Prism…','Translating notice into '+dstName+'…','Synthesizing clear natural speech…'],95)
   const [cls,spk]=await Promise.all([
    apiJson('/api/classify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:extracted})},null).catch(()=>null),
    (()=>{const s=new FormData();s.set('text',extracted);s.set('language',$('docAiDst').value);s.set('source','auto');return apiJson('/api/speak',{method:'POST',body:s},()=>$('docAiGo').click())})()
@@ -184,66 +319,76 @@ $('docAiGo').onclick=async()=>{
    $('docAiAudio').src=$('docAiSave').href=docAiUrl
    $('docAiPlayer').hidden=false
   }
-  $('docAiStatus').textContent='Notice extracted, classified, and spoken.'
- }catch(e){$('docAiStatus').textContent=e.message}finally{$('docAiGo').disabled=false}
+  docAiProg.done('Notice extracted, classified, and spoken.')
+ }catch(e){docAiProg.fail(e.message)}finally{$('docAiGo').disabled=false}
 }
 
 // 2. Document Translation
 let sampleTxtFile=null
 $('sampleDocTxt').onclick=()=>{
  sampleTxtFile=new File(['Parent Teacher Meeting Notice\nDate: Saturday 10:00 AM\nRoom: 4\nPlease bring the student progress report.'],'school-circular.txt',{type:'text/plain'})
- $('docTrStatus').textContent='Sample circular loaded. Tap Translate document.'
+ docTrProg.idle('Sample circular loaded. Tap Translate document.')
 }
 $('docTrFile').onchange=()=>{sampleTxtFile=null}
 $('docTrGo').onclick=async()=>{
  const file=$('docTrFile').files[0]||sampleTxtFile
- if(!file){$('docTrStatus').textContent='Choose a PDF, DOCX, or TXT file first.';return}
+ if(!file){docTrProg.idle('Choose a PDF, DOCX, or TXT file first.');return}
  const fileErr=await checkUploadFile(file)
- if(fileErr){$('docTrStatus').textContent=fileErr;return}
- if(!live){$('docTrStatus').textContent='Connect a Sarvam API key to translate full documents.';return}
+ if(fileErr){docTrProg.idle(fileErr);return}
+ if(!live){docTrProg.idle('Connect a Sarvam API key to translate full documents.');return}
  if(requireUnlocked('Enter your access code to continue.',()=>$('docTrGo').click()))return
  $('docTrGo').disabled=true;$('docTrOut').hidden=true
- $('docTrStatus').textContent='Starting document translation…'
+ const srcName=pickLabel('docTrSrc'),dstName=pickLabel('docTrDst')
+ docTrProg.start('Uploading '+file.name+'…',12,['Connecting to Sarvam Document Translation…','Validating document format…'],28)
  try{
   const fd=new FormData();fd.set('file',file,file.name);fd.set('sourceLang',$('docTrSrc').value);fd.set('targetLang',$('docTrDst').value)
   const job=await apiJson('/api/doc-translate',{method:'POST',body:fd},()=>$('docTrGo').click())
-  if(!job){$('docTrStatus').textContent='Enter your access code to continue.';return}
+  if(!job){docTrProg.idle('Enter your access code to continue.');return}
+  docTrProg.stage('Analyzing pages & preserving layout…',30,['Inspecting headings, margins & tables…','Preparing '+srcName+' to '+dstName+' pipeline…'],52)
   const done=await pollUntil(
    ()=>apiJson('/api/doc-translate?jobId='+encodeURIComponent(job.jobId)+'&lang='+encodeURIComponent(job.targetLang),{method:'GET'},()=>$('docTrGo').click()),
    r=>{
     if(r.status==='failed')throw Error(r.error||'Translation failed.')
     if(r.downloadUrl)return true
-    $('docTrStatus').textContent='Status: '+r.status+(r.exportState?' ('+r.exportState+')':'')+'…'
+    if(r.status==='completed'||r.status==='partially_completed'){
+     docTrProg.stage('Finalizing downloadable '+dstName+' file…',82,['Formatting translated pages cleanly…','Packaging output file for download…'],95)
+    }else if(r.status==='running'||r.status==='in_progress'){
+     docTrProg.stage('Translating '+srcName+' to '+dstName+'…',50,['Translating sentences while keeping layout intact…','Applying natural '+dstName+' phrasing…'],78)
+    }
     return false
    },40
   )
   if(!done)return
   $('docTrDownload').href=done.downloadUrl
   $('docTrOut').hidden=false
-  $('docTrStatus').textContent='Document translated cleanly.'
- }catch(e){$('docTrStatus').textContent=e.message}finally{$('docTrGo').disabled=false}
+  docTrProg.done('Translated '+dstName+' document ready.')
+ }catch(e){docTrProg.fail(e.message)}finally{$('docTrGo').disabled=false}
 }
 
 // 3. Dubbing
 $('dubGo').onclick=async()=>{
  const file=$('dubFile').files[0]
- if(!file){$('dubStatus').textContent='Choose an MP4, WebM, MOV, MP3, or WAV clip up to 3.5 MB.';return}
+ if(!file){dubTracker.idle('Choose an MP4, WebM, MOV, MP3, or WAV clip up to 3.5 MB.');return}
  const fileErr=await checkUploadFile(file)
- if(fileErr){$('dubStatus').textContent=fileErr;return}
- if(!live){$('dubStatus').textContent='Connect a Sarvam API key to dub videos.';return}
+ if(fileErr){dubTracker.idle(fileErr);return}
+ if(!live){dubTracker.idle('Connect a Sarvam API key to dub videos.');return}
  if(requireUnlocked('Enter your access code to continue.',()=>$('dubGo').click()))return
- $('dubGo').disabled=true;$('dubOut').hidden=true;$('dubProg').hidden=false;$('dubProg').value=5
- $('dubStatus').textContent='Uploading media to Sarvam Dubbing…'
+ $('dubGo').disabled=true;$('dubOut').hidden=true;$('dubProg').hidden=true;$('dubProg').value=5
+ const dstName=pickLabel('dubDst')
+ dubTracker.start('Uploading clip to Sarvam Dubbing…',10,['Sending media securely…','Detecting audio & speech tracks…'],24)
  try{
   const fd=new FormData();fd.set('file',file,file.name);fd.set('sourceLang',$('dubSrc').value);fd.set('targetLang',$('dubDst').value)
   const job=await apiJson('/api/dub',{method:'POST',body:fd},()=>$('dubGo').click())
-  if(!job){$('dubStatus').textContent='Enter your access code to continue.';return}
+  if(!job){dubTracker.idle('Enter your access code to continue.');return}
+  dubTracker.stage('Analyzing speakers & dialogue…',22,['Separating speech & background sound…','Transcribing original spoken lines…'],45)
   const done=await pollUntil(
    ()=>apiJson('/api/dub?jobId='+encodeURIComponent(job.jobId),{method:'GET'},()=>$('dubGo').click()),
    r=>{
     if(r.status==='failed')throw Error(r.error||'Dubbing failed.')
-    $('dubProg').value=Math.max(10,Number(r.progress||10))
-    $('dubStatus').textContent='Dubbing: '+r.status+(r.step?' · '+r.step:'')+' ('+$('dubProg').value+'%)'
+    const p=Math.max(18,Math.min(96,Number(r.progress||18)))
+    $('dubProg').value=p
+    const label=r.status==='queued'||r.status==='pending'?'Queued for '+dstName+' voice dubbing…':'Dubbing into '+dstName+'…'
+    dubTracker.stage(label,p,['Translating dialogue with timing alignment…','Rendering natural '+dstName+' voice tracks…','Preparing video, audio & SRT exports…'],Math.min(96,p+10))
     return r.status==='completed'||r.status==='partial_failure'
    },50
   )
@@ -256,8 +401,8 @@ $('dubGo').onclick=async()=>{
    $('dubLinks').append(a)
   }
   $('dubOut').hidden=!$('dubLinks').children.length
-  $('dubStatus').textContent='Dubbing complete.'
- }catch(e){$('dubStatus').textContent=e.message}finally{$('dubGo').disabled=false}
+  dubTracker.done('Dubbing complete. Video, audio & subtitles ready.')
+ }catch(e){dubTracker.fail(e.message)}finally{$('dubGo').disabled=false}
 }
 
 // 4. Voice Agent
@@ -281,12 +426,13 @@ async function askAgent({wav=null,text=''}){
   const q=text||'Sample voice call query'
   addAgentLine('user',q)
   addAgentLine('bot','(Preview) Connect a Sarvam API key for live spoken answers in '+$('agentLang').options[$('agentLang').selectedIndex].textContent+'.')
-  $('agentStatus').textContent='Connect a Sarvam API key for live Voice Agent audio.'
+  agentProg.idle('Connect a Sarvam API key for live Voice Agent audio.')
   return
  }
  if(requireUnlocked('Enter your access code to continue.',()=>askAgent({wav,text})))return
  $('agentSend').disabled=true;$('agentMic').disabled=true
- $('agentStatus').textContent='Listening & thinking…'
+ const langLabel=pickLabel('agentLang')
+ agentProg.start(wav?'Listening & transcribing speech…':'Understanding your question…',22,['Thinking with Sarvam 105B…','Synthesizing '+langLabel+' voice via WebSocket…'],92)
  try{
   const fd=new FormData()
   if(wav)fd.set('audio',wav,'call.wav')
@@ -296,7 +442,7 @@ async function askAgent({wav=null,text=''}){
   fd.set('stream','ws')
   fd.set('history',JSON.stringify(agentHistory.slice(-4)))
   const res=await apiJson('/api/agent',{method:'POST',body:fd},()=>askAgent({wav,text}))
-  if(!res)return
+  if(!res){agentProg.idle('');return}
   addAgentLine('user',res.userText)
   addAgentLine('bot',res.replyText)
   agentHistory.push({role:'user',content:res.userText},{role:'assistant',content:res.replyText})
@@ -308,8 +454,8 @@ async function askAgent({wav=null,text=''}){
    $('agentAudio').play?.()?.catch(()=>{})
   }
   $('agentText').value=''
-  $('agentStatus').textContent=res.transport==='ws'?'Reply spoken via Sarvam Realtime WebSocket.':'Reply spoken.'
- }catch(e){$('agentStatus').textContent=e.message}finally{$('agentSend').disabled=false;$('agentMic').disabled=false}
+  agentProg.done(res.transport==='ws'?'Reply spoken via Sarvam Realtime WebSocket.':'Reply spoken.')
+ }catch(e){agentProg.fail(e.message)}finally{$('agentSend').disabled=false;$('agentMic').disabled=false}
 }
 $('agentSend').onclick=()=>{const t=$('agentText').value.trim();if(!t){$('agentText').focus();return};askAgent({text:t})}
 $('agentText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('agentSend').click()}}
@@ -320,18 +466,18 @@ $('agentMic').onclick=async()=>{
   const rec=agentMedia;agentMedia=null
   if(rec){
    try{const wav=await rec.stop();if(wav)await askAgent({wav})}
-   catch{$('agentStatus').textContent='Speak for at least 1 second.'}
+   catch{agentProg.idle('Speak for at least 1 second.')}
   }
   return
  }
  if(requireUnlocked('Enter your access code to continue.',()=>$('agentMic').click()))return
  let stream
  try{
-  stream=await openMic(()=>{$('agentStatus').textContent='Allow microphone access to talk.'})
+  stream=await openMic(()=>{agentProg.idle('Allow microphone access to talk.')})
   let left=15
   agentMedia=startAudioRecorder(stream,{minSec:1,maxSec:15,sampleRate:16000})
   agentRec=true;$('agentMic').textContent='Stop (15s)'
-  $('agentStatus').textContent='Talking… tap Stop when done.'
+  agentProg.idle('Talking… tap Stop when done.')
   agentTimer=setInterval(()=>{left--;$('agentMic').textContent=left>0?'Stop ('+left+'s)':'Stopping…';if(left<=0&&agentRec)$('agentMic').click()},1000)
- }catch(e){stream?.getTracks().forEach(t=>t.stop());$('agentStatus').textContent=typeof micErrorMessage==='function'?micErrorMessage(e):'Microphone unavailable.'}
+ }catch(e){stream?.getTracks().forEach(t=>t.stop());agentProg.idle(typeof micErrorMessage==='function'?micErrorMessage(e):'Microphone unavailable.')}
 }

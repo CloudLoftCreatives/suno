@@ -660,7 +660,28 @@ function showTranslation(text,lang,label='Translation'){
 }
 
 const jobs=new Map()
-let jobSeq=0
+let jobSeq=0,jobTicker=null
+function jobStages(job){
+ if(job.stages?.length)return job.stages
+ const name=langName(job.lang)
+ if(job.textOnly)return['Translating into '+name+'…','Refining natural phrasing…']
+ return['Translating into '+name+'…','Synthesizing '+name+' audio…','Cloning natural voice warmth…']
+}
+function syncJobTick(){
+ if(typeof document.createElement!=='function')return
+ if(!jobs.size){if(jobTicker){clearInterval(jobTicker);jobTicker=null};return}
+ if(!jobTicker)jobTicker=setInterval(syncJobTick,1000)
+ for(const [id,job] of jobs){
+  const el=document.querySelector('[data-job-id="'+id+'"]')
+  if(!el)continue
+  const sec=Math.max(0,Math.floor((Date.now()-(job.startedAt||Date.now()))/1000))
+  const tEl=el.querySelector('.lp-time')
+  if(tEl)tEl.textContent=sec+'s'
+  const lines=jobStages(job)
+  const sEl=el.querySelector('.job-stage-text')
+  if(sEl&&lines.length>1)sEl.textContent=lines[Math.floor(sec/3)%lines.length]
+ }
+}
 function renderJobs(){
  const box=$('jobs')
  if(!box)return
@@ -670,9 +691,22 @@ function renderJobs(){
  $('cancel').hidden=!jobs.size
  for(const [id,job] of jobs){
   const row=document.createElement('div')
-  row.className='job-pill'
+  row.className='job-pill';row.dataset.jobId=String(id)
+  const head=document.createElement('div')
+  head.className='job-head'
+  const lbl=document.createElement('div')
+  lbl.className='job-label'
+  const dot=document.createElement('span')
+  dot.className='lp-dot';dot.setAttribute('aria-hidden','true')
   const txt=document.createElement('span')
-  txt.textContent=job.step||(langName(job.lang)+' · '+(job.textOnly?'Translating…':'Preparing audio…'))
+  txt.className='job-stage-text'
+  txt.textContent=jobStages(job)[0]
+  lbl.append(dot,txt)
+  const meta=document.createElement('div')
+  meta.className='job-meta'
+  const tm=document.createElement('span')
+  tm.className='lp-time'
+  tm.textContent=Math.max(0,Math.floor((Date.now()-(job.startedAt||Date.now()))/1000))+'s'
   const btn=document.createElement('button')
   btn.type='button'
   btn.className='pill'
@@ -683,9 +717,17 @@ function renderJobs(){
    renderJobs()
    $('note').textContent='Cancelled '+langName(job.lang)+'.'
   }
-  row.append(txt,btn)
+  meta.append(tm,btn)
+  head.append(lbl,meta)
+  const track=document.createElement('div')
+  track.className='lp-track'
+  const fill=document.createElement('div')
+  fill.className='lp-fill is-indet'
+  track.append(fill)
+  row.append(head,track)
   box.append(row)
  }
+ syncJobTick()
 }
 
 function setSttStatus(msg='',isErr=false){
@@ -945,7 +987,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,ac
  if(own&&(!hasClip||!$('consent').checked)){await openVoiceLibrary();return}
  const id=++jobSeq
  const ctrl=new AbortController()
- jobs.set(id,{lang,textOnly:textOut,ctrl})
+ jobs.set(id,{lang,textOnly:textOut,ctrl,startedAt:Date.now()})
  renderJobs()
  $('note').textContent=''
  const data=new FormData()
@@ -1026,7 +1068,7 @@ async function handleSpeakGo(){
  try{
   if(!transcribedOut){
    const wantAudio=voiceMode()!=='text'
-   jobs.set(sttJobId,{lang,textOnly:!wantAudio,ctrl:{abort(){}},step:'Listening to your voice…'})
+   jobs.set(sttJobId,{lang,textOnly:!wantAudio,ctrl:{abort(){}},startedAt:Date.now(),stages:['Listening to your voice…','Transcribing & cleaning speech…']})
    renderJobs()
    $('note').textContent=''
    const v=await transcribeWav(recordedWav,()=>handleSpeakGo(),code,true)
