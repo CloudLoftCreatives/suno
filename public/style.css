@@ -555,7 +555,7 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .out-tab:disabled{opacity:.42;cursor:not-allowed}
 .speak-box{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:176px;margin-bottom:18px}
 #typeBox{min-height:176px;margin-bottom:18px;display:flex;flex-direction:column;justify-content:space-between}
-#typeBox textarea{flex:1;min-height:76px;margin:0 0 10px!important}
+#typeBox textarea{flex:1 0 auto;min-height:76px;max-height:min(55dvh,460px);overflow-y:hidden;resize:none;margin:0 0 10px!important}
 #typeBox textarea+.line,.quick .sheet #typeBox textarea+.line{margin:0!important}
 @media(min-width:761px) and (max-width:960px){
  body:not(.large) .settings{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}

@@ -122,11 +122,12 @@ const cwRes=await (await request('/api/cowork/webhook',{method:'POST',headers:{o
 assert.equal(cwRes.coworkReady,true);assert.equal(cwRes.urgent,true);assert.equal(cwRes.audio,'YWJj')
 
 // 1,000-char safe limit & multi-chunk voices/clone support
-let cloneCalls=[]
+let cloneCalls=[],cloneRefs=[]
 globalThis.fetch=async(url,opt)=>{
  const p=new URL(url).pathname
  if(p==='/voices/clone'){
   cloneCalls.push(opt.body.get('text'))
+  cloneRefs.push(opt.body.get('ref_audio'))
   return Response.json({audio_b64:Buffer.from('mp3part').toString('base64')})
  }
  if(p==='/text-to-speech'){
@@ -140,9 +141,13 @@ const longStd=new FormData();longStd.set('text','word '.repeat(199)+'x');longStd
 assert.equal((await request('/api/speak',{method:'POST',body:longStd,headers:{origin}})).status,200)
 const tooLong=new FormData();tooLong.set('text','a'.repeat(1001));tooLong.set('language','te');tooLong.set('source','ready')
 assert.equal((await request('/api/speak',{method:'POST',body:tooLong,headers:{origin}})).status,400)
-const longClone=new FormData();longClone.set('text','word '.repeat(180));longClone.set('language','te');longClone.set('sample',wav(),'sample.wav');longClone.set('consent','yes')
+const longClone=new FormData();longClone.set('text','word '.repeat(180));longClone.set('language','te');longClone.set('sample',wav(17),'sample.wav');longClone.set('consent','yes')
 const cloneRes=await request('/api/speak',{method:'POST',body:longClone,headers:{origin}})
 assert.equal(cloneRes.status,200)
 assert(cloneCalls.length>=2&&cloneCalls.every(c=>c.length<=950))
+assert.equal(cloneRefs[0].size,44+16000*2*14)
+const refDv=new DataView(await cloneRefs[0].arrayBuffer())
+assert.equal(refDv.getUint32(4,true),cloneRefs[0].size-8)
+assert.equal(refDv.getUint32(40,true),16000*2*14)
 assert.equal(Buffer.from((await cloneRes.json()).audio,'base64').toString(),'mp3part'.repeat(cloneCalls.length))
 console.log('Dictate, Prism, Embeddings Search, Document AI, Doc Translate, Dubbing, Voice Agent and Cowork MCP flows passed.')

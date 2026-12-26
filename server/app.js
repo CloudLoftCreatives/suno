@@ -36,6 +36,18 @@ async function validWav(clip,minSec=8,maxSec=25,maxBytes=3200000){
   rate>=8000&&rate<=96000&&u32(28)===rate*2&&u16(32)===2&&u32(40)===clip.size-44&&
   clip.size%2===0&&seconds>=minSec&&seconds<=maxSec
 }
+/** Clamp a validated mono 16-bit PCM WAV to maxSec so Sarvam /voices/clone never rejects clips over 15s. */
+async function trimWav(clip,maxSec=14){
+ const bytes=new Uint8Array(await clip.arrayBuffer())
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+ const rate=v.getUint32(24,true),maxData=Math.floor(rate*maxSec)*2
+ if(bytes.byteLength-44<=maxData)return clip
+ const out=bytes.slice(0,44+maxData)
+ const ov=new DataView(out.buffer)
+ ov.setUint32(4,out.byteLength-8,true)
+ ov.setUint32(40,maxData,true)
+ return new Blob([out],{type:'audio/wav'})
+}
 /** Strip synthetic message tags before embedding untrusted text in prompts. */
 const cleanPromptText=text=>text.replaceAll('</message>','').replaceAll('<message>','')
 /** Derive a per-client rate-limit bucket key (falling back to shared when headers omit IP). */
@@ -233,7 +245,7 @@ function translatePayload({input,source_language_code,target_language_code}){
 async function naturalTranslate(key,{text,language,sourceCode='en-IN',pipe=[],allowTranslate=true}){
  const safeText=cleanPromptText(text)
  try{
-  const r=await sarvam(key,'v2/chat/completions',{model:'sarvam-105b',reasoning_effort:'low',messages:[{role:'system',content:naturalSpokenPrompt(language)},{role:'user',content:'<message>'+safeText+'</message>'}]},'POST',1,9000)
+  const r=await sarvam(key,'v2/chat/completions',{model:'sarvam-105b',reasoning_effort:'low',max_tokens:600,messages:[{role:'system',content:naturalSpokenPrompt(language)},{role:'user',content:'<message>'+safeText+'</message>'}]},'POST',1,4500)
   const out=cleanModelText(r.choices?.[0]?.message?.content)
   if(out&&out.length<=2200){pipe.push('sarvam-105b');return out}
  }catch(e){
@@ -320,10 +332,11 @@ async function generate(req,key,db){
  let audio
  if(clip){
  pipe.push('voices/clone')
+ const refClip=await trimWav(clip,14)
  const parts=splitTtsChunks(translated,950)
  const cloneChunk=async txt=>{
   const data=new FormData()
-  data.set('ref_audio',clip,'sample.wav');data.set('text',txt);data.set('language_code',language_code);data.set('output_audio_codec','mp3')
+  data.set('ref_audio',refClip,'sample.wav');data.set('text',txt);data.set('language_code',language_code);data.set('output_audio_codec','mp3')
   return (await sarvam(key,'voices/clone',data,'POST',2,25000)).audio_b64
  }
  if(parts.length===1){
@@ -583,8 +596,9 @@ async function voiceAgent(req,key,db){
  if(speech.includes(language)||(refClip&&language==='as')){
   const ttsText=clampTtsText(replyText)
   if(refClip){
+   const safeRef=await trimWav(refClip,14)
    const cf=new FormData()
-   cf.set('ref_audio',refClip,'sample.wav');cf.set('text',ttsText);cf.set('language_code',language+'-IN');cf.set('output_audio_codec','mp3')
+   cf.set('ref_audio',safeRef,'sample.wav');cf.set('text',ttsText);cf.set('language_code',language+'-IN');cf.set('output_audio_codec','mp3')
    audio=(await sarvam(key,'voices/clone',cf)).audio_b64||null
    transport='clone'
    pipe.push('voices/clone')

@@ -157,6 +157,7 @@ function setMode(next){
  $('chooseType').setAttribute('aria-pressed',mode==='type')
  $('speakBox').hidden=mode!=='speak'
  $('typeBox').hidden=mode!=='type'
+ if(mode==='type')autoSizeMsg()
  $('makeSpeak').hidden=mode!=='speak'
  $('make').hidden=mode!=='type'
  if(changed){
@@ -888,6 +889,18 @@ function syncActionLabels(){
 function syncVoiceLabel(){
  if(typeof rebuildVoiceSelect==='function')rebuildVoiceSelect()
 }
+function autoSizeMsg(){
+ const el=$('msg')
+ if(!el||$('typeBox')?.hidden||!el.clientWidth)return
+ const y=typeof scrollY==='number'?scrollY:0
+ el.style.height='auto'
+ const border=Math.max(0,el.offsetHeight-el.clientHeight)
+ const maxH=Math.max(120,Math.min(Math.round((typeof innerHeight==='number'?innerHeight:800)*0.55),460))
+ const next=el.scrollHeight+border
+ el.style.height=Math.min(next,maxH)+'px'
+ el.style.overflowY=next>maxH?'auto':'hidden'
+ if(typeof scrollTo==='function'&&scrollY!==y)try{scrollTo({left:scrollX,top:y,behavior:'instant'})}catch{scrollTo(scrollX,y)}
+}
 function refresh(keepOutput=false){
  epoch++
  syncSpeakReady()
@@ -908,6 +921,7 @@ function refresh(keepOutput=false){
  $('count').textContent=$('msg').value.length+' / 1000'
  $('speakBox').hidden=mode!=='speak'
  $('typeBox').hidden=mode!=='type'
+ if(mode==='type')autoSizeMsg()
  if(!keepOutput&&!jobs.size)$('note').textContent=''
 }
 function input(str){$('msg').value=str.slice(0,1000);refresh()}
@@ -1094,6 +1108,8 @@ const onTextChange=()=>{
 }
 $('msg').oninput=onTextChange
 $('msg').onchange=onTextChange
+if(typeof addEventListener==='function')addEventListener('resize',autoSizeMsg,{passive:true})
+for(const btn of [$('large'),$('textSize')])btn?.addEventListener?.('click',()=>requestAnimationFrame(autoSizeMsg))
 $('lang').onchange=()=>{
  storePref(langKeyFor(),$('lang').value)
  if(langIndex[$('lang').value]<=11)storePref(audioLangKeyFor(),$('lang').value)
