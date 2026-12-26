@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 const view=name=>readFileSync('views/'+name+'.html','utf8').trim()
 const titles={
- home:['Home','Your language. Your voice. A billion connections.','Speak or type in your language and let anyone across India hear your message in theirs, with the warmth and familiarity of your own voice.'],
+ home:['Home','Your language. Your voice. A billion connections.','Speak or type in your language. Anyone across India can hear it in theirs, even in your own voice.'],
  playground:['Send message','Send a message','Type or speak a message, pick any language, and hear it spoken in a standard voice or your own cloned voice.'],
  'my-voice':['My voice','A voice they know','Record a 12-second voice sample once. Any text you write or message you speak converts into an audio note in your own voice across 12 languages.'],
  suite:['AI Suite','Sarvam AI Suite','Read photo and PDF notices aloud, translate documents preserving layout, dub short videos, and talk to a multilingual voice agent.'],
