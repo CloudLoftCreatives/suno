@@ -29,7 +29,8 @@ const EXTRA_UI_STRINGS = [
  'Reply spoken.', 'Reply spoken via Sarvam Realtime WebSocket.', 'Reply spoken in your cloned voice.',
  'Talking… tap Stop when done.', 'Speaking…', 'Recording…', 'Ready. Tap Record voice.',
  'Ready. Tap Record voice to add a new voice, or manage saved voices below.',
- 'Step 1: Tick the consent box above to unlock recording.'
+ 'Step 1: Tick the consent box above to unlock recording.',
+ '0.5× (Slow)', 'Playback speed', 'Back to messages'
 ]
 
 function collectStrings() {

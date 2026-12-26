@@ -369,7 +369,7 @@ function syncSunoSelect(sel){
      nameSpan.textContent=node.textContent
      const tagSpan=document.createElement('span')
      tagSpan.className='suno-tag'
-     tagSpan.textContent='My voice'
+     tagSpan.textContent=(typeof tr==='function'&&tr('myVoice'))||'My voice'
      opt.append(nameSpan,tagSpan)
     }else if(isAdd){
      const ns='http://www.w3.org/2000/svg'
