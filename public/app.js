@@ -259,7 +259,7 @@ $('copyText').onclick=async()=>{
 
 const threadUrls=[],turns=[]
 const SAVED_KEY='suno-saved-msgs',PAGE_SIZE=4
-let historyOpen=false,historyPage=1,historyKind='all',searchMatches=null,searchScores=null
+let historyOpen=false,historyPage=1,historyKind='all',searchMatches=null,searchScores=null,pendingAudioLinkId=null,focusedTurnId=null
 const isAudioTurn=t=>Boolean(t&&(t.audioBlob||t.sampleUrl||t.hasAudio||String(t.sig||'').includes('|aud|')))
 const dayKey=ts=>{
  const d=new Date(ts||Date.now())
@@ -326,9 +326,36 @@ async function hydrateTurnAudios(){
 }
 function persistTurns(){
  try{
-  const compact=turns.slice(0,50).map(({id,ts,kind,lang,sourceText,targetText,category,hasAudio,sig})=>({id,ts,kind,lang,sourceText,targetText,category,hasAudio:Boolean(hasAudio||String(sig||'').includes('|aud|')),sig}))
+  const compact=turns.slice(0,50).map(({id,ts,kind,lang,sourceText,targetText,category,hasAudio,linkedAudioId,linkedTextId,sig})=>({id,ts,kind,lang,sourceText,targetText,category,hasAudio:Boolean(hasAudio||String(sig||'').includes('|aud|')),...(linkedAudioId?{linkedAudioId}:{}),...(linkedTextId?{linkedTextId}:{}),sig}))
   localStorage.setItem(SAVED_KEY,JSON.stringify(compact))
  }catch{}
+}
+function findLinkedAudio(t){
+ if(!t||isAudioTurn(t))return null
+ if(t.linkedAudioId){
+  const exact=turns.find(a=>a.id===t.linkedAudioId&&isAudioTurn(a))
+  if(exact)return exact
+ }
+ return turns.find(a=>isAudioTurn(a)&&a.lang===t.lang&&(a.targetText===t.targetText||(t.sourceText&&a.sourceText===t.sourceText)))||null
+}
+function jumpToHistoryTurn(targetId){
+ const target=turns.find(x=>x.id===targetId)
+ if(!target)return
+ if(!historyOpen)setHistoryOpen(true)
+ searchMatches=null;searchScores=null
+ if($('searchReset'))$('searchReset').hidden=true
+ if($('searchStatus'))$('searchStatus').hidden=true
+ if($('historyDate'))$('historyDate').value='all'
+ historyKind=isAudioTurn(target)?'audio':'all'
+ syncHistoryTabUi()
+ const list=filteredTurns()
+ const idx=list.findIndex(x=>x.id===targetId)
+ historyPage=idx>=0?Math.floor(idx/PAGE_SIZE)+1:1
+ focusedTurnId=targetId
+ renderTurnList()
+ const card=typeof document.querySelector==='function'?document.querySelector('[data-turn-id="'+targetId+'"]'):null
+ card?.scrollIntoView?.({behavior:'smooth',block:'center'})
+ setTimeout(()=>{if(focusedTurnId===targetId){focusedTurnId=null;card?.classList?.remove?.('linked-focus')}},2200)
 }
 loadSavedTurns()
 function syncDateOptions(){
@@ -418,8 +445,10 @@ function renderTurnList(){
  }
  for(const t of pageItems){
   const hasAud=isAudioTurn(t)
+  const linkedAudio=!hasAud?findLinkedAudio(t):null
   const item=document.createElement('div')
-  item.className='turn '+t.kind+(hasAud?' turn-audio':' turn-text')
+  item.className='turn '+t.kind+(hasAud?' turn-audio':' turn-text')+(focusedTurnId===t.id?' linked-focus':'')
+  if(item.dataset)item.dataset.turnId=t.id
   const head=document.createElement('div')
   head.className='turn-head'
   const meta=document.createElement('small')
@@ -503,15 +532,27 @@ function renderTurnList(){
    try{await navigator.clipboard.writeText(t.targetText);cp.textContent='✓';setTimeout(()=>{cp.textContent=say('copy')||'Copy'},1500)}catch{}
   }
   const canMakeAudio=Boolean(langIndex[t.lang]<=11||(t.lang==='as'&&ownClip()))
+  if(!hasAud&&linkedAudio){
+   const stBadge=document.createElement('span')
+   stBadge.className='turn-linked-status'
+   stBadge.textContent='✓ Audio already created'
+   act.append(stBadge)
+   const vw=document.createElement('button')
+   vw.type='button';vw.className='pill'
+   vw.textContent='View audio →'
+   vw.onclick=()=>jumpToHistoryTurn(linkedAudio.id)
+   act.append(vw)
+  }
   if(!hasAud&&canMakeAudio){
    const mk=document.createElement('button')
    mk.type='button';mk.className='pill'
-   mk.textContent=(say('createAudio')||'Create audio')+' ▶'
+   mk.textContent=linkedAudio?'Create another audio ▶':((say('createAudio')||'Create audio')+' ▶')
    mk.onclick=()=>{
     setMode('type')
     if(Object.hasOwn(langIndex,t.lang)){$('lang').value=t.lang;storePref(langKeyFor('type'),t.lang)}
     if(typeof $('outAudio')?.onclick==='function'&&voiceMode()==='text')$('outAudio').onclick()
     const displaySrc=t.sourceText||t.targetText
+    pendingAudioLinkId=t.id
     cachedTextResult={msg:displaySrc.trim(),lang:t.lang,translated:t.targetText}
     input(displaySrc)
     saveDraftMeta()
@@ -559,8 +600,10 @@ function shareBlob(blob,url,filename='voice-message.mp3'){
 function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  if(!targetText)return null
  const hasAud=Boolean(audioBlob||sampleUrl)
+ const linkFromId=hasAud?pendingAudioLinkId:null
+ if(hasAud)pendingAudioLinkId=null
  const sig=kind+'|'+(hasAud?'aud':'txt')+'|'+lang+'|'+targetText
- if(turns[0]?.sig===sig){
+ if(!linkFromId&&turns[0]?.sig===sig){
   if(audioBlob&&turns[0].audioBlob!==audioBlob){
    turns[0].audioBlob=audioBlob;turns[0].hasAudio=true
    historyAudioDb('save',turns[0].id,audioBlob)
@@ -572,12 +615,19 @@ function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  if($('searchReset'))$('searchReset').hidden=true
  if($('searchStatus'))$('searchStatus').hidden=true
  const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),kind,lang,sourceText,targetText,audioBlob,sampleUrl,hasAudio:hasAud,sig}
+ if(hasAud){
+  const matchedText=turns.find(prev=>!isAudioTurn(prev)&&(prev.id===linkFromId||(prev.lang===lang&&(prev.targetText===targetText||(sourceText&&prev.sourceText===sourceText)))))
+  if(matchedText){
+   matchedText.linkedAudioId=entry.id
+   entry.linkedTextId=matchedText.id
+  }
+ }
  turns.unshift(entry)
  while(turns.length>50){
   const dropped=turns.pop()
   if(dropped?.id)historyAudioDb('delete',dropped.id)
  }
- if(historyKind!=='all'&&historyKind!==(hasAud?'audio':'text'))historyKind='all'
+ if(!linkFromId&&historyKind!=='all'&&historyKind!==(hasAud?'audio':'text'))historyKind='all'
  historyPage=1
  persistTurns()
  if(audioBlob)historyAudioDb('save',entry.id,audioBlob)
