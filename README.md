@@ -1,6 +1,7 @@
 # Suno · Uniting India by Removing Language Barriers
 
-**Live Website:** https://suno.digitpatrox.com/  
+**Live Website (Primary):** https://suno.digitpatrox.com/  
+**Vercel Mirror:** https://suno-voice.vercel.app/  
 **Send a Message Studio:** https://suno.digitpatrox.com/playground  
 **Sarvam AI Suite:** https://suno.digitpatrox.com/suite ([Document AI](https://suno.digitpatrox.com/document-ai) · [Document Translation](https://suno.digitpatrox.com/document-translation) · [Video Dubbing](https://suno.digitpatrox.com/video-dubbing) · [Voice Agent](https://suno.digitpatrox.com/voice-agent))  
 **Personal Voice Library:** https://suno.digitpatrox.com/my-voice  
@@ -106,7 +107,22 @@ npm start
 
 - **Local server:** Suno runs on `http://localhost:4173`.
 - **Environment variables:** First run initializes `.env` from `.env.example`. Set `SARVAM_API_KEY` from https://dashboard.sarvam.ai/. Leave `SUNO_ACCESS_CODE` blank locally to run unlocked, or set a 16+ character secret to enforce the demo lock dialog (`SUNO_OPEN_DEMO=true` allows open public deployments without an access code). Never commit `.env`.
-- **Test coverage (`npm test`):** Builds `dist/server/index.js`, validates the ESM bundle, checks all 13 HTML routes & 550+ links/assets, verifies 23 translation / 11 standard / 12 personal-voice API combinations, tests all AI Suite flows (Dictate, Prism, Embeddings, Document AI, Document Translation, Dubbing, Voice Agent), checks `widget.js` handoff, and enforces security invariants (`401`/`403`/`413`/`415`/`429` quotas, WAV header checks, SQLite feedback persistence).
+- **Test coverage (`npm test`):** Builds `dist/server/index.js`, validates the ESM bundle, checks all **40 HTML routes & 2,167 links/assets**, verifies 23 translation / 11 standard / 12 personal-voice API combinations, tests all AI Suite flows (Dictate, Prism, Embeddings, Document AI, Document Translation, Dubbing, Voice Agent), checks Cowork MCP JSON-RPC + `widget.js` handoff, and enforces security invariants (`401`/`403`/`413`/`415`/`429` quotas, WAV header checks, SQLite feedback persistence).
+
+---
+
+## Repository Structure
+
+```text
+├── api/index.js               Vercel serverless entry point (SQLite + request proxy)
+├── server/app.js              Zero-dependency ESM backend, Sarvam AI pipelines, CSP & quotas
+├── views/                     Modular HTML views (studio, AI Suite tools, docs, policies)
+├── public/                    Client JS (i18n, recorder, voice library, suite progress UI) & icons
+├── scripts/                   Zero-dep static bundler, page/SEO generator, test suites, IndexNow
+├── cowork/                    Sarvam Cowork Skill & Remote MCP integration definitions
+├── drizzle/                   SQLite schema migration for feedback & rate-limit quotas
+└── .github/workflows/         Automatic post-deploy IndexNow sitemap sync
+```
 
 ---
 

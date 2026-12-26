@@ -1,4 +1,4 @@
-const targets = (process.env.SITE_URL || 'https://suno.digitpatrox.com')
+const targets = (process.env.SITE_URL || 'https://suno.digitpatrox.com,https://suno-voice.vercel.app')
   .split(',')
   .map(s => s.trim().replace(/\/+$/, ''))
   .filter(Boolean)
