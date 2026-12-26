@@ -254,9 +254,10 @@ async function saveSuiteHistory({kind,lang,sourceText='',targetText='',audioBlob
   const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)
   const list=JSON.parse(localStorage.getItem('suno-saved-msgs')||'[]')
   const items=Array.isArray(list)?list:[]
-  const sig=kind+'|'+(audioBlob?'aud':'txt')+'|'+lang+'|'+targetText
-  if(items[0]?.sig!==sig){
-   items.unshift({id,ts:Date.now(),kind,lang,sourceText,targetText,category:urgent?'urgent':'',sig})
+   const hasAud=Boolean(audioBlob)
+   const sig=kind+'|'+(hasAud?'aud':'txt')+'|'+lang+'|'+targetText
+   if(items[0]?.sig!==sig){
+    items.unshift({id,ts:Date.now(),kind,lang,sourceText,targetText,category:urgent?'urgent':'',hasAudio:hasAud,sig})
    localStorage.setItem('suno-saved-msgs',JSON.stringify(items.slice(0,50)))
    if(audioBlob&&typeof indexedDB!=='undefined'){
     const buf=await audioBlob.arrayBuffer().catch(()=>null)

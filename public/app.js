@@ -250,7 +250,8 @@ $('copyText').onclick=async()=>{
 
 const threadUrls=[],turns=[]
 const SAVED_KEY='suno-saved-msgs',PAGE_SIZE=4
-let historyOpen=false,historyPage=1,searchMatches=null,searchScores=null
+let historyOpen=false,historyPage=1,historyKind='all',searchMatches=null,searchScores=null
+const isAudioTurn=t=>Boolean(t&&(t.audioBlob||t.sampleUrl||t.hasAudio||String(t.sig||'').includes('|aud|')))
 const dayKey=ts=>{
  const d=new Date(ts||Date.now())
  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
@@ -310,13 +311,13 @@ async function hydrateTurnAudios(){
  let changed=false
  for(const t of turns){
   const b=map.get(t.id)
-  if(b){t.audioBlob=b;changed=true}
+  if(b){t.audioBlob=b;t.hasAudio=true;changed=true}
  }
  if(changed)renderTurnList()
 }
 function persistTurns(){
  try{
-  const compact=turns.slice(0,50).map(({id,ts,kind,lang,sourceText,targetText,category,sig})=>({id,ts,kind,lang,sourceText,targetText,category,sig}))
+  const compact=turns.slice(0,50).map(({id,ts,kind,lang,sourceText,targetText,category,hasAudio,sig})=>({id,ts,kind,lang,sourceText,targetText,category,hasAudio:Boolean(hasAudio||String(sig||'').includes('|aud|')),sig}))
   localStorage.setItem(SAVED_KEY,JSON.stringify(compact))
  }catch{}
 }
@@ -341,12 +342,40 @@ function syncDateOptions(){
  if(typeof syncSunoSelect==='function')syncSunoSelect(sel)
 }
 function filteredTurns(){
- const base=searchMatches||turns
+ let base=searchMatches||turns
+ if(historyKind==='audio')base=base.filter(t=>isAudioTurn(t))
+ else if(historyKind==='text')base=base.filter(t=>!isAudioTurn(t))
  const f=$('historyDate')?.value||'all'
  if(f==='all')return base
  if(f==='today'){const tk=dayKey(Date.now());return base.filter(t=>dayKey(t.ts)===tk)}
  if(f==='7d'){const cut=Date.now()-7*86400000;return base.filter(t=>(t.ts||0)>=cut)}
  return base.filter(t=>dayKey(t.ts)===f)
+}
+function syncHistoryTabUi(){
+ const aud=turns.filter(t=>isAudioTurn(t)).length
+ const txt=turns.length-aud
+ if($('histAllCount'))$('histAllCount').textContent=String(turns.length)
+ if($('histAudioCount'))$('histAudioCount').textContent=String(aud)
+ if($('histTextCount'))$('histTextCount').textContent=String(txt)
+ for(const [id,k] of [['histAll','all'],['histAudio','audio'],['histText','text']]){
+  const el=$(id)
+  if(!el)continue
+  const active=historyKind===k
+  el.classList.toggle('chosen',active)
+  el.setAttribute('aria-selected',String(active))
+ }
+ if($('historyCount')){
+  const parts=[]
+  if(aud)parts.push(aud+' Audio')
+  if(txt)parts.push(txt+' Text')
+  $('historyCount').textContent=parts.length?parts.join(' · '):String(turns.length)
+ }
+}
+function setHistoryKind(next){
+ historyKind=next==='audio'||next==='text'?next:'all'
+ historyPage=1
+ syncHistoryTabUi()
+ renderTurnList()
 }
 let audiosHydrated=false
 function setHistoryOpen(open){
@@ -363,7 +392,7 @@ function renderTurnList(){
  if(typeof document.createElement!=='function'||typeof $('threadList')?.append!=='function')return
  while(threadUrls.length)URL.revokeObjectURL(threadUrls.pop())
  $('thread').hidden=!turns.length
- if($('historyCount'))$('historyCount').textContent=String(turns.length)
+ syncHistoryTabUi()
  if(!turns.length){$('threadList').textContent='';return}
  syncDateOptions()
  const list=filteredTurns()
@@ -375,27 +404,26 @@ function renderTurnList(){
  if(!pageItems.length){
   const empty=document.createElement('p')
   empty.className='hint'
-  empty.textContent='No messages match this date or search.'
+  empty.textContent=historyKind==='text'?'No saved text translations yet.':historyKind==='audio'?'No saved audio messages yet.':'No messages match this filter or search.'
   $('threadList').append(empty)
  }
  for(const t of pageItems){
+  const hasAud=isAudioTurn(t)
   const item=document.createElement('div')
-  item.className='turn '+t.kind
+  item.className='turn '+t.kind+(hasAud?' turn-audio':' turn-text')
   const head=document.createElement('div')
   head.className='turn-head'
   const meta=document.createElement('small')
   const stamp=fmtStamp(t.ts)
-  const kindLbl=t.kind==='doc-ai'?'Document AI':t.kind==='agent'?'Voice Agent':t.kind==='voice-in'?(say('speak')||'Voice'):(say('type')||'Text')
+  const kindLbl=t.kind==='doc-ai'?'Document AI':t.kind==='agent'?'Voice Agent':t.kind==='voice-in'?'Spoken':'Typed'
   meta.textContent=(t.lang?langName(t.lang)+' · ':'')+kindLbl+(stamp?' · '+stamp:'')
   head.append(meta)
   const badges=document.createElement('div')
   badges.className='pair'
-  if(!t.audioBlob&&!t.sampleUrl){
-   const tb=document.createElement('span')
-   tb.className='score-pill'
-   tb.textContent=say('outText')||'Text'
-   badges.append(tb)
-  }
+  const typeBadge=document.createElement('span')
+  typeBadge.className='turn-type-pill '+(hasAud?'is-audio':'is-text')
+  typeBadge.textContent=hasAud?(say('outAudio')||'Audio'):(say('outText')||'Text')
+  badges.append(typeBadge)
   if(t.category==='urgent'){
    const cat=document.createElement('span')
    cat.className='prism-badge urgent'
@@ -409,7 +437,7 @@ function renderTurnList(){
    sp.textContent=sc+'% match'
    badges.append(sp)
   }
-  if(badges.children.length)head.append(badges)
+  head.append(badges)
   const dst=document.createElement('p')
   dst.className='turn-dst';dst.dir='auto';dst.textContent=t.targetText
   item.append(head,dst)
@@ -451,7 +479,7 @@ function renderTurnList(){
   cp.onclick=async()=>{
    try{await navigator.clipboard.writeText(t.targetText);cp.textContent='✓';setTimeout(()=>{cp.textContent=say('copy')||'Copy'},1500)}catch{}
   }
-  if(!t.audioBlob&&!t.sampleUrl){
+  if(!hasAud){
    const mk=document.createElement('button')
    mk.type='button';mk.className='pill'
    mk.textContent=(say('createAudio')||'Create audio')+' ▶'
@@ -479,6 +507,9 @@ function renderTurnList(){
 }
 renderTurnList()
 $('historyToggle').onclick=()=>setHistoryOpen(!historyOpen)
+$('histAll').onclick=()=>setHistoryKind('all')
+$('histAudio').onclick=()=>setHistoryKind('audio')
+$('histText').onclick=()=>setHistoryKind('text')
 $('historyDate').onchange=()=>{historyPage=1;renderTurnList()}
 $('historyPrev').onclick=()=>{if(historyPage>1){historyPage--;renderTurnList()}}
 $('historyNext').onclick=()=>{historyPage++;renderTurnList()}
@@ -501,10 +532,11 @@ function shareBlob(blob,url,filename='voice-message.mp3'){
 }
 function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  if(!targetText)return null
- const sig=kind+'|'+(audioBlob?'aud':'txt')+'|'+lang+'|'+targetText
+ const hasAud=Boolean(audioBlob||sampleUrl)
+ const sig=kind+'|'+(hasAud?'aud':'txt')+'|'+lang+'|'+targetText
  if(turns[0]?.sig===sig){
   if(audioBlob&&turns[0].audioBlob!==audioBlob){
-   turns[0].audioBlob=audioBlob
+   turns[0].audioBlob=audioBlob;turns[0].hasAudio=true
    historyAudioDb('save',turns[0].id,audioBlob)
    renderTurnList()
   }
@@ -513,12 +545,13 @@ function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  searchMatches=null;searchScores=null
  if($('searchReset'))$('searchReset').hidden=true
  if($('searchStatus'))$('searchStatus').hidden=true
- const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),kind,lang,sourceText,targetText,audioBlob,sampleUrl,sig}
+ const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),kind,lang,sourceText,targetText,audioBlob,sampleUrl,hasAudio:hasAud,sig}
  turns.unshift(entry)
  while(turns.length>50){
   const dropped=turns.pop()
   if(dropped?.id)historyAudioDb('delete',dropped.id)
  }
+ if(historyKind!=='all'&&historyKind!==(hasAud?'audio':'text'))historyKind='all'
  historyPage=1
  persistTurns()
  if(audioBlob)historyAudioDb('save',entry.id,audioBlob)
@@ -1038,7 +1071,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,ac
   if(!v.audio){
    $('player').hidden=true
    showTranslation(v.translated,lang,langName(lang))
-   const entry=addTurn(turnKind,lang,v.translated,mode==='speak'?recordedWav:null,null,turnSrc)
+   const entry=addTurn(turnKind,lang,v.translated,null,null,turnSrc)
    runPrism(msg,entry,accessCode)
    $('note').textContent=''
    return
@@ -1077,7 +1110,7 @@ async function transcribeWav(wav,retryFn=null,accessCode='',saveHistory=true){
  if(v.transcript){$('liveCaption').textContent=label+': '+v.transcript;$('liveCaption').hidden=false}
  showTranslation(v.translated,outLang,label)
  if(saveHistory){
-  const entry=addTurn('voice-in',outLang,v.translated,wav,null,v.transcript)
+  const entry=addTurn('voice-in',outLang,v.translated,null,null,v.transcript)
   runPrism(v.transcript,entry,accessCode)
  }
  return v
@@ -1107,13 +1140,13 @@ async function handleSpeakGo(){
    jobs.set(sttJobId,{lang,textOnly:!wantAudio,ctrl:{abort(){}},startedAt:Date.now(),stages:['Listening to your voice…','Transcribing & cleaning speech…']})
    renderJobs()
    $('note').textContent=''
-   const v=await transcribeWav(recordedWav,()=>handleSpeakGo(),code,true)
+   const v=await transcribeWav(recordedWav,()=>handleSpeakGo(),code,!wantAudio)
    jobs.delete(sttJobId);renderJobs()
    if(wantAudio)await generateSpeechFor(v.translated,lang,'ready',code)
   }else if(transcribedOut.lang===lang&&voiceMode()==='text'){
    showTranslation(transcribedOut.translated,lang,langName(lang))
    $('player').hidden=true
-   addTurn('voice-in',lang,transcribedOut.translated,recordedWav,null,transcribedOut.transcript)
+   addTurn('voice-in',lang,transcribedOut.translated,null,null,transcribedOut.transcript)
    $('note').textContent=''
   }else if(transcribedOut.lang===lang){
    await generateSpeechFor(transcribedOut.translated,lang,'ready',code)
