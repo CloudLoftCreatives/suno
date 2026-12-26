@@ -4,11 +4,11 @@
   "mcpServer": {
     "name": "suno-voice-cowork-mcp",
     "transport": "streamable-http",
-    "url": "https://suno-voice.vercel.app/api/mcp",
+    "url": "https://suno.digitpatrox.com/api/mcp",
     "authHeader": "x-suno-code"
   },
   "webhook": {
-    "url": "https://suno-voice.vercel.app/api/cowork/webhook",
+    "url": "https://suno.digitpatrox.com/api/cowork/webhook",
     "method": "POST",
     "samplePayload": {
       "message": "Parent teacher meeting is on Saturday at 10 am in Room 4.",

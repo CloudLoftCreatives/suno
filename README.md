@@ -1,9 +1,10 @@
 # Suno · Uniting India by Removing Language Barriers
 
-**Live Website:** https://suno-voice.vercel.app/  
-**Send a Message Studio:** https://suno-voice.vercel.app/playground  
-**Sarvam AI Suite:** https://suno-voice.vercel.app/suite  
-**Personal Voice Library:** https://suno-voice.vercel.app/my-voice  
+**Live Website:** https://suno.digitpatrox.com/  
+**Send a Message Studio:** https://suno.digitpatrox.com/playground  
+**Sarvam AI Suite:** https://suno.digitpatrox.com/suite ([Document AI](https://suno.digitpatrox.com/document-ai) · [Document Translation](https://suno.digitpatrox.com/document-translation) · [Video Dubbing](https://suno.digitpatrox.com/video-dubbing) · [Voice Agent](https://suno.digitpatrox.com/voice-agent))  
+**Personal Voice Library:** https://suno.digitpatrox.com/my-voice  
+**Sitemap (40 SEO Pages):** https://suno.digitpatrox.com/sitemap.xml  
 **Hackathon Track:** Resolution 06 · **Call Family More** (Sarvam AI Year-End Hackathon)  
 **Demo Walkthrough Video:** [Watch Walkthrough Video (Suno-Walkthrough.mp4)](Suno-Walkthrough.mp4)  
 **Repository:** https://github.com/CloudLoftCreatives/suno
@@ -38,13 +39,13 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 | **Content Studio (Voice Cloning & Dubbing)** | `POST /voices/clone`, `POST /dubbing/jobs`, `/start`, `/live-status`, `/export-status` | Clones a consented 12s personal voice across 12 languages (including Assamese) and dubs short videos with `.mp4`, audio & `.srt` exports | `/my-voice` & `/suite?tool=dub` |
 | **Sarvam Prism (`sarvam-prism`)** | `POST /v2/systemone` | Scores urgency and classifies notices/messages (`Urgent`, `Family`, `School`, `Care`) | `/` & `/suite` |
 | **Token Factory (`embeddinggemma-2`)** | `POST /v2/embeddings` | Semantic search across saved **Message history** (e.g. searching `"medicine"` or `"doctor pills"` matches prescriptions) | `/playground` (**Message history**) |
-| **Document AI & Document Translation** | `POST /doc-ai/v1/job/*`, `POST /translate/document/jobs/*` | Extracts PDF/photo notices -> checks urgency -> creates spoken MP3; translates documents preserving layout | `/suite` (**Document AI** & **Document Translation**) |
-| **Voice Agents (Samvaad & Realtime WS)** | `POST /api/agent`, `POST /api/agent/session`, `wss://api.sarvam.ai/text-to-speech/ws` | Multi-turn spoken call/chat assistant with `bulbul:v3` WebSocket TTS streaming (automatic REST fallback) and realtime session metadata | `/suite?tool=agent` |
+| **Document AI & Document Translation** | `POST /doc-ai/v1/job/*`, `POST /translate/document/jobs/*` | Extracts PDF/photo notices -> checks urgency -> creates spoken MP3; translates documents preserving layout | `/document-ai` & `/document-translation` |
+| **Voice Agents (Samvaad & Realtime WS)** | `POST /api/agent`, `POST /api/agent/session`, `wss://api.sarvam.ai/text-to-speech/ws` | Multi-turn spoken call/chat assistant with `bulbul:v3` WebSocket TTS streaming (automatic REST fallback) and realtime session metadata | `/voice-agent` |
 | **Sarvam Cowork (MCP + Skill + Webhook)** | `POST /api/mcp`, `POST /api/cowork/webhook`, [`cowork/suno-family-translator/SKILL.md`](cowork/suno-family-translator/SKILL.md) | Remote JSON-RPC 2.0 MCP connector (`suno_translate_and_speak`, `suno_classify_notice`, `suno_list_languages`) & scheduled Cowork workflow webhook | `/docs` & `indus.sarvam.ai` |
 
 ---
 
-## Every Feature on https://suno-voice.vercel.app/
+## Every Feature on https://suno.digitpatrox.com/
 
 ### 1. Text-to-Own-Voice & Two-Way Composer (`/` & `/playground`)
 - **Text -> Audio in Your Own Voice (Flagship Flow):** Type any text message in English, Indic scripts, or mixed Hinglish/Tenglish (`Text` mode, up to 500 chars), choose any supported target language, select **your own saved voice** under **Voice**, and Suno translates your text and generates an audio message spoken **in your own cloned voice** (`POST /voices/clone`).
@@ -67,26 +68,27 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 - Persists up to 50 recent translations and their generated `.mp3` / `.wav` audio blobs in `IndexedDB` (`suno-history-audio`) alongside **Urgent** badges (`sarvam-prism`), date filters (`Today`, `Last 7 days`, `All dates`), pagination (4 per page), `Create audio ▶` upgrade for text-only entries, **Semantic Search** via `embeddinggemma-2`, and **Share audio** / **Download audio** / **Copy**.
 
 ### 5. Sarvam AI Suite (`/suite`)
-- **Document AI (`/suite`):** Upload a school/clinic photo or PDF (`<= 3.5 MB`) or load the built-in sample circular to extract text, classify urgency, translate, and listen to spoken MP3 audio.
-- **Document Translation (`/suite?tool=translate`):** Upload `.pdf`, `.docx`, `.txt`, `.md`, or `.html` documents (or use the sample circular) to translate while preserving formatting.
-- **Video Dubbing (`/suite?tool=dub`):** Upload short clips (`.mp4`, `.webm`, `.mov`, `.mp3`, `.wav`, `.m4a`) with progress tracking to export dubbed video, audio, and `.srt` subtitles with voice cloning.
-- **Voice Agent (`/suite?tool=agent`):** Interactive call/chat assistant with `Talk (15s)` PCM recording, preset quick queries, multi-turn history, speaker & language choice, and Sarvam Realtime WebSocket (`wss://api.sarvam.ai/text-to-speech/ws`) TTS synthesis with automatic REST fallback.
+- **Sarvam AI Suite (`/suite` & dedicated SEO pages):**
+  - **Document AI (`/document-ai`):** Upload a school/clinic photo or PDF (`<= 3.5 MB`) or load the built-in sample circular to extract text, classify urgency, translate, and listen to spoken MP3 audio.
+  - **Document Translation (`/document-translation`):** Upload `.pdf`, `.docx`, `.txt`, `.md`, or `.html` documents (or use the sample circular) to translate while preserving formatting.
+  - **Video Dubbing (`/video-dubbing`):** Upload short clips (`.mp4`, `.webm`, `.mov`, `.mp3`, `.wav`, `.m4a`) with progress tracking to export dubbed video, audio, and `.srt` subtitles with voice cloning.
+  - **Voice Agent (`/voice-agent`):** Interactive call/chat assistant with `Talk (15s)` PCM recording, preset quick queries, multi-turn history, speaker & language choice, and Sarvam Realtime WebSocket (`wss://api.sarvam.ai/text-to-speech/ws`) TTS synthesis with automatic REST fallback.
 
 ### 6. Website Embed, Guides & Mobile Optimization
-- **1-Line Embed Widget (`/developers`, `/docs`, `public/widget.js`):** Any website can add `<script src="https://suno-voice.vercel.app/widget.js" data-target="#notice"></script>` to attach a **Listen with Suno** button that opens pre-filled speech generation in Suno.
-- **Pages Across the Site:** `/` (Home + Studio), `/playground` (Full Studio + History), `/my-voice` (Voice Library), `/suite` (4-Tool AI Suite), `/languages` (Interactive 23-Language Directory), `/families` (Use Cases & WhatsApp Workflow), `/developers` (Interactive Snippet Builder), `/docs` (Integration, Cowork MCP & WhatsApp Business Cloud API Roadmap `/docs#whatsapp`), `/help`, `/feedback`, `/privacy`, `/terms`, `/sitemap`.
+- **1-Line Embed Widget (`/developers`, `/docs`, `public/widget.js`):** Any website can add `<script src="https://suno.digitpatrox.com/widget.js" data-target="#notice"></script>` to attach a **Listen with Suno** button that opens pre-filled speech generation in Suno.
+- **40 Dedicated SEO Pages & Dynamic Sitemap (`/sitemap.xml`):** Includes `/` (Home + Studio), `/playground`, `/my-voice`, `/suite`, `/document-ai`, `/document-translation`, `/video-dubbing`, `/voice-agent`, `/languages`, `/languages/<23-indian-languages>`, `/families`, `/developers`, `/docs`, `/help`, `/feedback`, `/privacy`, `/terms`, `/sitemap`, plus `/robots.txt`, Schema.org JSON-LD, and automatic IndexNow submission (`npm run seo:submit`).
 - **Upcoming WhatsApp Roadmap (`/docs#whatsapp`):** Documents the planned WhatsApp Business Cloud API webhook flow (currently not active in WhatsApp consumer threads; all live translation and voice sharing run on the web app today).
 - **Responsive Mobile & Tablet UI:** Audited across `360px`–`1120px` phones and tablets with responsive header drawer (`max-width: 1120px`), portrait-tablet composer wrapping, right-edge clamped dropdowns, `16px` mobile inputs to prevent iOS zoom, and `touch-action: manipulation`.
 
 ### 7. Sarvam Cowork Agent Integration (`indus.sarvam.ai`)
-- **Remote MCP Server (`https://suno-voice.vercel.app/api/mcp`):** Implements JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) exposing `suno_translate_and_speak`, `suno_classify_notice`, and `suno_list_languages` for Sarvam Cowork's Custom Remote MCP connector.
+- **Remote MCP Server (`https://suno.digitpatrox.com/api/mcp`):** Implements JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) exposing `suno_translate_and_speak`, `suno_classify_notice`, and `suno_list_languages` for Sarvam Cowork's Custom Remote MCP connector.
 - **Cowork Workflow Webhook & Skill ([`cowork/suno-family-translator/SKILL.md`](cowork/suno-family-translator/SKILL.md) & [`cowork/cowork-agent.json`](cowork/cowork-agent.json)):** Ready-to-use Indus Cowork skill and `POST /api/cowork/webhook` endpoint that classifies urgent clinic/school triggers with `sarvam-prism`, translates into 23 languages, and generates spoken MP3 briefs.
 
 ---
 
 ## Quick Verification Guide
 
-1. Visit **https://suno-voice.vercel.app/** (or **/playground**): switch **App language**, tap **Hear guide**, or switch between **Speak** and **Text**.
+1. Visit **https://suno.digitpatrox.com/** (or **/playground**): switch **App language**, tap **Hear guide**, or switch between **Speak** and **Text**.
 2. Tap **Create audio ▶** (or **Translate**), enter the demo access code once (unlocked for 30 minutes across the session), listen/adjust speed (`0.5×`–`1.5×`), and test **Share audio** / **Download audio**.
 3. Open **Message history** below the composer to replay saved audio or search past messages by meaning (`"medicine"`).
 4. Visit **/my-voice** to record and manage local 12-second cloned voices, **/suite** to test Document AI, Document Translation, Video Dubbing, and Voice Agent, and **/developers** to build and test the 1-line website embed.
