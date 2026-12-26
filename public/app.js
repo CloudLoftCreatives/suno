@@ -483,6 +483,20 @@ function renderTurnList(){
   }
   const act=document.createElement('div')
   act.className='turn-actions'
+  const st=document.createElement('button')
+  st.type='button';st.className='pill'+(hasAud?'':' primary-share')
+  st.textContent='Share text'
+  st.onclick=async()=>{
+   if(typeof navigator!=='undefined'&&typeof navigator.share==='function'){
+    try{await navigator.share({text:t.targetText});return}catch(e){if(e.name==='AbortError')return}
+   }
+   try{
+    await navigator.clipboard.writeText(t.targetText)
+    st.textContent='Copied ✓'
+    setTimeout(()=>{st.textContent='Share text'},1800)
+   }catch{$('note').textContent='Tap Copy to share this message.'}
+  }
+  act.append(st)
   const cp=document.createElement('button')
   cp.type='button';cp.className='pill';cp.textContent=say('copy')||'Copy'
   cp.onclick=async()=>{
