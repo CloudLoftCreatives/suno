@@ -18,13 +18,15 @@ function clearSessionCode(){
 const currentCode=()=>getSessionCode()||$('pass').value.trim()
 const accessHdr=()=>locked?{'x-suno-code':currentCode()}:{}
 
+const focusQuiet=el=>{try{el?.focus({preventScroll:true})}catch{el?.focus()}}
 function showSuiteAccess(reason,err='',resume=null){
  if(resume!==null)pendingFn=resume
  $('accessMsg').textContent=reason||'Enter your access code once to unlock for 30 minutes.'
  $('accessErr').textContent=err||''
  $('accessErr').hidden=!err
  $('access').showModal?.()
- $('pass').focus()
+ $('access').scrollTop=0
+ focusQuiet($('pass'))
  $('pass').select?.()
 }
 function hideSuiteAccess(){$('accessErr').textContent='';$('accessErr').hidden=true;$('access').close?.()}
@@ -38,10 +40,10 @@ $('togglePass').onclick=()=>{
  const isPw=$('pass').type==='password'
  $('pass').type=isPw?'text':'password'
  $('togglePass').textContent=isPw?'Hide':'Show'
- $('pass').focus()
+ focusQuiet($('pass'))
 }
 function commitAccess(){
- if(!$('pass').value.trim()){$('accessErr').textContent='Please enter an access code.';$('accessErr').hidden=false;$('pass').focus();return}
+ if(!$('pass').value.trim()){$('accessErr').textContent='Please enter an access code.';$('accessErr').hidden=false;focusQuiet($('pass'));return}
  const fn=pendingFn;pendingFn=null;hideSuiteAccess()
  if(typeof fn==='function')fn()
 }

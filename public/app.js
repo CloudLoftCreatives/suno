@@ -1,5 +1,6 @@
 let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttPending=null,sttRecording=false,pendingAction=null,draftReady=false,lastMsgVal=''
 const ownClip=()=>typeof clip!=='undefined'?clip:null
+const focusQuiet=el=>{try{el?.focus({preventScroll:true})}catch{el?.focus()}}
 /** Open the Apple-style access code dialog and remember the action to resume. */
 function showAccess(reason,error='',resume=null){
  if(resume!==null)pendingAction=resume
@@ -7,7 +8,8 @@ function showAccess(reason,error='',resume=null){
  $('accessErr').textContent=error||''
  $('accessErr').hidden=!error
  $('access').showModal?.()
- $('pass').focus()
+ $('access').scrollTop=0
+ focusQuiet($('pass'))
  $('pass').select?.()
 }
 function hideAccess(){
@@ -946,14 +948,14 @@ $('togglePass').onclick=()=>{
  const show=$('pass').type==='password'
  $('pass').type=show?'text':'password'
  $('togglePass').textContent=show?'Hide':'Show'
- $('pass').focus()
+ focusQuiet($('pass'))
 }
 function submitAccess(){
  const code=$('pass').value.trim()
  if(!$('pass').value.trim()){
   $('accessErr').textContent='Please enter an access code.'
   $('accessErr').hidden=false
-  $('pass').focus()
+  focusQuiet($('pass'))
   return
  }
  const fn=pendingAction
