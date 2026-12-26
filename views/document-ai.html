@@ -1,0 +1,26 @@
+<div class="studio suite-shell"><div class="sheet">
+<section id="panelDocAi" class="suite-panel">
+<div class="suite-head"><div><small>Document AI · Sarvam Vision + Prism + Bulbul v3</small><h3>Upload a photo or PDF notice to listen</h3><p class="hint">Upload a school circular, clinic prescription, bill, or printed paper photo (PDF, PNG, JPG up to 3.5 MB). Suno extracts text cleanly, checks urgency with Sarvam Prism, translates it, and speaks it aloud.</p></div><button type="button" id="sampleDocImg" class="pill">Load sample notice image</button></div>
+<div class="suite-grid">
+<label class="file-drop">Notice file (PDF, PNG, JPG)<input id="docAiFile" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"></label>
+<label>Document language<select id="docAiSrc"><option value="en">English</option><option value="hi">Hindi · हिन्दी</option><option value="te">Telugu · తెలుగు</option><option value="ta">Tamil · தமிழ்</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="bn">Bengali · বাংলা</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="od">Odia · ଓଡ଼ିଆ</option></select></label>
+<label>Speak &amp; translate to<select id="docAiDst"><option value="te">Telugu · తెలుగు</option><option value="hi">Hindi · हिन्दी</option><option value="en">English</option><option value="ta">Tamil · தமிழ்</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="bn">Bengali · বাংলা</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="od">Odia · ଓଡ଼ିଆ</option></select></label>
+</div>
+<div class="pair suite-actions"><button type="button" id="docAiGo" class="pill dark">Extract &amp; Create audio ▶</button><span id="docAiStatus" class="suite-status" role="status"></span></div>
+<div id="docAiOut" class="suite-result" hidden>
+<div class="line"><small>Extracted notice</small><span id="docAiCat" class="prism-badge" hidden></span></div>
+<p id="docAiRaw" dir="auto" class="suite-pre"></p>
+<small>Translated message</small>
+<p id="docAiTrans" dir="auto" class="suite-trans"></p>
+<div id="docAiPlayer" class="line" hidden><audio id="docAiAudio" controls></audio><a id="docAiSave" class="pill dark" download="suno-notice-voice.mp3">Download MP3</a></div>
+</div>
+</section>
+</div></div>
+
+<div class="cards seo-cards">
+<article><small>01 · OCR Vision</small><h3>Reads printed &amp; scanned pages</h3><p>Extracts paragraphs, headings, and tables from smartphone photos or multi-page PDF circulars using Sarvam Vision OCR.</p></article>
+<article><small>02 · Urgency Tagging</small><h3>Highlights urgent school &amp; care alerts</h3><p>Sarvam Prism classifies notices as urgent, school, family, or care so parents and elders never miss a deadline.</p></article>
+<article><small>03 · Natural Voice</small><h3>Spoken audio in 11 voice languages</h3><p>Translates and generates clear MP3 speech you can play immediately or download and forward to family members.</p></article>
+</div>
+
+<div class="suite-nav-strip"><small>More tools in Sarvam AI Suite</small><div class="pair"><a class="pill" href="/document-translation">Document Translation</a><a class="pill" href="/video-dubbing">Video Dubbing</a><a class="pill" href="/voice-agent">Voice Agent</a><a class="pill dark" href="/suite">View all tools</a></div></div>

@@ -6,8 +6,10 @@ const get=(path,opts)=>app.fetch(new Request(new URL(path,root),opts),{})
 const read=async path=>(await get(path)).text()
 const xml=await read('/sitemap.xml')
 const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
-assert.equal(urls.length,13)
+assert.equal(urls.length,17)
+assert(xml.includes('<lastmod>'+new Date().toISOString().slice(0,10)+'</lastmod>'))
 assert((await read('/robots.txt')).includes(root+'/sitemap.xml'))
+assert.equal((await read('/suno2026indexnow89f3c1a2d4e6b7c8.txt')).trim(),'suno2026indexnow89f3c1a2d4e6b7c8')
 const titles=new Set()
 let links=0
 for(const url of urls){

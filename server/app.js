@@ -629,14 +629,14 @@ export default {async fetch(req,env){
   }
  }
  const url=new URL(req.url)
- const aliases={'/index.html':'/','/guide.html':'/docs','/studio':'/playground','/faq':'/help','/favicon.ico':'/favicon.svg'}
+ const aliases={'/index.html':'/','/guide.html':'/docs','/studio':'/playground','/faq':'/help','/favicon.ico':'/favicon.svg','/doc-ai':'/document-ai','/doc-translate':'/document-translation','/dub':'/video-dubbing','/agent':'/voice-agent'}
  const clean=path.replace(/\/+$/,'')||'/'
  const canonical=aliases[clean]||clean
  if(canonical!==path&&assets.has(canonical))return Response.redirect(url.origin+canonical+url.search,308)
  if(!['GET','HEAD'].includes(req.method))return new Response('Method not allowed',{status:405})
  const found=assets.has(path)&&path!=='/404'
  const [body,type,tag]=assets.get(path)||assets.get('/404')
- const dynamic=typeof body==='string'&&body.includes('__BASE__')
+ const dynamic=typeof body==='string'&&(body.includes('__BASE__')||body.includes('__TODAY__'))
  const headers={'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Permissions-Policy':'microphone=(self), camera=(), geolocation=()','Cross-Origin-Opener-Policy':'same-origin','Cache-Control':dynamic?'no-cache':'public, max-age=0, must-revalidate'}
  if(type.startsWith('text/html'))headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; connect-src 'self'"
  if(type.startsWith('text/html'))headers['X-Frame-Options']='SAMEORIGIN'
@@ -646,5 +646,5 @@ export default {async fetch(req,env){
   if(url.searchParams.get('v')===tag.slice(1,-1))headers['Cache-Control']='public, max-age=31536000, immutable'
   if(req.headers.get('if-none-match')===tag)return new Response(null,{status:304,headers})
  }
- return new Response(req.method==='HEAD'?null:dynamic?body.replaceAll('__BASE__',url.origin):body,{status:found?200:404,headers})
+ return new Response(req.method==='HEAD'?null:dynamic?body.replaceAll('__BASE__',url.origin).replaceAll('__TODAY__',new Date().toISOString().slice(0,10)):body,{status:found?200:404,headers})
 }}

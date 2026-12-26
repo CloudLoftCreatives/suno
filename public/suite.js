@@ -56,17 +56,20 @@ fetch('/api/status').then(r=>r.json()).then(v=>{live=Boolean(v.live);locked=Bool
 const tabs=[['tabDocAi','panelDocAi'],['tabDocTr','panelDocTr'],['tabDub','panelDub'],['tabAgent','panelAgent']]
 function openTab(tid){
  for(const [t,p] of tabs){
+  if(!$(t)||!$(p))continue
   const active=t===tid
   $(t).classList.toggle('chosen',active)
   $(t).setAttribute('aria-selected',String(active))
   $(p).hidden=!active
  }
 }
-for(const [t] of tabs)$(t).onclick=()=>openTab(t)
-const tabParam=params.get('tool')
-if(tabParam==='translate')openTab('tabDocTr')
-else if(tabParam==='dub')openTab('tabDub')
-else if(tabParam==='agent')openTab('tabAgent')
+if($('tabDocAi')){
+ for(const [t] of tabs)if($(t))$(t).onclick=()=>openTab(t)
+ const tabParam=params.get('tool')
+ if(tabParam==='translate')openTab('tabDocTr')
+ else if(tabParam==='dub')openTab('tabDub')
+ else if(tabParam==='agent')openTab('tabAgent')
+}
 
 async function apiJson(url,init,retry){
  const code=locked?currentCode():''
@@ -244,6 +247,8 @@ const pickLabel=id=>{const el=$(id);return el?.options?.[el.selectedIndex]?.text
 
 // 1. Document AI -> Text -> Voice
 let sampleImgFile=null
+let docAiUrl=null
+if($('docAiGo')){
 $('sampleDocImg').onclick=()=>{
  const c=document.createElement('canvas')
  c.width=840;c.height=360
@@ -261,8 +266,11 @@ $('sampleDocImg').onclick=()=>{
   docAiProg.idle('Sample notice image loaded. Tap Extract & Create audio.')
  },'image/png')
 }
-$('docAiFile').onchange=()=>{sampleImgFile=null}
-let docAiUrl=null
+let docAiPlaceholder=1
+// End Document AI panel guard below
+if($('docAiGo'))$('docAiFile').onchange=()=>{sampleImgFile=null}
+}
+if($('docAiGo')){
 $('docAiGo').onclick=async()=>{
  const file=$('docAiFile').files[0]||sampleImgFile
  if(!file){docAiProg.idle('Choose a PDF/image or load the sample notice.');return}
@@ -323,9 +331,11 @@ $('docAiGo').onclick=async()=>{
   docAiProg.done('Notice extracted, classified, and spoken.')
  }catch(e){docAiProg.fail(e.message)}finally{$('docAiGo').disabled=false}
 }
+}
 
 // 2. Document Translation
 let sampleTxtFile=null
+if($('docTrGo')){
 $('sampleDocTxt').onclick=()=>{
  sampleTxtFile=new File(['Parent Teacher Meeting Notice\nDate: Saturday 10:00 AM\nRoom: 4\nPlease bring the student progress report.'],'school-circular.txt',{type:'text/plain'})
  docTrProg.idle('Sample circular loaded. Tap Translate document.')
@@ -368,8 +378,10 @@ $('docTrGo').onclick=async()=>{
   docTrProg.done('Translated '+dstName+' document ready.')
  }catch(e){docTrProg.fail(e.message)}finally{$('docTrGo').disabled=false}
 }
+}
 
 // 3. Dubbing
+if($('dubGo')){
 $('dubGo').onclick=async()=>{
  const file=$('dubFile').files[0]
  if(!file){dubTracker.idle('Choose an MP4, WebM, MOV, MP3, or WAV clip up to 3.5 MB.');return}
@@ -409,12 +421,14 @@ $('dubGo').onclick=async()=>{
   dubTracker.done('Dubbing complete. Video, audio & subtitles ready.')
  }catch(e){dubTracker.fail(e.message)}finally{$('dubGo').disabled=false}
 }
+}
 
 // 4. Voice Agent
 const agentHistory=[]
 let agentUrl=null,agentMedia=null,agentRec=false,agentTimer=null
 function addAgentLine(who,text){
  const box=$('agentLog')
+ if(!box)return
  const div=document.createElement('div')
  div.className='agent-msg '+(who==='user'?'user':'bot')
  const tag=document.createElement('small')
@@ -462,6 +476,7 @@ async function askAgent({wav=null,text=''}){
   agentProg.done(res.transport==='ws'?'Reply spoken via Sarvam Realtime WebSocket.':'Reply spoken.')
  }catch(e){agentProg.fail(e.message)}finally{$('agentSend').disabled=false;$('agentMic').disabled=false}
 }
+if($('agentSend')){
 $('agentSend').onclick=()=>{const t=$('agentText').value.trim();if(!t){$('agentText').focus();return};askAgent({text:t})}
 $('agentText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('agentSend').click()}}
 document.querySelectorAll('.agent-prompts button').forEach(b=>b.onclick=()=>askAgent({text:b.dataset.q}))
@@ -485,4 +500,5 @@ $('agentMic').onclick=async()=>{
   agentProg.idle('Talking… tap Stop when done.')
   agentTimer=setInterval(()=>{left--;$('agentMic').textContent=left>0?'Stop ('+left+'s)':'Stopping…';if(left<=0&&agentRec)$('agentMic').click()},1000)
  }catch(e){stream?.getTracks().forEach(t=>t.stop());agentProg.idle(typeof micErrorMessage==='function'?micErrorMessage(e):'Microphone unavailable.')}
+}
 }

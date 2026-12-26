@@ -10,7 +10,8 @@ function add(path,body,type){
 }
 const versions=new Map()
 add('/sitemap.xml',sitemap,'application/xml; charset=utf-8')
-add('/robots.txt','User-agent: *\nDisallow: /api/\nSitemap: __BASE__/sitemap.xml\n','text/plain; charset=utf-8')
+add('/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: __BASE__/sitemap.xml\n','text/plain; charset=utf-8')
+add('/suno2026indexnow89f3c1a2d4e6b7c8.txt','suno2026indexnow89f3c1a2d4e6b7c8','text/plain; charset=utf-8')
 for(const file of ['site.js','i18n.js','app.js','style.css','voice.js','suite.js','languages.js','feedback.js','snippet.js','widget.js','favicon.svg','family.webp']){
  const ext=file.split('.').pop()
  add('/'+file,readFileSync('public/'+file,ext==='webp'?null:'utf8'),{js:'application/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'}[ext])
