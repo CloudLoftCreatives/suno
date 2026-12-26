@@ -242,8 +242,8 @@ async function transcribe(req,key,db){
  const srcLang=detected.split('-')[0]
  const pipe=[engine]
  let translated=transcript
- if(engine!=='saaras:v4 (translate)'&&detected!==language+'-IN'){
-  const hasSrc=Object.hasOwn(languages,srcLang)
+ if(engine!=='saaras:v4 (translate)'&&(detected!==language+'-IN'||(language==='en'&&/[^\x20-\x7e\s]/.test(transcript)))){
+  const hasSrc=Object.hasOwn(languages,srcLang)&&srcLang!==language
   translated=await naturalTranslate(key,{text:transcript,language,sourceCode:hasSrc?detected:'en-IN',pipe,allowTranslate:hasSrc})
  }
  if(!translated)return json({error:'Could not translate that voice message. Please try again.'},422)
