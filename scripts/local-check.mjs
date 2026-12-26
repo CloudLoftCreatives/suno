@@ -10,7 +10,7 @@ process.env.PORT='4173'
 delete process.env.SARVAM_API_KEY
 await import('./server.mjs')
 http.createServer=create
-for(const [port,url,expected] of [[4173,'/','Your words'],[4173,'/playground','id="make"'],[4173,'/api/status','"live":false']]){
+for(const [port,url,expected] of [[4173,'/','Your language. Your voice.'],[4173,'/playground','id="make"'],[4173,'/api/status','"live":false']]){
  let result='',compressed=false
  await routes[port]({headers:{host:'localhost:'+port,'accept-encoding':'gzip'},url,method:'GET',async *[Symbol.asyncIterator](){}},{setHeader(){},writeHead(status,h){assert.equal(status,200);compressed=h['content-encoding']==='gzip'},end(data){result=String(compressed?gunzipSync(data):data)}})
  assert(result.includes(expected))
