@@ -12,17 +12,17 @@ const versions=new Map()
 add('/sitemap.xml',sitemap,'application/xml; charset=utf-8')
 add('/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: __BASE__/sitemap.xml\n','text/plain; charset=utf-8')
 add('/suno2026indexnow89f3c1a2d4e6b7c8.txt','suno2026indexnow89f3c1a2d4e6b7c8','text/plain; charset=utf-8')
-for(const file of ['site.js','i18n.js','app.js','style.css','voice.js','suite.js','languages.js','feedback.js','snippet.js','widget.js','site.webmanifest','favicon.svg','favicon.ico','icon-48.png','icon-192.png','icon-512.png','apple-touch-icon.png','family.webp']){
+for(const file of ['site.js','i18n.js','app.js','style.css','voice.js','suite.js','languages.js','feedback.js','snippet.js','widget.js','site.webmanifest','favicon.svg','favicon.ico','icon-48.png','icon-192.png','icon-512.png','apple-touch-icon.png','family.webp','og-share.jpg']){
  const ext=file.split('.').pop()
- const binary=['webp','png','ico'].includes(ext)
- add('/'+file,readFileSync('public/'+file,binary?null:'utf8'),{js:'application/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp',png:'image/png',ico:'image/x-icon',webmanifest:'application/manifest+json; charset=utf-8'}[ext])
+ const binary=['webp','png','ico','jpg'].includes(ext)
+ add('/'+file,readFileSync('public/'+file,binary?null:'utf8'),{js:'application/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp',png:'image/png',ico:'image/x-icon',jpg:'image/jpeg',webmanifest:'application/manifest+json; charset=utf-8'}[ext])
 }
 for(const l of ['en','hi','te','ta','kn','ml','bn','mr','gu','pa','od']){
  const f='samples/guide-'+l+'.mp3'
  add('/'+f,readFileSync('public/'+f),'audio/mpeg')
 }
 for(const [path,html] of Object.entries(pages)){
- const content=html.replace(/(href|src)="(\/[^"]+\.(?:js|css|webp|svg|png|ico))"/g,(match,attr,file)=>versions.has(file)?attr+'="'+file+'?v='+versions.get(file)+'"':match)
+ const content=html.replace(/(href|src)="(\/[^"]+\.(?:js|css|webp|svg|png|ico|jpg))"/g,(match,attr,file)=>versions.has(file)?attr+'="'+file+'?v='+versions.get(file)+'"':match)
  add(path,content,'text/html; charset=utf-8')
 }
 appendFileSync('dist/server/index.js',output)
