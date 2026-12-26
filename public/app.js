@@ -902,7 +902,7 @@ if(fromWidget){
  draftReady=true
  try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(DRAFT_KEY)}catch{}
  draftDb('clear')
- setMode('type');input(fromWidget);history.replaceState(null,'',location.pathname+location.search)
+ setMode('type');input(fromWidget);lastMsgVal=$('msg').value;history.replaceState(null,'',location.pathname+location.search)
 }else{
  if(modeLangOverride){storePref(langKeyFor('speak'),modeLangOverride);modeLangOverride=null}
  setMode('speak');input('')
@@ -920,10 +920,16 @@ fetch('/api/status').then(r=>r.json()).then(v=>{
  hideAccess()
  syncSessionUi()
  choose()
- if(fromWidget)$('make').click()
+ if(fromWidget){
+  if(voiceMode()==='own'&&!ownClip()){setVoiceKind('standard');syncVoiceChoice()}
+  $('make').click()
+ }
 }).catch(()=>{
  hideAccess()
- if(fromWidget)$('make').click()
+ if(fromWidget){
+  if(voiceMode()==='own'&&!ownClip()){setVoiceKind('standard');syncVoiceChoice()}
+  $('make').click()
+ }
 })
 $('togglePass').onclick=()=>{
  const show=$('pass').type==='password'

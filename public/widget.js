@@ -9,12 +9,13 @@
  button.onclick=()=>{
   let el
   try{el=document.querySelector(mount.dataset.target||'article')}catch{}
-  const text=(el?.innerText??el?.textContent??'').trim()
-  if(!text||text.length>500){
-   button.textContent='Select 1–500 visible characters'
+  const raw=(el?.innerText??el?.textContent??'').replace(/\s+/g,' ').trim()
+  if(!raw){
+   button.textContent='No notice text found'
    if(typeof setTimeout==='function')setTimeout(()=>{button.textContent=label},3000)
    return
   }
+  const text=raw.length>500?(raw.slice(0,495).replace(/\s+\S*$/,'')||raw.slice(0,495)):raw
   const url=new URL('/playground',mount.src)
   if(/^[a-z]{2,3}$/.test(mount.dataset.lang||''))url.searchParams.set('lang',mount.dataset.lang)
   url.hash=new URLSearchParams({text}).toString()

@@ -643,6 +643,10 @@ export default {async fetch(req,env){
   headers['X-Frame-Options']='SAMEORIGIN'
   headers['X-Robots-Tag']=found?'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1':'noindex, follow'
  }
+ if(path==='/widget.js'){
+  headers['Access-Control-Allow-Origin']='*'
+  headers['Cross-Origin-Resource-Policy']='cross-origin'
+ }
  if(url.protocol==='https:')headers['Strict-Transport-Security']='max-age=31536000'
  if(!dynamic&&found){
   headers.ETag=tag
