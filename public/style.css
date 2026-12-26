@@ -575,6 +575,7 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .suite-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
 .suite-tab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border-radius:16px;border:1.5px solid #dfe5f2;background:#f7f9ff;text-align:left;font-weight:650;font-size:15px;color:var(--ink);transition:border-color .18s,background .18s,box-shadow .18s}
 .suite-tab span{font-size:12px;font-weight:400;color:var(--muted)}
+.suite-tab:hover{border-color:#7d95d1;transform:translateY(-1px);color:var(--ink)}
 .suite-tab.chosen{background:#ffffff;border-color:#294694;box-shadow:0 6px 18px rgba(41,70,148,.12)}
 .suite-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
 .suite-head h3{font-size:28px;margin:4px 0 6px}

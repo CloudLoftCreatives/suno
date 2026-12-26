@@ -1,62 +1,18 @@
 <div class="studio suite-shell"><div class="sheet">
-<div class="suite-tabs" role="tablist" aria-label="Sarvam AI Suite tools">
-<button type="button" role="tab" id="tabDocAi" class="suite-tab chosen" aria-selected="true">Document AI<span>Photo / PDF to Voice</span></button>
-<button type="button" role="tab" id="tabDocTr" class="suite-tab" aria-selected="false">Document Translation<span>School PDF layout</span></button>
-<button type="button" role="tab" id="tabDub" class="suite-tab" aria-selected="false">Video Dubbing<span>Dub clips to Indian languages</span></button>
-<button type="button" role="tab" id="tabAgent" class="suite-tab" aria-selected="false">Voice Agent<span>Call &amp; chat assistant</span></button>
+<div class="suite-tabs" aria-label="Sarvam AI Suite tools">
+<a href="/document-ai" class="suite-tab">Document AI<span>Photo / PDF to Voice</span></a>
+<a href="/document-translation" class="suite-tab">Document Translation<span>School PDF layout</span></a>
+<a href="/video-dubbing" class="suite-tab">Video Dubbing<span>Dub clips to Indian languages</span></a>
+<a href="/voice-agent" class="suite-tab">Voice Agent<span>Call &amp; chat assistant</span></a>
 </div>
-
-<section id="panelDocAi" class="suite-panel">
-<div class="suite-head"><div><small>Document AI + Prism + Bulbul v3</small><h3>Read a photo or PDF notice aloud</h3><p class="hint">Upload a school circular, clinic prescription, or paper photo (PDF, PNG, JPG up to 3.5 MB). Suno extracts the text, checks urgency, translates it, and creates an audio message.</p></div><button type="button" id="sampleDocImg" class="pill">Load sample notice image</button></div>
-<div class="suite-grid">
-<label class="file-drop">Notice file (PDF, PNG, JPG)<input id="docAiFile" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"></label>
-<label>Document language<select id="docAiSrc"><option value="en">English</option><option value="hi">Hindi · हिन्दी</option><option value="te">Telugu · తెలుగు</option><option value="ta">Tamil · தமிழ்</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="bn">Bengali · বাংলা</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="od">Odia · ଓଡ଼ିଆ</option></select></label>
-<label>Speak &amp; translate to<select id="docAiDst"><option value="te">Telugu · తెలుగు</option><option value="hi">Hindi · हिन्दी</option><option value="en">English</option><option value="ta">Tamil · தமிழ்</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="bn">Bengali · বাংলা</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="od">Odia · ଓଡ଼ିଆ</option></select></label>
+<div class="cards seo-cards">
+<a href="/document-ai"><small>01 · Vision + Prism + Bulbul v3</small><h3>Document AI →</h3><p>Upload a school or clinic photo/PDF notice. Sarvam Vision extracts text, Prism checks urgency, and Suno reads it aloud.</p></a>
+<a href="/document-translation"><small>02 · Layout-Preserving PDFs</small><h3>Document Translation →</h3><p>Translate PDF, DOCX, or text circulars across 12 Indian languages while keeping tables and formatting intact.</p></a>
+<a href="/video-dubbing"><small>03 · Content Studio</small><h3>Video Dubbing →</h3><p>Dub short family or announcement clips into Indian languages and export MP4, audio, and SRT subtitles.</p></a>
 </div>
-<div class="pair suite-actions"><button type="button" id="docAiGo" class="pill dark">Extract &amp; Create audio ▶</button><span id="docAiStatus" class="suite-status" role="status"></span></div>
-<div id="docAiOut" class="suite-result" hidden>
-<div class="line"><small>Extracted notice</small><span id="docAiCat" class="prism-badge" hidden></span></div>
-<p id="docAiRaw" dir="auto" class="suite-pre"></p>
-<small>Translated message</small>
-<p id="docAiTrans" dir="auto" class="suite-trans"></p>
-<div id="docAiPlayer" class="line" hidden><audio id="docAiAudio" controls></audio><a id="docAiSave" class="pill dark" download="suno-notice-voice.mp3">Download MP3</a></div>
+<div class="cards seo-cards">
+<a href="/voice-agent"><small>04 · Samvaad / Realtime WS</small><h3>Voice Agent →</h3><p>Talk or type in any Indian language for natural spoken assistance powered by Sarvam Dictate, 105B, and Bulbul v3.</p></a>
+<a href="/playground"><small>Two-Way Studio</small><h3>Send a message →</h3><p>Speak or type any message and generate playable voice notes in standard AI voices or your own cloned voice.</p></a>
+<a href="/my-voice"><small>12-Second Voice Cloning</small><h3>My voice library →</h3><p>Record once locally in your browser so every translated text message speaks in your own voice.</p></a>
 </div>
-</section>
-
-<section id="panelDocTr" class="suite-panel" hidden>
-<div class="suite-head"><div><small>Document Translation</small><h3>Translate school &amp; office documents</h3><p class="hint">Upload a PDF, DOCX, or text notice (up to 3.5 MB). Layout and formatting are preserved by Sarvam Document Translation.</p></div><button type="button" id="sampleDocTxt" class="pill">Load sample school circular</button></div>
-<div class="suite-grid">
-<label class="file-drop">Document (PDF, DOCX, TXT)<input id="docTrFile" type="file" accept=".pdf,.docx,.txt,.md,.html"></label>
-<label>From language<select id="docTrSrc"><option value="en">English</option><option value="hi">Hindi · हिन्दी</option><option value="te">Telugu · తెలుగు</option><option value="ta">Tamil · தமிழ்</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="bn">Bengali · বাংলা</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="od">Odia · ଓଡ଼ିଆ</option><option value="as">Assamese · অসমীয়া</option></select></label>
-<label>Translate to<select id="docTrDst"><option value="hi">Hindi · हिन्दी</option><option value="te">Telugu · తెలుగు</option><option value="ta">Tamil · தமிழ்</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="bn">Bengali · বাংলা</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="od">Odia · ଓଡ଼ିଆ</option><option value="en">English</option></select></label>
-</div>
-<div class="pair suite-actions"><button type="button" id="docTrGo" class="pill dark">Translate document</button><span id="docTrStatus" class="suite-status" role="status"></span></div>
-<div id="docTrOut" class="suite-result suite-done-bar" hidden><div class="suite-done-meta"><small>Translated file</small><p id="docTrMsg">Translated document ready with layout preserved.</p></div><a id="docTrDownload" class="pill dark" target="_blank" rel="noopener noreferrer">Download document</a></div>
-</section>
-
-<section id="panelDub" class="suite-panel" hidden>
-<div class="suite-head"><div><small>Content Studio Dubbing</small><h3>Dub short video clips into regional languages</h3><p class="hint">Upload a short family video, announcement, or reel clip (MP4, WebM, MOV, MP3, WAV up to 3.5 MB) to dub speech and export subtitles.</p></div></div>
-<div class="suite-grid">
-<label class="file-drop">Video or audio clip (up to 3.5 MB)<input id="dubFile" type="file" accept=".mp4,.webm,.mov,.mp3,.wav,.m4a,video/*,audio/*"></label>
-<label>Original language<select id="dubSrc"><option value="en">English</option><option value="hi">Hindi · हिन्दी</option><option value="te">Telugu · తెలుగు</option><option value="ta">Tamil · தமிழ்</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="bn">Bengali · বাংলা</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="od">Odia · ଓଡ଼ିଆ</option></select></label>
-<label>Dub to<select id="dubDst"><option value="te">Telugu · తెలుగు</option><option value="hi">Hindi · हिन्दी</option><option value="ta">Tamil · தமிழ்</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="bn">Bengali · বাংলা</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="od">Odia · ଓଡ଼ିଆ</option><option value="en">English</option></select></label>
-</div>
-<div class="pair suite-actions"><button type="button" id="dubGo" class="pill dark">Start dubbing</button><span id="dubStatus" class="suite-status" role="status"></span></div>
-<progress id="dubProg" max="100" value="0" hidden></progress>
-<div id="dubOut" class="suite-result" hidden><small>Dubbed exports ready</small><div id="dubLinks" class="pair links"></div></div>
-</section>
-
-<section id="panelAgent" class="suite-panel" hidden>
-<div class="suite-head"><div><small>Voice Agents · Samvaad / 105B + Bulbul v3</small><h3>Interactive call &amp; chat assistant</h3><p class="hint">Talk or type in any language. Suno Assistant listens with Dictate, reasons with Sarvam 105B, and replies aloud in a natural voice. Ready for Samvaad telephony and WebSocket streaming.</p></div></div>
-<div class="suite-grid two-col">
-<label>Reply language<select id="agentLang"><option value="te">Telugu · తెలుగు</option><option value="hi">Hindi · हिन्दी</option><option value="en">English</option><option value="ta">Tamil · தமிழ்</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="bn">Bengali · বাংলা</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="od">Odia · ଓଡ଼ିଆ</option></select></label>
-<label>Assistant voice<select id="agentSpeaker"><option value="shubh">Shubh (Default)</option><option value="priya">Priya (Female)</option><option value="ritu">Ritu (Female)</option><option value="ishita">Ishita (Female)</option><option value="kabir">Kabir (Male)</option><option value="anand">Anand (Male)</option></select></label>
-</div>
-<div class="tabs agent-prompts"><button type="button" data-q="What time is Saturday school meeting and what should I bring?">School meeting query</button><button type="button" data-q="Remind me gently when to take evening medicine after dinner.">Medicine reminder</button><button type="button" data-q="Translate: Tell grandma I reached Bengaluru safely.">Travel update</button></div>
-<div class="agent-compose"><input type="text" id="agentText" maxlength="400" placeholder="Ask Suno Assistant anything or tap Talk below…"><button type="button" id="agentMic" class="pill mic">Talk (15s)</button><button type="button" id="agentSend" class="pill dark">Ask ▶</button></div>
-<p id="agentStatus" class="suite-status" role="status"></p>
-<div id="agentLog" class="agent-log" hidden></div>
-<audio id="agentAudio" controls hidden></audio>
-</section>
 </div></div>
-<div class="suite-nav-strip"><small>Direct tool pages</small><div class="pair"><a class="pill" href="/document-ai">Document AI</a><a class="pill" href="/document-translation">Document Translation</a><a class="pill" href="/video-dubbing">Video Dubbing</a><a class="pill" href="/voice-agent">Voice Agent</a></div></div>

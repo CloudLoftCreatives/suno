@@ -629,7 +629,7 @@ export default {async fetch(req,env){
   }
  }
  const url=new URL(req.url)
- const aliases={'/index.html':'/','/guide.html':'/docs','/studio':'/playground','/faq':'/help','/doc-ai':'/document-ai','/doc-translate':'/document-translation','/dub':'/video-dubbing','/agent':'/voice-agent'}
+ const aliases={'/index.html':'/','/guide.html':'/docs','/studio':'/playground','/send-message':'/playground','/faq':'/help','/og-share.jpg':'/suno-preview.jpg','/doc-ai':'/document-ai','/doc-translate':'/document-translation','/dub':'/video-dubbing','/agent':'/voice-agent'}
  const clean=path.replace(/\/+$/,'')||'/'
  const canonical=aliases[clean]||clean
  if(canonical!==path&&assets.has(canonical))return Response.redirect(url.origin+canonical+url.search,308)

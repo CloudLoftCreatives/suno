@@ -53,6 +53,11 @@ $('pass').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commitAccess()}}
 
 fetch('/api/status').then(r=>r.json()).then(v=>{live=Boolean(v.live);locked=Boolean(v.locked)}).catch(()=>{})
 
+if(location.pathname==='/suite'){
+ const toolMap={doc:'/document-ai',translate:'/document-translation',dub:'/video-dubbing',agent:'/voice-agent'}
+ const tp=params.get('tool')
+ if(tp&&toolMap[tp])location.replace(toolMap[tp])
+}
 const tabs=[['tabDocAi','panelDocAi'],['tabDocTr','panelDocTr'],['tabDub','panelDub'],['tabAgent','panelAgent']]
 function openTab(tid){
  for(const [t,p] of tabs){
@@ -65,10 +70,6 @@ function openTab(tid){
 }
 if($('tabDocAi')){
  for(const [t] of tabs)if($(t))$(t).onclick=()=>openTab(t)
- const tabParam=params.get('tool')
- if(tabParam==='translate')openTab('tabDocTr')
- else if(tabParam==='dub')openTab('tabDub')
- else if(tabParam==='agent')openTab('tabAgent')
 }
 
 async function apiJson(url,init,retry){

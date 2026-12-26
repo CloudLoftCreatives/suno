@@ -319,7 +319,6 @@ function persistTurns(){
  }catch{}
 }
 loadSavedTurns()
-hydrateTurnAudios()
 function syncDateOptions(){
  const sel=$('historyDate')
  if(!sel||typeof document.createElement!=='function')return
@@ -347,12 +346,16 @@ function filteredTurns(){
  if(f==='7d'){const cut=Date.now()-7*86400000;return base.filter(t=>(t.ts||0)>=cut)}
  return base.filter(t=>dayKey(t.ts)===f)
 }
+let audiosHydrated=false
 function setHistoryOpen(open){
  historyOpen=Boolean(open)
  $('historyBody').hidden=!historyOpen
  $('historyToggle')?.setAttribute('aria-expanded',String(historyOpen))
  if($('historyToggleLabel'))$('historyToggleLabel').textContent=historyOpen?'Hide':'View'
- if(historyOpen){syncDateOptions();renderTurnList()}
+ if(historyOpen){
+  if(!audiosHydrated){audiosHydrated=true;hydrateTurnAudios()}
+  syncDateOptions();renderTurnList()
+ }
 }
 function renderTurnList(){
  if(typeof document.createElement!=='function'||typeof $('threadList')?.append!=='function')return
