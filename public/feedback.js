@@ -1,4 +1,4 @@
-$('lang').value=getPref('lang')||'te'
+$('lang').value=getPref('lang-speak')||getPref('lang-type')||getPref('lang')||'te'
 function payload(){
  return {language:$('lang').value,outcome:$('outcome').value,comments:$('comments').value.trim()}
 }
