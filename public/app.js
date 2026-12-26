@@ -1144,7 +1144,8 @@ async function postApi(endpoint,body,signal,retryFn,accessCode=''){
 
 async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,accessCode='',displaySource=null){
  const own=voiceMode()==='own',textOut=voiceMode()==='text',hasClip=ownClip()
- if(own&&(!hasClip||!$('consent').checked)){await openVoiceLibrary();return}
+ const savedReady=typeof activeProfile!=='undefined'&&Boolean(activeProfile)
+ if(own&&(!hasClip||(!savedReady&&!$('consent').checked))){await openVoiceLibrary();return}
  const id=++jobSeq
  const ctrl=new AbortController()
  jobs.set(id,{lang,textOnly:textOut,ctrl,startedAt:Date.now()})

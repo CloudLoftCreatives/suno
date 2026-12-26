@@ -32,16 +32,20 @@ function stop(cancelled=false){
 }
 if($('endTake'))$('endTake').onclick=()=>stop(true)
 if(typeof mountAudioPlayer==='function'&&$('sample')&&$('samplePlayerSlot'))mountAudioPlayer($('sample'),$('samplePlayerSlot'))
+function syncConsentUi(){
+ const ok=Boolean($('consent')?.checked)
+ if($('record'))$('record').disabled=!ok
+ if($('recStatus')&&!media)$('recStatus').textContent=ok?(savedList.length?'Ready. Tap Record voice to add a new voice, or manage saved voices below.':'Ready. Tap Record voice.'):'Step 1: Tick the consent box above to unlock recording.'
+}
 $('consent').onchange=()=>{
- $('record').disabled=!$('consent').checked
  if($('consent').checked){
-  $('recStatus').textContent=savedList.length?'Ready. Tap Record voice to add a new voice, or manage saved voices below.':'Ready. Tap Record voice.'
+  syncConsentUi()
  }else{
   stop(true);resetClip()
-  $('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'
+  syncConsentUi()
  }
 }
-if(!$('consent').checked)$('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'
+syncConsentUi()
 function resetClip(){
  if($('persistRow'))$('persistRow').hidden=true
  if(take)URL.revokeObjectURL(take)
@@ -373,8 +377,8 @@ function selectSaved(key,announce=false){
   return
  }
  storePref('voice-key',entry.key)
- $('consent').checked=true
  activateClip(entry.blob,false)
+ syncConsentUi()
  rebuildVoiceSelect()
  if(!standalone&&(getPref('voice')==='own'||getPref('voice')==='1')){
   $('voice').value='profile:'+entry.key
