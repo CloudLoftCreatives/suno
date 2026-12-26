@@ -154,7 +154,8 @@ dialog .pill,.sheet .pill{white-space:normal}
 }
 @media(max-width:390px){.actions{gap:0}.actions a.pill.dark{font-size:14px;padding-inline:12px}.tabs button{font-size:14px}.announcement{gap:6px;font-size:12px}.pair{gap:6px}.hero .pill{padding-inline:16px}.kicker{padding-inline:26px}.foot{grid-template-columns:1fr}.choices span{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#endTake{margin-top:12px}
+.rec-live-row{justify-content:flex-start;gap:10px;margin-top:12px}
+#endTake{margin-top:0}
 .voicegrid .sheet,dialog{overflow-wrap:anywhere}
 #lang,#voice{min-width:0;text-overflow:ellipsis}
 #modal .close{width:44px;height:44px}

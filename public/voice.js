@@ -12,6 +12,7 @@ if($('backToCompose')){
 }
 if(typeof applyI18n==='function')applyI18n()
 function stop(cancelled=false){
+ if($('finishTake'))$('finishTake').hidden=true
  $('endTake').hidden=true;$('elapsed').hidden=true;clearInterval(timer);voiceMon?.stop();voiceMon=null;resetPromptHighlight()
  const r=media;media=null
  if(!r)return
@@ -23,7 +24,7 @@ function stop(cancelled=false){
   $('recStatus').textContent='Ready · Preview your voice above, name it, and tap Save voice.'
  }).catch(e=>{
   $('record').hidden=false
-  $('recStatus').textContent=e?.message==='silent'?'No microphone sound detected. Check your mic and speak steadily for 12 seconds.':'Could not read the recording. Speak steadily for all 12 seconds.'
+  $('recStatus').textContent=e?.message==='silent'?'No microphone sound detected. Check your mic and speak steadily for at least 10 seconds.':'Could not read the recording. Speak steadily for at least 10 seconds.'
  }).finally(()=>{
   $('record').disabled=!$('consent').checked
   $('consent').disabled=false
@@ -31,6 +32,7 @@ function stop(cancelled=false){
  })
 }
 if($('endTake'))$('endTake').onclick=()=>stop(true)
+if($('finishTake'))$('finishTake').onclick=()=>stop(false)
 if(typeof mountAudioPlayer==='function'&&$('sample')&&$('samplePlayerSlot'))mountAudioPlayer($('sample'),$('samplePlayerSlot'))
 function syncConsentUi(){
  const ok=Boolean($('consent')?.checked)
@@ -131,22 +133,30 @@ $('record').onclick=async()=>{
    return
   }
   resetClip()
-  let left=12
+  const maxSec=20,minStop=10
+  let sec=0
   $('record').hidden=true
+  if($('finishTake'))$('finishTake').hidden=true
   $('endTake').hidden=false;$('elapsed').value=0;$('elapsed').hidden=false
   const pWords=[...document.querySelectorAll('.prompt-word')]
-  media=startAudioRecorder(stream,{ctx:recCtx,minSec:10,maxSec:14,sampleRate:24000})
+  media=startAudioRecorder(stream,{ctx:recCtx,minSec:minStop,maxSec,sampleRate:24000})
   if(typeof startLiveMonitor==='function'){
    voiceMon=startLiveMonitor(stream,{
-    ctx:recCtx,analyser:media.analyser,wave:$('voiceWave'),progress:$('elapsed'),caption:$('voiceCaption'),duration:12,
-    onTick:(sec)=>{
-     const idx=Math.floor((sec/11.5)*pWords.length)
+    ctx:recCtx,analyser:media.analyser,wave:$('voiceWave'),progress:$('elapsed'),caption:$('voiceCaption'),duration:maxSec,
+    onTick:(t)=>{
+     const idx=Math.floor((t/14)*pWords.length)
      pWords.forEach((w,i)=>w.classList.toggle('spoken',i<=idx))
     }
    })
   }
-  $('consent').disabled=true;$('recStatus').textContent='Recording · 12s'
-  timer=setInterval(()=>{$('recStatus').textContent='Recording · '+(--left)+'s';if(!voiceMon)$('elapsed').value=(12-left)*10;if(!left)stop(false)},1000)
+  $('consent').disabled=true;$('recStatus').textContent='Recording · 0s / '+maxSec+'s (finish after '+minStop+'s)'
+  timer=setInterval(()=>{
+   sec++
+   if(sec>=minStop&&$('finishTake'))$('finishTake').hidden=false
+   if(!voiceMon)$('elapsed').value=sec*10
+   if(sec>=maxSec){stop(false);return}
+   $('recStatus').textContent=sec<minStop?('Recording · '+sec+'s / '+maxSec+'s ('+(minStop-sec)+'s left to unlock Stop)'):('Recording · '+sec+'s / '+maxSec+'s · Tap Stop & use sample anytime')
+  },1000)
  }catch(e){
   clearInterval(timer);voiceMon?.stop();voiceMon=null;media=null
   stream?.getTracks().forEach(t=>t.stop())

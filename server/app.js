@@ -25,7 +25,7 @@ async function bounded(req,max){
  }
  return new Response(new Blob(chunks),{headers:{'content-type':req.headers.get('content-type')||''}})
 }
-async function validWav(clip,minSec=10,maxSec=15,maxBytes=3200000){
+async function validWav(clip,minSec=8,maxSec=25,maxBytes=3200000){
  if(clip.type!=='audio/wav'||clip.size<44||clip.size>maxBytes)return false
  const bytes=await clip.slice(0,44).arrayBuffer(),v=new DataView(bytes)
  const u32=i=>v.getUint32(i,true),u16=i=>v.getUint16(i,true)
