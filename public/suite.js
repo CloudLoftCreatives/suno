@@ -150,7 +150,7 @@ $('docAiGo').onclick=async()=>{
  try{
   const fd=new FormData();fd.set('file',file,file.name);fd.set('language',$('docAiSrc').value)
   const job=await apiJson('/api/doc-parse',{method:'POST',body:fd},()=>$('docAiGo').click())
-  if(!job)return
+  if(!job){$('docAiStatus').textContent='Enter your access code to continue.';return}
   const done=await pollUntil(
    ()=>apiJson('/api/doc-parse?jobId='+encodeURIComponent(job.jobId),{method:'GET'},()=>$('docAiGo').click()),
    r=>{
@@ -207,7 +207,7 @@ $('docTrGo').onclick=async()=>{
  try{
   const fd=new FormData();fd.set('file',file,file.name);fd.set('sourceLang',$('docTrSrc').value);fd.set('targetLang',$('docTrDst').value)
   const job=await apiJson('/api/doc-translate',{method:'POST',body:fd},()=>$('docTrGo').click())
-  if(!job)return
+  if(!job){$('docTrStatus').textContent='Enter your access code to continue.';return}
   const done=await pollUntil(
    ()=>apiJson('/api/doc-translate?jobId='+encodeURIComponent(job.jobId)+'&lang='+encodeURIComponent(job.targetLang),{method:'GET'},()=>$('docTrGo').click()),
    r=>{
@@ -237,7 +237,7 @@ $('dubGo').onclick=async()=>{
  try{
   const fd=new FormData();fd.set('file',file,file.name);fd.set('sourceLang',$('dubSrc').value);fd.set('targetLang',$('dubDst').value)
   const job=await apiJson('/api/dub',{method:'POST',body:fd},()=>$('dubGo').click())
-  if(!job)return
+  if(!job){$('dubStatus').textContent='Enter your access code to continue.';return}
   const done=await pollUntil(
    ()=>apiJson('/api/dub?jobId='+encodeURIComponent(job.jobId),{method:'GET'},()=>$('dubGo').click()),
    r=>{

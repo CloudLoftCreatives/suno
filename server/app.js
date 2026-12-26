@@ -113,6 +113,18 @@ const clampTtsText=s=>{
  const lastSpace=cut.lastIndexOf(' ')
  return (lastSpace>300?cut.slice(0,lastSpace):cut).trim()
 }
+async function safeErrDetail(r){
+ try{
+  const txt=await r.text()
+  let msg=''
+  try{
+   const j=JSON.parse(txt)
+   msg=j?.error?.message||(Array.isArray(j?.detail)?j.detail[0]?.msg:typeof j?.detail==='string'?j.detail:'')||j?.message||''
+  }catch{msg=txt}
+  msg=String(msg||'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim()
+  return msg.slice(0,160)
+ }catch{return ''}
+}
 async function sarvam(key,path,body,method='POST',tries=3){
  const multipart=body instanceof FormData
  const hasBody=body!==undefined&&body!==null&&method!=='GET'
@@ -123,10 +135,13 @@ async function sarvam(key,path,body,method='POST',tries=3){
    const r=await fetch('https://api.sarvam.ai/'+path,{method,redirect:'error',headers,...(hasBody?{body:reqBody}:{}),signal:AbortSignal.timeout(15000)})
    if(r.ok)return await r.json()
    const retryable=r.status===408||r.status===429||r.status>=500
-   if(!retryable||attempt===tries-1)throw Object.assign(Error(),{status:r.status})
+   if(!retryable||attempt===tries-1){
+    const detail=await safeErrDetail(r)
+    throw Object.assign(Error(),{status:r.status,detail})
+   }
   }catch(e){
    if(e.status&&e.status!==408&&e.status!==429&&e.status<500)throw e
-   if(attempt===tries-1)throw e.status?e:Object.assign(Error(),{status:504})
+   if(attempt===tries-1)throw e.status?e:Object.assign(Error(),{status:504,detail:'Sarvam API timed out.'})
   }
   await wait(attempt===0?300:800)
  }
@@ -137,9 +152,12 @@ async function putSigned(url,file,blobHeader=false){
  if(u.protocol!=='https:')fail('Invalid upload destination.',502)
  const ext=(file.name||'').split('.').pop()?.toLowerCase()||''
  const headers={'Content-Type':file.type||EXT_MIME[ext]||'application/octet-stream'}
- if(blobHeader&&(u.hostname.endsWith('.blob.core.windows.net')||u.searchParams.has('sv')))headers['x-ms-blob-type']='BlockBlob'
+ if(blobHeader&&!u.hostname.includes('googleapis.com')&&!u.hostname.includes('amazonaws.com')&&!u.hostname.includes('r2.cloudflarestorage.com'))headers['x-ms-blob-type']='BlockBlob'
  const r=await fetch(url,{method:'PUT',redirect:'error',headers,body:await file.arrayBuffer(),signal:AbortSignal.timeout(25000)})
- if(!r.ok)throw Object.assign(Error(),{status:r.status})
+ if(!r.ok){
+  const detail=await safeErrDetail(r)
+  throw Object.assign(Error(),{status:r.status,detail:detail||'Storage upload rejected ('+r.status+').'})
+ }
 }
 async function runSpeechRecognition(key,clip,language,useDictate=false){
  if(useDictate){
@@ -364,13 +382,13 @@ async function docTranslate(req,key,db){
   const live=await sarvam(key,'translate/document/jobs/'+jobId+'/live-status',null,'GET')
   const item=(live.translations||[]).find(t=>t.target_language_code===target)||live.translations?.[0]
   const state=String(item?.state||live.job_state||'Running')
-  if(state.toLowerCase()==='failed')return json({status:'failed',error:'Document translation failed.'},422)
-  if(state.toLowerCase()!=='completed')return json({status:state})
+  if(/failed|error/i.test(state))return json({status:'failed',error:'Document translation failed.'},422)
+  if(!/completed|partial/i.test(state))return json({status:state})
   const exp=await sarvam(key,'translate/document/jobs/'+jobId+'/export/status',null,'GET').catch(()=>null)
   const done=(exp?.exports||exp?.data?.exports||[]).find(e=>e.target_language_code===target||e.target_language===target)||exp
   const expState=String(done?.export_state||done?.status||'')
-  if(expState.toLowerCase()==='completed'&&done?.download_url)return json({status:'completed',exportState:'Completed',downloadUrl:done.download_url},200,{'X-Suno-Pipeline':'translate/document'})
-  if(!expState||expState.toLowerCase().replaceAll('_','')==='notstarted')await sarvam(key,'translate/document/jobs/'+jobId+'/export?lang='+encodeURIComponent(target),{},'POST').catch(()=>{})
+  if(/completed/i.test(expState)&&done?.download_url)return json({status:'completed',exportState:'Completed',downloadUrl:done.download_url},200,{'X-Suno-Pipeline':'translate/document'})
+  if(!expState||expState.toLowerCase().replaceAll('_','')==='notstarted')await sarvam(key,'translate/document/jobs/'+jobId+'/export?lang='+encodeURIComponent(target),null,'POST').catch(()=>{})
   return json({status:'completed',exportState:expState||'Pending'})
  }
  if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))fail('Use form data.',415)
@@ -381,9 +399,10 @@ async function docTranslate(req,key,db){
  if(!file||typeof file.arrayBuffer!=='function'||file.size<16||file.size>3500000||!allowedName(file.name,['pdf','docx','txt','md','html']))fail('Upload a PDF, DOCX, or text document up to 3.5 MB.',400)
  await quota(db,clientBucket(req,'generation'),60000,12)
  await quota(db,'daily',86400000,150)
- const job=await sarvam(key,'translate/document/jobs',{source_language_code:sourceLang+'-IN',target_language_codes:[targetLang+'-IN'],original_filename:file.name})
+ const safeName=file.name.replace(/[^\w.-]+/g,'_')||'document.pdf'
+ const job=await sarvam(key,'translate/document/jobs',{source_language_code:sourceLang+'-IN',target_language_codes:[targetLang+'-IN'],original_filename:safeName})
  await putSigned(job.upload_url,file,true)
- await sarvam(key,'translate/document/jobs/'+job.job_id+'/start',{},'POST')
+ await sarvam(key,'translate/document/jobs/'+job.job_id+'/start',null,'POST')
  return json({jobId:job.job_id,targetLang},202,{'X-Suno-Pipeline':'translate/document'})
 }
 
@@ -414,7 +433,7 @@ async function dubMedia(req,key,db){
  const created=await sarvam(key,'dubbing/jobs',{src_lang:sourceLang+'-IN',target_langs:[targetLang+'-IN'],export_options:['video','audio','srt'],enable_voice_cloning:true})
  const d=created.data||created
  await putSigned(d.upload_url,file,false)
- await sarvam(key,'dubbing/jobs/'+d.job_id+'/start',{},'POST')
+ await sarvam(key,'dubbing/jobs/'+d.job_id+'/start',null,'POST')
  return json({jobId:d.job_id,targetLang},202,{'X-Suno-Pipeline':'dubbing/jobs'})
 }
 
@@ -594,7 +613,8 @@ export default {async fetch(req,env){
  if(path.startsWith('/api/')){
   try{return await api(req,env,path)}catch(e){
    if(e.safe)return json({error:e.safe},e.code)
-   return json({error:({401:'Check the server API key.',402:'Sarvam credits are exhausted.',429:'Please try again later.',422:'Check the text or record a clearer sample.'})[e.status]||'Could not complete the request. Please retry.'},502)
+   const msg=({401:'Check the server API key.',402:'Sarvam credits are exhausted.',429:'Please try again later.',422:'Check the text or file format.'})[e.status]||e.detail||'Could not complete the request. Please retry.'
+   return json({error:msg},e.status>=400&&e.status<500?422:502)
   }
  }
  const url=new URL(req.url)
