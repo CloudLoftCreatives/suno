@@ -396,7 +396,7 @@ async function docTranslate(req,key,db){
   if(/failed/i.test(expState))return json({status:'failed',error:'Document export failed. Please retry.'},422)
   let nextExpId=done?.export_id||exportId
   if(!expState||expState.toLowerCase().replaceAll('_','')==='notstarted'){
-   const trig=await sarvam(key,'translate/document/jobs/'+jobId+'/export?lang='+encodeURIComponent(target),null,'POST').catch(()=>null)
+   const trig=await sarvam(key,'translate/document/jobs/'+jobId+'/export?lang='+encodeURIComponent(target)+'&fit_line_height=true&fit_font_shrink=true',null,'POST').catch(()=>null)
    if(trig?.export_id)nextExpId=trig.export_id
    if(trig?.download_url)return json({status:'completed',exportState:'Completed',downloadUrl:trig.download_url},200,{'X-Suno-Pipeline':'translate/document'})
   }
@@ -438,10 +438,13 @@ async function dubMedia(req,key,db){
  if(!form||[...form.keys()].some(k=>!['file','sourceLang','targetLang'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
  const file=form.get('file'),sourceLang=form.get('sourceLang')||'en',targetLang=form.get('targetLang')||'hi'
  if(!Object.hasOwn(languages,sourceLang)||!Object.hasOwn(languages,targetLang))fail('Select valid languages.',400)
+ if(sourceLang===targetLang)fail('Choose a different target language to dub into.',400)
  if(!file||typeof file.arrayBuffer!=='function'||file.size<64||file.size>3500000||!allowedName(file.name,['mp4','webm','mov','mp3','wav','m4a']))fail('Upload an MP4/WebM video or audio clip up to 3.5 MB.',400)
  await quota(db,clientBucket(req,'generation'),60000,12)
  await quota(db,'daily',86400000,150)
- const created=await sarvam(key,'dubbing/jobs',{src_lang:sourceLang+'-IN',target_langs:[targetLang+'-IN'],export_options:['video','audio','srt'],enable_voice_cloning:true})
+ const ext=(file.name||'').split('.').pop()?.toLowerCase()||''
+ const exportOpts=['mp4','webm','mov'].includes(ext)?['video','audio','srt']:['audio','srt']
+ const created=await sarvam(key,'dubbing/jobs',{src_lang:sourceLang+'-IN',target_langs:[targetLang+'-IN'],export_options:exportOpts,enable_voice_cloning:true})
  const d=created.data||created
  await putSigned(d.upload_url,file,false)
  await sarvam(key,'dubbing/jobs/'+d.job_id+'/start',null,'POST')
@@ -494,12 +497,13 @@ function voiceAgentSession(env){
 /** Multilingual Voice Agent turn: understand caller (audio/text) -> Samvaad agent reasoning -> speak aloud. */
 async function voiceAgent(req,key,db){
  if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))fail('Use form data.',415)
- const form=await (await bounded(req,2200000)).formData().catch(()=>null)
- if(!form||[...form.keys()].some(k=>!['audio','text','language','speaker','history','stream'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
- const clip=form.get('audio'),rawText=form.get('text'),language=form.get('language')||'hi',speaker=(form.get('speaker')||'shubh').toLowerCase(),wantWs=form.get('stream')==='ws'
+ const form=await (await bounded(req,3800000)).formData().catch(()=>null)
+ if(!form||[...form.keys()].some(k=>!['audio','text','language','speaker','history','stream','sample','consent'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
+ const clip=form.get('audio'),rawText=form.get('text'),language=form.get('language')||'hi',speaker=(form.get('speaker')||'shubh').toLowerCase(),wantWs=form.get('stream')==='ws',refClip=form.get('sample')
  if(typeof language!=='string'||!Object.hasOwn(languages,language)||!speakers.has(speaker))fail('Invalid language or voice.',400)
  if(!clip&&(typeof rawText!=='string'||!rawText.trim()||rawText.length>400))fail('Speak or enter a message (1 to 400 characters).',400)
  if(clip&&!await validWav(clip,1,25,2000000))fail('Record a clear voice question between 1 and 25 seconds.',400)
+ if(form.has('sample')&&(form.get('consent')!=='yes'||!refClip||!await validWav(refClip)))fail('A valid voice recording and consent are required.',400)
  await quota(db,clientBucket(req,'generation'),60000,12)
  await quota(db,'daily',86400000,150)
  const pipe=[]
@@ -527,14 +531,22 @@ async function voiceAgent(req,key,db){
  const replyText=cleanModelText(chat.choices?.[0]?.message?.content)
  if(!replyText)throw Error()
  let audio=null,transport='rest'
- if(speech.includes(language)){
+ if(speech.includes(language)||(refClip&&language==='as')){
   const ttsText=clampTtsText(replyText)
-  if(wantWs){
-   audio=await streamTtsWs(key,{text:ttsText,language_code:language+'-IN',speaker})
-   if(audio)transport='ws'
+  if(refClip){
+   const cf=new FormData()
+   cf.set('ref_audio',refClip,'sample.wav');cf.set('text',ttsText);cf.set('language_code',language+'-IN');cf.set('output_audio_codec','mp3')
+   audio=(await sarvam(key,'voices/clone',cf)).audio_b64||null
+   transport='clone'
+   pipe.push('voices/clone')
+  }else{
+   if(wantWs){
+    audio=await streamTtsWs(key,{text:ttsText,language_code:language+'-IN',speaker})
+    if(audio)transport='ws'
+   }
+   if(!audio)audio=(await sarvam(key,'text-to-speech',{model:'bulbul:v3',speaker,language_code:language+'-IN',text:ttsText,output_audio_codec:'mp3'})).audios?.[0]||null
+   pipe.push(transport==='ws'?'bulbul:v3/ws':'bulbul:v3')
   }
-  if(!audio)audio=(await sarvam(key,'text-to-speech',{model:'bulbul:v3',speaker,language_code:language+'-IN',text:ttsText,output_audio_codec:'mp3'})).audios?.[0]||null
-  pipe.push(transport==='ws'?'bulbul:v3/ws':'bulbul:v3')
  }
  return json({userText,replyText,audio,transport,agent:{platform:'Sarvam Voice Agents (Samvaad)',wsStt:'wss://api.sarvam.ai/speech-to-text-realtime/ws',wsTts:'wss://api.sarvam.ai/text-to-speech/ws'}},200,{'X-Suno-Pipeline':pipe.join(' -> ')})
 }

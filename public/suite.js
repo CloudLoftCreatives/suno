@@ -273,6 +273,68 @@ async function saveSuiteHistory({kind,lang,sourceText='',targetText='',audioBlob
  }catch{}
 }
 
+// Saved My Voices loader for Document AI & Voice Agent
+const suiteVoices=new Map()
+function populateVoiceSelect(id,includeOwn=true){
+ const sel=$(id)
+ if(!sel||typeof document.createElement!=='function')return
+ const prev=sel.value
+ sel.textContent=''
+ const addOpt=(parent,val,txt)=>{const o=document.createElement('option');o.value=val;o.textContent=txt;parent.append(o)}
+ const gOwn=document.createElement('optgroup')
+ gOwn.label=suiteVoices.size?'My voice':''
+ for(const [key,item] of suiteVoices)addOpt(gOwn,'profile:'+key,item.label)
+ if(includeOwn)addOpt(gOwn,'own',suiteVoices.size?'Clone another voice':'Clone your own voice')
+ sel.append(gOwn)
+ const gSarvam=document.createElement('optgroup')
+ gSarvam.label='Sarvam AI voices'
+ addOpt(gSarvam,id==='agentSpeaker'?'shubh':'standard','Shubh (Default)')
+ for(const [sid,sname] of [['priya','Priya (Female)'],['ritu','Ritu (Female)'],['ishita','Ishita (Female)'],['kabir','Kabir (Male)'],['anand','Anand (Male)']]){
+  addOpt(gSarvam,id==='agentSpeaker'?sid:'sarvam:'+sid,sname)
+ }
+ sel.append(gSarvam)
+ const firstOwn=suiteVoices.size?'profile:'+suiteVoices.keys().next().value:''
+ if(prev&&prev!=='own'&&[...sel.options].some(o=>o.value===prev))sel.value=prev
+ else if(firstOwn)sel.value=firstOwn
+ else sel.value=id==='agentSpeaker'?'shubh':'standard'
+ sel.classList.toggle('voice-own',sel.value.startsWith('profile:'))
+ if(typeof syncSunoSelect==='function')syncSunoSelect(sel)
+ sel.onchange=()=>{
+  if(sel.value==='own'){location.assign('/my-voice');return}
+  sel.classList.toggle('voice-own',sel.value.startsWith('profile:'))
+  if(typeof syncSunoSelect==='function')syncSunoSelect(sel)
+ }
+}
+function loadSavedSuiteVoices(){
+ if(typeof indexedDB==='undefined'||typeof document.createElement!=='function')return
+ if(!$('docAiVoice')&&!$('agentSpeaker'))return
+ try{
+  const open=indexedDB.open('suno-private-voice',1)
+  open.onupgradeneeded=()=>open.result.createObjectStore('samples')
+  open.onerror=()=>{populateVoiceSelect('docAiVoice');populateVoiceSelect('agentSpeaker')}
+  open.onsuccess=()=>{
+   const db=open.result,tx=db.transaction('samples','readonly'),store=tx.objectStore('samples')
+   const kr=store.getAllKeys(),vr=store.getAll()
+   tx.oncomplete=()=>{
+    db.close()
+    const raw=[]
+    for(let i=0;i<(kr.result||[]).length;i++){
+     const v=vr.result[i],k=String(kr.result[i])
+     const b=v instanceof Blob?v:(v?.bytes?new Blob([v.bytes],{type:v.type||'audio/wav'}):null)
+     if(b)raw.push({key:k,label:k==='me'?'My voice':k,blob:b})
+    }
+    const meItem=raw.find(x=>x.key==='me')
+    const dup=meItem&&raw.find(x=>x.key!=='me'&&x.blob.size===meItem.blob.size)
+    for(const item of (dup?raw.filter(x=>x.key!=='me'):raw))suiteVoices.set(item.key,item)
+    populateVoiceSelect('docAiVoice')
+    populateVoiceSelect('agentSpeaker')
+   }
+   tx.onabort=()=>{db.close();populateVoiceSelect('docAiVoice');populateVoiceSelect('agentSpeaker')}
+  }
+ }catch{populateVoiceSelect('docAiVoice');populateVoiceSelect('agentSpeaker')}
+}
+loadSavedSuiteVoices()
+
 // 1. Document AI -> Text -> Voice
 let sampleImgFile=null
 let docAiUrl=null
@@ -291,7 +353,8 @@ $('sampleDocImg').onclick=()=>{
  ctx.fillText('and submit signed consent forms before Friday.',48,235)
  c.toBlob(b=>{
   sampleImgFile=new File([b],'school-notice.png',{type:'image/png'})
-  docAiProg.idle('Sample notice image loaded. Tap Extract & Create audio.')
+  try{const dt=new DataTransfer();dt.items.add(sampleImgFile);$('docAiFile').files=dt.files}catch{}
+  docAiProg.idle('Sample notice image loaded (school-notice.png). Tap Extract & Create audio.')
  },'image/png')
 }
 let docAiPlaceholder=1
@@ -302,6 +365,10 @@ if($('docAiGo')){
 $('docAiGo').onclick=async()=>{
  const file=$('docAiFile').files[0]||sampleImgFile
  if(!file){docAiProg.idle('Choose a PDF/image or load the sample notice.');return}
+ const voiceVal=$('docAiVoice')?.value||'standard'
+ if(voiceVal==='own'){location.assign('/my-voice');return}
+ const ownProf=voiceVal.startsWith('profile:')?suiteVoices.get(voiceVal.slice(8)):null
+ if($('docAiDst').value==='as'&&!ownProf){docAiProg.idle('Assamese speech requires a My voice sample. Choose a saved voice or pick another language.');return}
  const fileErr=await checkUploadFile(file)
  if(fileErr){docAiProg.idle(fileErr);return}
  if(!live){
@@ -337,10 +404,16 @@ $('docAiGo').onclick=async()=>{
   $('docAiRaw').textContent=rawExtracted.slice(0,1500)
   $('docAiOut').hidden=false
   const dstName=pickLabel('docAiDst')
-  docAiProg.stage('Detecting urgency & generating '+dstName+' voice…',78,['Analyzing notice urgency with Sarvam Prism…','Translating notice into '+dstName+'…','Synthesizing clear natural speech…'],95)
+  docAiProg.stage('Detecting urgency & generating '+dstName+' voice…',78,['Analyzing notice urgency with Sarvam Prism…','Translating notice into '+dstName+'…',ownProf?'Speaking in '+ownProf.label+' voice…':'Synthesizing clear natural speech…'],95)
   const [cls,spk]=await Promise.all([
    apiJson('/api/classify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:speakText})},null).catch(()=>null),
-   (()=>{const s=new FormData();s.set('text',speakText);s.set('language',$('docAiDst').value);s.set('source','auto');return apiJson('/api/speak',{method:'POST',body:s},()=>$('docAiGo').click())})()
+   (()=>{
+    const s=new FormData()
+    s.set('text',speakText);s.set('language',$('docAiDst').value);s.set('source','auto')
+    if(ownProf){s.set('sample',ownProf.blob,'sample.wav');s.set('consent','yes')}
+    else if(voiceVal.startsWith('sarvam:'))s.set('speaker',voiceVal.slice(7))
+    return apiJson('/api/speak',{method:'POST',body:s},()=>$('docAiGo').click())
+   })()
   ])
   if(cls?.category){
    $('docAiCat').textContent=cls.urgent?'Urgent · '+cls.category:cls.category
@@ -368,7 +441,8 @@ let sampleTxtFile=null
 if($('docTrGo')){
 $('sampleDocTxt').onclick=()=>{
  sampleTxtFile=new File(['Parent Teacher Meeting Notice\nDate: Saturday 10:00 AM\nRoom: 4\nPlease bring the student progress report.'],'school-circular.txt',{type:'text/plain'})
- docTrProg.idle('Sample circular loaded. Tap Translate document.')
+ try{const dt=new DataTransfer();dt.items.add(sampleTxtFile);$('docTrFile').files=dt.files}catch{}
+ docTrProg.idle('Sample circular loaded (school-circular.txt). Tap Translate document.')
 }
 $('docTrFile').onchange=()=>{sampleTxtFile=null}
 $('docTrGo').onclick=async()=>{
@@ -415,6 +489,7 @@ if($('dubGo')){
 $('dubGo').onclick=async()=>{
  const file=$('dubFile').files[0]
  if(!file){dubTracker.idle('Choose an MP4, WebM, MOV, MP3, or WAV clip up to 3.5 MB.');return}
+ if($('dubSrc').value===$('dubDst').value){dubTracker.idle('Choose a different target language to dub into.');return}
  const fileErr=await checkUploadFile(file)
  if(fileErr){dubTracker.idle(fileErr);return}
  if(!live){dubTracker.idle('Connect a Sarvam API key to dub videos.');return}
@@ -479,15 +554,20 @@ async function askAgent({wav=null,text=''}){
   return
  }
  if(requireUnlocked('Enter your access code to continue.',()=>askAgent({wav,text})))return
+ const voiceVal=$('agentSpeaker')?.value||'shubh'
+ if(voiceVal==='own'){location.assign('/my-voice');return}
+ const ownProf=voiceVal.startsWith('profile:')?suiteVoices.get(voiceVal.slice(8)):null
+ if($('agentLang').value==='as'&&!ownProf){agentProg.idle('Assamese voice requires a My voice sample. Choose a saved voice or pick another language.');return}
  $('agentSend').disabled=true;$('agentMic').disabled=true
  const langLabel=pickLabel('agentLang')
- agentProg.start(wav?'Listening & transcribing speech…':'Understanding your question…',22,['Thinking with Sarvam 105B…','Synthesizing '+langLabel+' voice via WebSocket…'],92)
+ agentProg.start(wav?'Listening & transcribing speech…':'Understanding your question…',22,['Thinking with Sarvam 105B…',ownProf?'Speaking in '+ownProf.label+' voice…':'Synthesizing '+langLabel+' voice via WebSocket…'],92)
  try{
   const fd=new FormData()
   if(wav)fd.set('audio',wav,'call.wav')
   else fd.set('text',text)
   fd.set('language',$('agentLang').value)
-  fd.set('speaker',$('agentSpeaker').value)
+  fd.set('speaker',ownProf?'shubh':voiceVal)
+  if(ownProf){fd.set('sample',ownProf.blob,'sample.wav');fd.set('consent','yes')}
   fd.set('stream','ws')
   fd.set('history',JSON.stringify(agentHistory.slice(-4)))
   const res=await apiJson('/api/agent',{method:'POST',body:fd},()=>askAgent({wav,text}))
@@ -505,7 +585,7 @@ async function askAgent({wav=null,text=''}){
   }
   saveSuiteHistory({kind:'agent',lang:$('agentLang').value,sourceText:res.userText,targetText:res.replyText,audioBlob:agBlob})
   $('agentText').value=''
-  agentProg.done(res.transport==='ws'?'Reply spoken via Sarvam Realtime WebSocket.':'Reply spoken.')
+  agentProg.done(res.transport==='clone'?'Reply spoken in your cloned voice.':res.transport==='ws'?'Reply spoken via Sarvam Realtime WebSocket.':'Reply spoken.')
  }catch(e){agentProg.fail(e.message)}finally{$('agentSend').disabled=false;$('agentMic').disabled=false}
 }
 if($('agentSend')){
