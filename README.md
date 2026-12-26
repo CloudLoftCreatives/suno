@@ -34,7 +34,7 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 | :--- | :--- | :--- | :--- |
 | **Saaras (`saaras:v4`)** | `POST /speech-to-text` | Multilingual voice-message transcription, language detection, and English speech translation | `/` & `/playground` (**Speak**) |
 | **Dictate (`dictate-v1`)** | `POST /v2/dictate` | Cleans pauses, hesitations, and code-mixed speech into crisp readable text | `/` & `/playground` (**Speak**) & `/voice-agent` |
-| **Mayura / Sarvam Translate & Transliterate** | `POST /translate` (`sarvam-translate:v1`), `POST /transliterate` | Inter-Indic translation across all 23 languages plus Romanised Telugu transliteration | `/` & `/playground` |
+| **Mayura / Sarvam Translate & Transliterate** | `POST /translate` (`mayura:v1` modern-colloquial & `sarvam-translate:v1`), `POST /transliterate` | Everyday spoken conversational phrasing (avoiding stiff textbook translations) across 23 languages plus Romanised Telugu transliteration | `/` & `/playground` |
 | **Sarvam 105B** | `POST /v2/chat/completions` (`sarvam-105b`) | Code-mixed Hinglish/Tenglish translation (with automatic translate fallback) and Voice Agent reasoning | `/` & `/voice-agent` |
 | **Bulbul (`bulbul:v3`)** | `POST /text-to-speech`, `wss://api.sarvam.ai/text-to-speech/ws` | Natural MP3 speech generation across 11 languages (6 studio UI voices / 14 backend speaker IDs, REST & WebSocket streaming) | `/` & `/suite` |
 | **Content Studio (Voice Cloning & Dubbing)** | `POST /voices/clone`, `POST /dubbing/jobs`, `/start`, `/live-status`, `/export-status` | Clones a consented 12s personal voice across 12 languages (including Assamese) and dubs short videos with `.mp4`, audio & `.srt` exports | `/my-voice` & `/video-dubbing` |

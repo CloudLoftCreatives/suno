@@ -79,8 +79,8 @@ globalThis.fetch=async(url,opt)=>{
 }
 const dicFd=new FormData();dicFd.set('audio',wav(),'d.wav');dicFd.set('language','te');dicFd.set('dictate','yes')
 const dicRes=await request('/api/transcribe',{method:'POST',body:dicFd,headers:{origin}})
-assert.equal(dicRes.headers.get('X-Suno-Pipeline'),'dictate-v1 -> sarvam-translate:v1')
-assert.equal((await dicRes.json()).translated,'అమ్మా రాత్రి 8 గంటలకు మందు వేసుకో')
+assert.equal(dicRes.headers.get('X-Suno-Pipeline'),'dictate-v1 -> sarvam-105b')
+assert.equal((await dicRes.json()).translated,'శనివారం ఉదయం 10 గంటలకు మీటింగ్ ఉంది.')
 
 const clsRes=await (await request('/api/classify',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({text:'Take medicine urgently'})})).json()
 assert.equal(clsRes.urgent,true);assert.equal(clsRes.category,'care')
@@ -117,7 +117,7 @@ const mcpList=await (await request('/api/mcp',{method:'POST',headers:{origin,'Co
 assert.equal(mcpList.result.tools.length,3)
 const mcpCall=await (await request('/api/mcp',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'suno_translate_and_speak',arguments:{text:'Dinner ready',language:'te',includeAudio:true}}})})).json()
 const mcpOut=JSON.parse(mcpCall.result.content[0].text)
-assert.equal(mcpOut.translated,'అమ్మా రాత్రి 8 గంటలకు మందు వేసుకో');assert.equal(mcpOut.audio,'YWJj')
+assert.equal(mcpOut.translated,'శనివారం ఉదయం 10 గంటలకు మీటింగ్ ఉంది.');assert.equal(mcpOut.audio,'YWJj')
 const cwRes=await (await request('/api/cowork/webhook',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({message:'Take medicine tonight',targetLanguage:'te'})})).json()
 assert.equal(cwRes.coworkReady,true);assert.equal(cwRes.urgent,true);assert.equal(cwRes.audio,'YWJj')
 console.log('Dictate, Prism, Embeddings Search, Document AI, Doc Translate, Dubbing, Voice Agent and Cowork MCP flows passed.')
