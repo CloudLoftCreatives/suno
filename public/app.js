@@ -1264,7 +1264,7 @@ async function stopStt(){
   sttPending=null
   syncSpeakReady()
   $('speakBox').hidden=mode!=='speak'
-  const em=e.message==='short'?'Recording was too short. Speak for at least 1 second.':(e.message||'Could not read recording. Please try again.')
+  const em=e.message==='short'?'Recording was too short. Speak for at least 1 second.':e.message==='silent'?'No microphone sound detected. Check that your mic is unmuted and speak near it.':(e.message||'Could not read recording. Please try again.')
   setSttStatus(em,true)
   $('note').textContent=em
   if(!e.accessPrompt&&recordedWav)setGoPrompt(em)
@@ -1311,10 +1311,10 @@ async function startStt(){
   $('sttMicIco').hidden=true
   $('sttStopIco').hidden=false
   $('sttBtnLabel').textContent=say('stop')||'Stop'
-  if(typeof startLiveMonitor==='function'){
-   sttMon=startLiveMonitor(stream,{ctx:recCtx,wave:$('sttWave'),progress:$('sttProgress'),caption:$('liveCaption'),duration:25})
-  }else{$('sttProgress').value=0;$('sttProgress').hidden=false}
   sttRec=startAudioRecorder(stream,{ctx:recCtx,minSec:1,maxSec:25,sampleRate:16000})
+  if(typeof startLiveMonitor==='function'){
+   sttMon=startLiveMonitor(stream,{ctx:recCtx,analyser:sttRec.analyser,wave:$('sttWave'),progress:$('sttProgress'),caption:$('liveCaption'),duration:25})
+  }else{$('sttProgress').value=0;$('sttProgress').hidden=false}
   setSttStatus('Listening… tap Stop when done (up to 25s)');$('note').textContent='Listening… tap Stop when done (up to 25s)'
   sttTimer=setInterval(()=>{
    elapsed++;if(!sttMon)$('sttProgress').value=elapsed*10

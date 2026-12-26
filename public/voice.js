@@ -21,9 +21,9 @@ function stop(cancelled=false){
   takeKey=null
   activateClip(wav,true)
   $('recStatus').textContent='Ready · Preview your voice above, name it, and tap Save voice.'
- }).catch(()=>{
+ }).catch(e=>{
   $('record').hidden=false
-  $('recStatus').textContent='Could not read the recording. Speak steadily for all 12 seconds.'
+  $('recStatus').textContent=e?.message==='silent'?'No microphone sound detected. Check your mic and speak steadily for 12 seconds.':'Could not read the recording. Speak steadily for all 12 seconds.'
  }).finally(()=>{
   $('record').disabled=!$('consent').checked
   $('consent').disabled=false
@@ -148,16 +148,16 @@ $('record').onclick=async()=>{
   $('record').hidden=true
   $('endTake').hidden=false;$('elapsed').value=0;$('elapsed').hidden=false
   const pWords=[...document.querySelectorAll('.prompt-word')]
+  media=startAudioRecorder(stream,{ctx:recCtx,minSec:10,maxSec:14,sampleRate:24000})
   if(typeof startLiveMonitor==='function'){
    voiceMon=startLiveMonitor(stream,{
-    ctx:recCtx,wave:$('voiceWave'),progress:$('elapsed'),caption:$('voiceCaption'),duration:12,
+    ctx:recCtx,analyser:media.analyser,wave:$('voiceWave'),progress:$('elapsed'),caption:$('voiceCaption'),duration:12,
     onTick:(sec)=>{
      const idx=Math.floor((sec/11.5)*pWords.length)
      pWords.forEach((w,i)=>w.classList.toggle('spoken',i<=idx))
     }
    })
   }
-  media=startAudioRecorder(stream,{ctx:recCtx,minSec:10,maxSec:14,sampleRate:24000})
   $('consent').disabled=true;$('recStatus').textContent='Recording · 12s'
   timer=setInterval(()=>{$('recStatus').textContent='Recording · '+(--left)+'s';if(!voiceMon)$('elapsed').value=(12-left)*10;if(!left)stop(false)},1000)
  }catch(e){

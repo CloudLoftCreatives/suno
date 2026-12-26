@@ -36,7 +36,7 @@ addEventListener('scroll',sticky,{passive:true});sticky()
 
 function startLiveMonitor(stream,opts={}){
  const wave=opts.wave,prog=opts.progress,cap=opts.caption,dur=opts.duration||25
- let raf=0,ctx=opts.ctx||null,ownCtx=!ctx,stopped=false
+ let raf=0,ctx=opts.ctx||null,ownCtx=!ctx&&!opts.analyser,stopped=false
  const bars=[]
  if(wave&&typeof document.createElement==='function'){
   if(!wave.children.length)for(let i=0;i<20;i++){const b=document.createElement('span');wave.append(b)}
@@ -45,9 +45,14 @@ function startLiveMonitor(stream,opts={}){
  }
  if(cap){cap.textContent='';cap.hidden=true}
  if(prog){prog.max=dur*10;prog.value=0;prog.hidden=false}
- let analyser,bins,src
+ let analyser=opts.analyser||null,bins,src
  const AC=typeof AudioContext==='function'?AudioContext:(typeof webkitAudioContext==='function'?webkitAudioContext:null)
- if((ctx||AC)&&stream){
+ if(analyser){
+  try{
+   analyser.fftSize=64
+   bins=new Uint8Array(analyser.frequencyBinCount)
+  }catch{}
+ }else if((ctx||AC)&&stream){
   try{
    if(!ctx)ctx=new AC()
    ctx.resume?.().catch?.(()=>{})
@@ -140,7 +145,21 @@ function pcmToWav(samples,sampleRate){
  return new Blob([bytes],{type:'audio/wav'})
 }
 
-/** Record mono PCM directly via Web Audio API (no MediaRecorder codec issues), falling back to MediaRecorder if unavailable. */
+/** Check for silent microphone capture and gently boost quiet spoken audio for clearer STT/cloning. */
+function finalizeMonoPcm(samples){
+ let peak=0
+ for(let i=0;i<samples.length;i++){const a=Math.abs(samples[i]);if(a>peak)peak=a}
+ if(peak<0.00025)return null
+ if(peak<0.25){
+  const gain=Math.min(12,0.7/peak)
+  const out=new Float32Array(samples.length)
+  for(let i=0;i<samples.length;i++)out[i]=Math.max(-1,Math.min(1,samples[i]*gain))
+  return out
+ }
+ return samples
+}
+
+/** Record mono PCM via shared Web Audio API source with automatic MediaRecorder safety fallback. */
 function startAudioRecorder(stream,{ctx=null,minSec=1,maxSec=25,sampleRate=16000}={}){
  const AC=typeof AudioContext==='function'?AudioContext:(typeof webkitAudioContext==='function'?webkitAudioContext:null)
  const ac=ctx||(AC?new AC():null)
@@ -149,9 +168,10 @@ function startAudioRecorder(stream,{ctx=null,minSec=1,maxSec=25,sampleRate=16000
  if(ac&&typeof ac.createScriptProcessor==='function'){
   ac.resume?.().catch?.(()=>{})
   const srcRate=ac.sampleRate||48000,maxSamples=Math.floor(srcRate*maxSec)
-  const chunks=[]
-  let total=0
+  const chunks=[],mrParts=[]
+  let total=0,analyser=null,mr=null
   const src=ac.createMediaStreamSource(stream)
+  try{analyser=ac.createAnalyser();analyser.fftSize=64;src.connect(analyser)}catch{}
   const proc=ac.createScriptProcessor(4096,1,1)
   const mute=ac.createGain();mute.gain.value=0
   proc.onaudioprocess=e=>{
@@ -161,21 +181,39 @@ function startAudioRecorder(stream,{ctx=null,minSec=1,maxSec=25,sampleRate=16000
    if(take>0){chunks.push(ch.slice(0,take));total+=take}
   }
   src.connect(proc);proc.connect(mute);mute.connect(ac.destination)
+  if(typeof MediaRecorder==='function'){
+   try{mr=new MediaRecorder(stream);mr.ondataavailable=e=>{if(e.data?.size)mrParts.push(e.data)};mr.start()}catch{mr=null}
+  }
+  const stopBackup=()=>new Promise(res=>{
+   if(!mr||mr.state!=='recording')return res()
+   mr.onstop=()=>res()
+   try{mr.stop()}catch{res()}
+  })
   return {
+   analyser,
    async stop(cancelled=false){
     if(finished)return null
     finished=true
     try{proc.disconnect();src.disconnect();mute.disconnect()}catch{}
+    await stopBackup()
     stream.getTracks().forEach(t=>t.stop())
     const wallSec=(Date.now()-tStart)/1000
     const durSec=total>0?total/srcRate:wallSec
     await ac.close?.().catch?.(()=>{})
     if(cancelled)return null
     if(durSec<minSec)throw Error('short')
-    const merged=new Float32Array(Math.max(1,total||Math.round(srcRate*Math.min(wallSec,maxSec))))
-    let off=0
-    for(const c of chunks){merged.set(c,off);off+=c.length}
-    return pcmToWav(resampleMono(merged,srcRate,sampleRate),sampleRate)
+    if(total>0){
+     const merged=new Float32Array(total)
+     let off=0
+     for(const c of chunks){merged.set(c,off);off+=c.length}
+     const clean=finalizeMonoPcm(resampleMono(merged,srcRate,sampleRate))
+     if(clean)return pcmToWav(clean,sampleRate)
+    }
+    if(mrParts.length){
+     const mime=mrParts[0]?.type||mr?.mimeType||'audio/webm'
+     return await encodeMonoWav(new Blob(mrParts,{type:mime}),{minSec,maxSec,sampleRate})
+    }
+    throw Error('silent')
    }
   }
  }
@@ -185,6 +223,7 @@ function startAudioRecorder(stream,{ctx=null,minSec=1,maxSec=25,sampleRate=16000
  mr.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)}
  mr.start()
  return {
+  analyser:null,
   stop:(cancelled=false)=>new Promise((resolve,reject)=>{
    if(finished)return resolve(null)
    finished=true
@@ -219,8 +258,10 @@ async function encodeMonoWav(blob,{minSec=1,maxSec=25,sampleRate=16000}={}){
   buf=await off.startRendering()
  }
  const sRate=buf.sampleRate
- const samples=buf.getChannelData(0).slice(0,Math.floor(sRate*maxSec))
- return pcmToWav(samples,sRate)
+ const raw=buf.getChannelData(0).slice(0,Math.floor(sRate*maxSec))
+ const clean=finalizeMonoPcm(raw)
+ if(!clean)throw Error('silent')
+ return pcmToWav(clean,sRate)
 }
 
 /** Close any open custom Suno dropdown menus and optionally refocus the active trigger. */

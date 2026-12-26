@@ -176,7 +176,19 @@ async function runSpeechRecognition(key,clip,language,useDictate=false){
  data.set('language_code','unknown')
  data.set('mode',language==='en'?'translate':'transcribe')
  const stt=await sarvam(key,'speech-to-text',data)
- return {transcript:stt.transcript?.trim()||'',detected:stt.language_code||'unknown',engine:'saaras:v4 ('+(language==='en'?'translate':'transcribe')+')'}
+ const v4txt=stt.transcript?.trim()||''
+ if(v4txt)return {transcript:v4txt,detected:stt.language_code||'unknown',engine:'saaras:v4 ('+(language==='en'?'translate':'transcribe')+')'}
+ try{
+  const fb=new FormData()
+  fb.set('file',clip,'voice.wav')
+  fb.set('model','saaras:v3')
+  fb.set('language_code','unknown')
+  fb.set('mode','transcribe')
+  const stt3=await sarvam(key,'speech-to-text',fb)
+  const v3txt=stt3.transcript?.trim()||''
+  if(v3txt)return {transcript:v3txt,detected:stt3.language_code||'unknown',engine:'saaras:v3 (transcribe)'}
+ }catch{}
+ return {transcript:'',detected:stt.language_code||'unknown',engine:'saaras:v4 ('+(language==='en'?'translate':'transcribe')+')'}
 }
 /** Build a conversational prompt tuned for natural everyday Indian speech rather than textbook phrasing. */
 function naturalSpokenPrompt(language){
@@ -209,11 +221,11 @@ async function naturalTranslate(key,{text,language,sourceCode='en-IN',pipe=[],al
 
 async function transcribe(req,key,db){
  if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))fail('Use form data.',415)
- const form=await (await bounded(req,2100000)).formData().catch(()=>null)
+ const form=await (await bounded(req,2800000)).formData().catch(()=>null)
  if(!form||[...form.keys()].some(k=>!['audio','language','dictate'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
  const clip=form.get('audio'),language=form.get('language')||'en',useDictate=form.get('dictate')==='yes'
  if(typeof language!=='string'||!Object.hasOwn(languages,language))return json({error:'Select a valid output language.'},400)
- if(!clip||!await validWav(clip,1,30,2000000))return json({error:'Record a clear voice message between 1 and 30 seconds.'},400)
+ if(!clip||!await validWav(clip,0.8,30,2600000))return json({error:'Record a clear voice message between 1 and 30 seconds.'},400)
  await quota(db,clientBucket(req,'generation'),60000,12)
  await quota(db,'daily',86400000,150)
  const {transcript,detected,engine}=await runSpeechRecognition(key,clip,language,useDictate)
