@@ -89,7 +89,7 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 
 ## Quick Verification Guide
 
-1. Visit **https://suno.digitpatrox.com/** (or **/playground**): switch **App language**, tap **Hear guide**, or switch between **Speak** and **Text**.
+1. Visit **https://suno.digitpatrox.com/** (or **/playground**): tap **Hear guide**, switch between **Speak** and **Text**, or change **Display language** in the footer.
 2. Tap **Create audio ▶** (or **Translate**), enter the demo access code once (unlocked for 30 minutes across the session), listen/adjust speed (`0.5×`–`1.5×`), and test **Share audio** / **Download audio**.
 3. Open **Message history** below the composer to replay saved audio or search past messages by meaning (`"medicine"`).
 4. Visit **/my-voice** to record and manage local 12-second cloned voices, **/suite** to test Document AI, Document Translation, Video Dubbing, and Voice Agent, and **/developers** to build and test the 1-line website embed.

@@ -190,17 +190,18 @@ $('chooseType').onclick=()=>{
  $('msg').focus()
 }
 
-$('uiLang').onchange=()=>{
+if($('uiLang'))$('uiLang').addEventListener('change',()=>{
  stopGuide()
  storePref('ui-lang',$('uiLang').value)
  if(typeof applyI18n==='function')applyI18n()
  refresh(true)
-}
+})
 const guideLangs=new Set(['en','hi','te','ta','kn','ml','bn','mr','gu','pa','od'])
 let guidePlaying=false
 function stopGuide(){
  guidePlaying=false
- if($('guideAudio')){$('guideAudio').pause();$('guideAudio').removeAttribute('src')}
+ const au=$('guideAudio')
+ if(au){au.onended=null;au.onerror=null;au.pause();try{au.currentTime=0}catch{}}
  if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel()
  $('guideBox').hidden=true
  $('hearGuide').classList.toggle('dark',false)
@@ -209,12 +210,10 @@ function stopGuide(){
  $('hearStopIco').hidden=true
  $('hearLabel').textContent=say('hearHelp')||'Hear guide'
 }
-$('guideAudio').onended=stopGuide
-$('guideAudio').onerror=stopGuide
 $('hearGuide').onclick=()=>{
  if(guidePlaying){stopGuide();return}
  const l=typeof getUiLang==='function'?getUiLang():'en'
- const text=say('guideSpeech')||'Tap Speak to record your message, or Type to write it. Choose a language, tap Create audio, then tap Share audio.'
+ const text=say('guideSpeech')||'Tap Speak to record your message, or Type to write it. Choose Audio output, pick any language, select a standard voice or your own cloned voice, and tap Create audio to share.'
  stopGuide()
  guidePlaying=true
  $('guideText').textContent=text
@@ -224,22 +223,32 @@ $('hearGuide').onclick=()=>{
  $('hearPlayIco').hidden=true
  $('hearStopIco').hidden=false
  $('hearLabel').textContent=say('stop')||'Stop'
- if(guideLangs.has(l)){
-  $('guideAudio').src='/samples/guide-'+l+'.mp3'
-  $('guideAudio').play?.().catch(()=>{})
-  return
+ const au=$('guideAudio')
+ const playFile=src=>{
+  if(!au)return
+  au.hidden=false
+  au.onended=()=>{if(guidePlaying)stopGuide()}
+  au.onerror=()=>{if($('note'))$('note').textContent='Tap Play on the guide player above to listen.'}
+  if(!au.getAttribute?.('src')||au.getAttribute('src')!==src){au.src=src;au.load?.()}
+  try{au.currentTime=0}catch{}
+  const p=au.play?.()
+  if(p&&typeof p.catch==='function')p.catch(()=>{if($('note'))$('note').textContent='Tap Play on the guide player above to listen.'})
  }
+ if(guideLangs.has(l)){playFile('/samples/guide-'+l+'.mp3');return}
  if(typeof speechSynthesis!=='undefined'){
   const bcp=(l==='od'?'or':l)
   const hasVoice=speechSynthesis.getVoices?.().some(v=>v.lang?.toLowerCase().startsWith(bcp))
   if(hasVoice){
+   if(au)au.hidden=true
    const u=new SpeechSynthesisUtterance(text)
    u.lang=bcp+'-IN'
-   u.onend=stopGuide
-   u.onerror=stopGuide
+   u.onend=()=>{if(guidePlaying)stopGuide()}
+   u.onerror=()=>playFile('/samples/guide-en.mp3')
    speechSynthesis.speak(u)
+   return
   }
  }
+ playFile('/samples/guide-en.mp3')
 }
 
 $('copyText').onclick=async()=>{
