@@ -279,10 +279,14 @@ function syncSunoSelect(sel){
    if(!willOpen)return
    syncSunoSelect(sel)
    menu.hidden=false
+   wrap.classList.remove('drop-up','drop-right')
    wrap.classList.add('open')
    btn.setAttribute('aria-expanded','true')
    const r=btn.getBoundingClientRect()
-   if(r.bottom+260>window.innerHeight&&r.top>260)wrap.classList.add('drop-up')
+   const spaceBelow=window.innerHeight-r.bottom,spaceAbove=r.top
+   const goUp=spaceBelow<240&&spaceAbove>spaceBelow
+   if(goUp)wrap.classList.add('drop-up')
+   menu.style.maxHeight=Math.max(130,Math.min(300,(goUp?spaceAbove:spaceBelow)-14))+'px'
    const mr=menu.getBoundingClientRect()
    if(mr.right>window.innerWidth-12&&r.right>180)wrap.classList.add('drop-right')
    menu.querySelector('.suno-opt.selected')?.scrollIntoView?.({block:'nearest'})
@@ -360,6 +364,8 @@ function syncSunoSelect(sel){
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape')closeSunoMenus(true)
  })
+ addEventListener('orientationchange',()=>closeSunoMenus(false))
+ addEventListener('resize',()=>{if(document.querySelector?.('.suno-select.open'))closeSunoMenus(false)})
  document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('select').forEach(s=>{if(!s.hidden)syncSunoSelect(s)})
  })
