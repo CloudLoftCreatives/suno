@@ -337,9 +337,7 @@ function loadSavedSuiteVoices(){
      const b=v instanceof Blob?v:(v?.bytes?new Blob([v.bytes],{type:v.type||'audio/wav'}):null)
      if(b)raw.push({key:k,label:k==='me'?'My voice':k,blob:b})
     }
-    const meItem=raw.find(x=>x.key==='me')
-    const dup=meItem&&raw.find(x=>x.key!=='me'&&x.blob.size===meItem.blob.size)
-    for(const item of (dup?raw.filter(x=>x.key!=='me'):raw))suiteVoices.set(item.key,item)
+    for(const item of raw)suiteVoices.set(item.key,item)
     populateVoiceSelect('docAiVoice')
     populateVoiceSelect('agentSpeaker')
    }

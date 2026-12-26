@@ -35,7 +35,7 @@ if(typeof mountAudioPlayer==='function'&&$('sample')&&$('samplePlayerSlot'))moun
 $('consent').onchange=()=>{
  $('record').disabled=!$('consent').checked
  if($('consent').checked){
-  $('recStatus').textContent=clip?'Saved voice ready. Press play or tap Use voice.':'Ready. Tap Record 12 seconds.'
+  $('recStatus').textContent=savedList.length?'Ready. Tap Record voice to add a new voice, or manage saved voices below.':'Ready. Tap Record voice.'
  }else{
   stop(true);resetClip()
   $('recStatus').textContent='Step 1: Tick the consent box above to unlock recording.'
@@ -47,17 +47,22 @@ function resetClip(){
  if(take)URL.revokeObjectURL(take)
  take=null;clip=null;takeKey=null
  $('sample').pause();$('sample').removeAttribute('src')
- $('sample').hidden=$('use').hidden=$('remove').hidden=true
+ $('sample').hidden=$('remove').hidden=true
  if($('clearSample'))$('clearSample').hidden=true
  if($('sampleDock'))$('sampleDock').hidden=true
  $('record').hidden=false
  $('record').disabled=!$('consent').checked
  if(!standalone)choose()
 }
-if($('clearSample'))$('clearSample').onclick=()=>{stop(true);resetClip();$('recStatus').textContent='Ready. Tap Record 12 seconds.'}
+if($('clearSample'))$('clearSample').onclick=()=>{stop(true);resetClip();$('recStatus').textContent='Ready. Tap Record voice.'}
 $('remove').onclick=()=>{stop(true);resetClip();$('record').click()}
 async function saveCurrentTake(explicitName){
- const fallback=!savedList.some(x=>x.key==='me')?'me':'Voice '+(savedList.length+1)
+ let fallback='me'
+ if(savedList.some(x=>x.key==='me')){
+  let n=savedList.length+1
+  while(savedList.some(x=>x.key.toLowerCase()==='voice '+n||x.label.toLowerCase()==='voice '+n))n++
+  fallback='Voice '+n
+ }
  const name=explicitName||$('voiceName')?.value.trim()||takeKey||fallback
  if(takeKey&&takeKey!==name){
   try{await voiceStore('delete',null,takeKey)}catch{}
@@ -66,28 +71,6 @@ async function saveCurrentTake(explicitName){
  takeKey=name
  storePref('voice-key',name)
  return name
-}
-$('use').onclick=async()=>{
- if(!clip||!$('consent').checked)return
- let chosen='me'
- try{
-  chosen=await saveCurrentTake()
-  storePref('voice','own')
-  const list=await voiceStore('list')
-  displaySaved(list,chosen)
- }catch{}
- if(standalone){
-  let savedBack=null
-  try{if(typeof sessionStorage!=='undefined')savedBack=JSON.parse(sessionStorage.getItem('suno-draft')||'null')?.returnTo}catch{}
-  const back=params.get('from')==='home'?'/?voice=saved#message':(savedBack||'/playground?voice=saved')
-  location.assign(back)
-  return
- }
- storePref('voice','own')
- $('modal').close()
- if(typeof setVoiceKind==='function')setVoiceKind('own')
- refresh(true)
- $('make').focus()
 }
 const prompts=[
  ['en','“Hello! It’s almost dinner time, and I’m making your favourite dish tonight. Come home safely when you can, and call me to tell me all about your day. Take care and see you soon!”'],
@@ -180,9 +163,8 @@ function activateClip(blob,isNew=false){
  if($('sampleDock'))$('sampleDock').hidden=!isNew
  if($('clearSample'))$('clearSample').hidden=!isNew
  if($('persistRow'))$('persistRow').hidden=!isNew
- if($('remove'))$('remove').hidden=false
- if($('use'))$('use').hidden=false
- if($('record'))$('record').hidden=true
+ if($('remove'))$('remove').hidden=!isNew
+ if($('record'))$('record').hidden=isNew
 }
 function toBlob(val){
  if(val instanceof Blob)return val
@@ -201,17 +183,9 @@ async function voiceStore(action,blob,name='me'){
    const table=tx.objectStore('samples')
    if(action==='list'){
     const keysReq=table.getAllKeys(),valsReq=table.getAll()
-    tx.oncomplete=async()=>{
+    tx.oncomplete=()=>{
      db.close()
      const items=keysReq.result.map((k,i)=>({key:String(k),label:k==='me'?'My voice':String(k),blob:toBlob(valsReq.result[i])})).filter(x=>x.blob)
-     // Deduplicate default 'me' copy if an identical custom-named clip already exists
-     const meItem=items.find(x=>x.key==='me')
-     const namedDup=meItem&&items.find(x=>x.key!=='me'&&x.blob.size===meItem.blob.size)
-     if(namedDup){
-      try{await voiceStore('delete',null,'me')}catch{}
-      resolve(items.filter(x=>x.key!=='me'))
-      return
-     }
      resolve(items)
     }
     tx.onabort=()=>{db.close();reject(tx.error)}
@@ -455,7 +429,8 @@ $('persist').onclick=async()=>{
   const list=await voiceStore('list')
   displaySaved(list,key)
   $('voiceName').value=''
-  $('recStatus').textContent='Saved "'+(key==='me'?'My voice':key)+'" to your saved voices.'
+  $('recStatus').textContent='Saved "'+(key==='me'?'My voice':key)+'" to Your saved voices. Record another or go Back to messages.'
+  if(!standalone&&$('modal')?.open)$('modal').close()
  }catch{failed()}
 }
 if($('voiceName'))$('voiceName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('persist').click()}}

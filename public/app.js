@@ -91,8 +91,8 @@ function syncVoiceChoice(){
  const wantText=savedVoice==='text'||savedVoice==='2'
  const wantOwn=savedVoice==='own'||savedVoice==='1'||getPref('voice-audio')==='own'||voiceMode()==='own'
  for(const o of opts){
-  if(o.value==='standard'||o.value?.startsWith('sarvam:')||(!o.value&&o===opts[0]))o.disabled=i>11
-  else if(o.value==='text'||o===opts[2])o.hidden=true
+  if(o.value==='standard'||o.value?.startsWith('sarvam:'))o.disabled=i>11
+  else if(o.value==='text')o.hidden=true
   else o.disabled=i>12
  }
  const hasClip=ownClip()
