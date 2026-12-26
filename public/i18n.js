@@ -31,7 +31,8 @@ function getUiLang(){
 }
 function tr(key){
  const l=getUiLang()
- return I18N[l]?.[key]||I18N.en[key]||''
+ const en=I18N.en[key]||''
+ return I18N[l]?.[key]||(l!=='en'?readCachedPack(l)?.[en]:'')||en
 }
 function applyI18n(){
  const l=getUiLang()
@@ -61,7 +62,7 @@ const origTextMap=typeof WeakMap==='function'?new WeakMap():null
 const origPhMap=typeof WeakMap==='function'?new WeakMap():null
 const origOptMap=typeof WeakMap==='function'?new WeakMap():null
 const PACK_PREFIX='suno-i18n-v1-'
-const NO_SITE_TR='script,style,pre,code,svg,#uiLang,#lang,#promptLang,#docAiSrc,#docAiDst,#docTrSrc,#docTrDst,#dubSrc,#dubDst,#agentLang,#promptText,#spoken,#docAiRaw,#docAiTrans,.turn-dst,.turn-src,.agent-msg p,#guideText,[lang],[data-no-i18n],.suno-trigger,.suno-menu'
+const NO_SITE_TR='script,style,pre,code,svg,#uiLang,#lang,#promptLang,#docAiSrc,#docAiDst,#docTrSrc,#docTrDst,#dubSrc,#dubDst,#agentLang,#promptText,#spoken,#docAiRaw,#docAiTrans,.turn-dst,.turn-src,.agent-msg p,#guideText,:not(html)[lang],[data-no-i18n],.suno-trigger,.suno-menu'
 const LANG_SELECT_IDS=new Set(['uiLang','lang','promptLang','docAiSrc','docAiDst','docTrSrc','docTrDst','dubSrc','dubDst','agentLang'])
 let siteApplying=false,siteTimer=null,siteObs=null
 
@@ -85,7 +86,7 @@ function fetchSitePack(l){
   if(d&&typeof d==='object'){
    i18nPacks.set(l,d)
    try{if(typeof localStorage!=='undefined')localStorage.setItem(PACK_PREFIX+l,JSON.stringify(d))}catch{}
-   if(getUiLang()===l)applyWholeSiteI18n(l)
+   if(getUiLang()===l)applyI18n()
   }
   return d
  }).catch(()=>{i18nInflight.delete(l);return null})
