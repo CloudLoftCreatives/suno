@@ -1,6 +1,6 @@
 import {readFileSync,appendFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {pages,sitemap} from './pages.mjs'
+import {pages,sitemap,termsXml} from './pages.mjs'
 let output='\nconst assets=new Map()\n'
 function add(path,body,type){
  const etag='"'+createHash('sha256').update(body).digest('hex').slice(0,20)+'"'
@@ -10,6 +10,7 @@ function add(path,body,type){
 }
 const versions=new Map()
 add('/sitemap.xml',sitemap,'application/xml; charset=utf-8')
+add('/terms.xml',termsXml,'application/xml; charset=utf-8')
 add('/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: __BASE__/sitemap.xml\n','text/plain; charset=utf-8')
 add('/suno2026indexnow89f3c1a2d4e6b7c8.txt','suno2026indexnow89f3c1a2d4e6b7c8','text/plain; charset=utf-8')
 for(const file of ['site.js','i18n.js','app.js','style.css','voice.js','suite.js','languages.js','feedback.js','snippet.js','widget.js','site.webmanifest','favicon.svg','favicon.ico','icon-48.png','icon-192.png','icon-512.png','apple-touch-icon.png','family.webp','suno-preview.jpg']){

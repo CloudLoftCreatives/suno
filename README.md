@@ -10,7 +10,7 @@
 **Demo Walkthrough Video:** [Watch Walkthrough Video (Suno-Walkthrough.mp4)](Suno-Walkthrough.mp4)  
 **Repository:** https://github.com/CloudLoftCreatives/suno
 
-**Suno** is an accessible, zero-login multilingual voice, document, and AI assistant web platform powered by **Sarvam AI** across **23 languages (22 Indian languages + English)**. Built for elders, parents, families, schools, clinics, and local communities across states, Suno lets users **simply text/type a message or speak once**—and converts that message into a natural **audio note in any chosen target language, spoken in the user's own cloned voice** (or any of 14 Sarvam AI voices), ready to share to WhatsApp, Instagram, Messages, or any chat app.
+**Suno** is an accessible, zero-login multilingual voice, document, and AI assistant web platform powered by **Sarvam AI** across **23 languages (22 Indian languages + English)**. Built for elders, parents, families, schools, clinics, and local communities across states, Suno lets users **simply text/type a message or speak once**—and converts that message into a natural **audio note in any chosen target language, spoken in the user's own cloned voice** (or any of 6 built-in Sarvam AI voices, with 14 speaker IDs supported server-side), ready to share to WhatsApp, Instagram, Messages, or any chat app.
 
 ---
 
@@ -33,11 +33,11 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 | Sarvam Product | Endpoints & Models Used | How Suno Uses It | Where to Test |
 | :--- | :--- | :--- | :--- |
 | **Saaras (`saaras:v4`)** | `POST /speech-to-text` | Multilingual voice-message transcription, language detection, and English speech translation | `/` & `/playground` (**Speak**) |
-| **Dictate (`dictate-v1`)** | `POST /v2/dictate` | Cleans pauses, hesitations, and code-mixed speech into crisp readable text | `/` & `/playground` (**Speak**) & `/suite?tool=agent` |
+| **Dictate (`dictate-v1`)** | `POST /v2/dictate` | Cleans pauses, hesitations, and code-mixed speech into crisp readable text | `/` & `/playground` (**Speak**) & `/voice-agent` |
 | **Mayura / Sarvam Translate & Transliterate** | `POST /translate` (`sarvam-translate:v1`), `POST /transliterate` | Inter-Indic translation across all 23 languages plus Romanised Telugu transliteration | `/` & `/playground` |
-| **Sarvam 105B** | `POST /v2/chat/completions` (`sarvam-105b`) | Code-mixed Hinglish/Tenglish translation (with automatic translate fallback) and Voice Agent reasoning | `/` & `/suite?tool=agent` |
-| **Bulbul (`bulbul:v3`)** | `POST /text-to-speech`, `wss://api.sarvam.ai/text-to-speech/ws` | Natural MP3 speech generation across 11 languages & 14 selectable AI speakers (REST & WebSocket streaming) | `/` & `/suite` |
-| **Content Studio (Voice Cloning & Dubbing)** | `POST /voices/clone`, `POST /dubbing/jobs`, `/start`, `/live-status`, `/export-status` | Clones a consented 12s personal voice across 12 languages (including Assamese) and dubs short videos with `.mp4`, audio & `.srt` exports | `/my-voice` & `/suite?tool=dub` |
+| **Sarvam 105B** | `POST /v2/chat/completions` (`sarvam-105b`) | Code-mixed Hinglish/Tenglish translation (with automatic translate fallback) and Voice Agent reasoning | `/` & `/voice-agent` |
+| **Bulbul (`bulbul:v3`)** | `POST /text-to-speech`, `wss://api.sarvam.ai/text-to-speech/ws` | Natural MP3 speech generation across 11 languages (6 studio UI voices / 14 backend speaker IDs, REST & WebSocket streaming) | `/` & `/suite` |
+| **Content Studio (Voice Cloning & Dubbing)** | `POST /voices/clone`, `POST /dubbing/jobs`, `/start`, `/live-status`, `/export-status` | Clones a consented 12s personal voice across 12 languages (including Assamese) and dubs short videos with `.mp4`, audio & `.srt` exports | `/my-voice` & `/video-dubbing` |
 | **Sarvam Prism (`sarvam-prism`)** | `POST /v2/systemone` | Scores urgency and classifies notices/messages (`Urgent`, `Family`, `School`, `Care`) | `/` & `/suite` |
 | **Token Factory (`embeddinggemma-2`)** | `POST /v2/embeddings` | Semantic search across saved **Message history** (e.g. searching `"medicine"` or `"doctor pills"` matches prescriptions) | `/playground` (**Message history**) |
 | **Document AI & Document Translation** | `POST /doc-ai/v1/job/*`, `POST /translate/document/jobs/*` | Extracts PDF/photo notices -> checks urgency -> creates spoken MP3; translates documents preserving layout | `/document-ai` & `/document-translation` |
@@ -53,7 +53,7 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 - **Speak Mode (Default):** Record up to 25 seconds directly using Suno's Web Audio mono 16-bit PCM WAV recorder (`startAudioRecorder`) with a live 20-bar audio visualizer, progress gauge, inline custom waveform playback dock (`.suno-ap`), **Record again**, and **Clear**.
 - **Output & Voice Selection:**
   - Toggle **Output** between **Audio** (filters language dropdown strictly to supported voice languages) and **Text** (shows all 23 languages: 22 scheduled Indian languages + English).
-  - Choose among **14 Sarvam AI voices** (`Shubh`, `Priya`, `Ritu`, `Ishita`, `Kabir`, `Anand`, `Rahul`, `Rohan`, `Amit`, `Dev`, `Kavya`, `Shreya`, `Kavitha`, `Shruti`) or any saved **Personal Voice**, with separate remembered language preferences per mode (`lang-speak`, `lang-type`).
+  - Choose among **6 studio Sarvam AI voices** (`Shubh`, `Priya`, `Ritu`, `Ishita`, `Kabir`, `Anand`; 14 speaker IDs validated on `/api/speak`) or any saved **Personal Voice**, with separate remembered language preferences per mode (`lang-speak`, `lang-type`).
 - **Draft Preservation:** Navigating to `/my-voice` preserves typed text and recorded WAV audio (`sessionStorage` + `IndexedDB`), and provides **← Back to message** to return right to your draft.
 - **Audio Player, Naming & Universal Sharing:** Custom waveform player with `0.5×`–`1.5×` playback speed, readable MP3 filenames derived from spoken/typed words, one-tap **Share audio** (native OS share sheet via `navigator.share({ files })` on mobile; clean MP3 download fallback on desktop), **Download audio**, **Copy**, and **Share text**.
 - **30-Minute Access Session & Countdown:** When `SUNO_ACCESS_CODE` is active, a frosted unlock modal validates the code once and keeps both the main studio and `/suite` unlocked for **30 minutes** via `sessionStorage` with a live ticking countdown pill (`Access key expires in MM:SS`, turning amber under 2 minutes).
@@ -77,7 +77,7 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 
 ### 6. Website Embed, Guides & Mobile Optimization
 - **1-Line Embed Widget (`/developers`, `/docs`, `public/widget.js`):** Any website can add `<script src="https://suno.digitpatrox.com/widget.js" data-target="#notice"></script>` to attach a **Listen with Suno** button that opens pre-filled speech generation in Suno.
-- **40 Dedicated SEO Pages & Dynamic Sitemap (`/sitemap.xml`):** Includes `/` (Home + Studio), `/playground`, `/my-voice`, `/suite`, `/document-ai`, `/document-translation`, `/video-dubbing`, `/voice-agent`, `/languages`, `/languages/<23-indian-languages>`, `/families`, `/developers`, `/docs`, `/help`, `/feedback`, `/privacy`, `/terms`, `/sitemap`, plus `/robots.txt`, Schema.org JSON-LD, and automatic IndexNow submission (`npm run seo:submit`).
+- **40 Dedicated SEO Pages & Dynamic Sitemap (`/sitemap.xml`):** Includes `/` (Home + Studio), `/playground`, `/my-voice`, `/suite`, `/document-ai`, `/document-translation`, `/video-dubbing`, `/voice-agent`, `/languages`, `/languages/<23-indian-languages>`, `/families`, `/developers`, `/docs`, `/help`, `/feedback`, `/privacy`, `/terms`, `/terms.xml`, `/sitemap`, plus `/robots.txt`, Schema.org JSON-LD, and automatic IndexNow submission (`npm run seo:submit`).
 - **Upcoming WhatsApp Roadmap (`/docs#whatsapp`):** Documents the planned WhatsApp Business Cloud API webhook flow (currently not active in WhatsApp consumer threads; all live translation and voice sharing run on the web app today).
 - **Responsive Mobile & Tablet UI:** Audited across `360px`–`1120px` phones and tablets with responsive header drawer (`max-width: 1120px`), portrait-tablet composer wrapping, right-edge clamped dropdowns, `16px` mobile inputs to prevent iOS zoom, and `touch-action: manipulation`.
 
@@ -107,7 +107,7 @@ npm start
 
 - **Local server:** Suno runs on `http://localhost:4173`.
 - **Environment variables:** First run initializes `.env` from `.env.example`. Set `SARVAM_API_KEY` from https://dashboard.sarvam.ai/. Leave `SUNO_ACCESS_CODE` blank locally to run unlocked, or set a 16+ character secret to enforce the demo lock dialog (`SUNO_OPEN_DEMO=true` allows open public deployments without an access code). Never commit `.env`.
-- **Test coverage (`npm test`):** Builds `dist/server/index.js`, validates the ESM bundle, checks all **40 HTML routes & 2,167 links/assets**, verifies 23 translation / 11 standard / 12 personal-voice API combinations, tests all AI Suite flows (Dictate, Prism, Embeddings, Document AI, Document Translation, Dubbing, Voice Agent), checks Cowork MCP JSON-RPC + `widget.js` handoff, and enforces security invariants (`401`/`403`/`413`/`415`/`429` quotas, WAV header checks, SQLite feedback persistence).
+- **Test coverage (`npm test`):** Builds `dist/server/index.js`, validates the ESM bundle, checks all **40 HTML routes & 2,190+ links/assets**, verifies 23 translation / 11 standard / 12 personal-voice API combinations, tests all AI Suite flows (Dictate, Prism, Embeddings, Document AI, Document Translation, Dubbing, Voice Agent), checks Cowork MCP JSON-RPC + `widget.js` handoff, and enforces security invariants (`401`/`403`/`413`/`415`/`429` quotas, WAV header checks, SQLite feedback persistence).
 
 ---
 
