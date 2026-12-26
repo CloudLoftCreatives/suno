@@ -1,4 +1,4 @@
-let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttPending=null,sttRecording=false,pendingAction=null,draftReady=false,lastMsgVal=''
+let live=false,locked=false,epoch=0,mp3,mode='speak',resultMode=null,recordedWav=null,transcribedOut=null,sttPending=null,sttRecording=false,pendingAction=null,draftReady=false,lastMsgVal='',cachedTextResult=null
 const ownClip=()=>typeof clip!=='undefined'?clip:null
 const focusQuiet=el=>{try{el?.focus({preventScroll:true})}catch{el?.focus()}}
 /** Open the Apple-style access code dialog and remember the action to resume. */
@@ -502,7 +502,8 @@ function renderTurnList(){
   cp.onclick=async()=>{
    try{await navigator.clipboard.writeText(t.targetText);cp.textContent='✓';setTimeout(()=>{cp.textContent=say('copy')||'Copy'},1500)}catch{}
   }
-  if(!hasAud){
+  const canMakeAudio=Boolean(langIndex[t.lang]<=11||(t.lang==='as'&&ownClip()))
+  if(!hasAud&&canMakeAudio){
    const mk=document.createElement('button')
    mk.type='button';mk.className='pill'
    mk.textContent=(say('createAudio')||'Create audio')+' ▶'
@@ -510,7 +511,9 @@ function renderTurnList(){
     setMode('type')
     if(Object.hasOwn(langIndex,t.lang)){$('lang').value=t.lang;storePref(langKeyFor('type'),t.lang)}
     if(typeof $('outAudio')?.onclick==='function'&&voiceMode()==='text')$('outAudio').onclick()
-    input(t.sourceText||t.targetText)
+    const displaySrc=t.sourceText||t.targetText
+    cachedTextResult={msg:displaySrc.trim(),lang:t.lang,translated:t.targetText}
+    input(displaySrc)
     saveDraftMeta()
     $('composeCard')?.scrollIntoView?.({behavior:'smooth',block:'center'})
     handleTextGo()
@@ -1058,10 +1061,29 @@ function attachShare(audioSource,filename='voice-message.mp3'){
  $('share').onclick=shareBlob(isBlob?audioSource:null,isBlob?null:audioSource,filename)
 }
 
-/** Send an authenticated same-origin FormData request and handle 401 access prompts. */
+/** Clone FormData cleanly across automatic retries on transient browser network drops. */
+function copyForm(fd){
+ if(!(fd instanceof FormData)||typeof fd.entries!=='function')return fd
+ const out=new FormData()
+ for(const [k,v] of fd.entries())out.append(k,v)
+ return out
+}
+
+/** Send an authenticated same-origin FormData request with automatic network retry and 401 access prompts. */
 async function postApi(endpoint,body,signal,retryFn,accessCode=''){
  const hdrs=locked?{'x-suno-code':accessCode}:{}
- const r=await fetch(endpoint,{method:'POST',headers:hdrs,body,signal})
+ let r
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   r=await fetch(endpoint,{method:'POST',headers:hdrs,body:copyForm(body),signal})
+   if(r.status>=500&&attempt===0){await new Promise(ok=>setTimeout(ok,400));continue}
+   break
+  }catch(e){
+   if(e.name==='AbortError')throw e
+   if(attempt===0){await new Promise(ok=>setTimeout(ok,400));continue}
+   throw Error('Network connection interrupted. Check your connection and tap again.')
+  }
+ }
  const v=await r.json().catch(()=>({}))
  if(r.status===401){clearAccessSession();showAccess('Enter your access code once to unlock for 30 minutes.','Invalid access code. Please try again.',retryFn);throw Object.assign(Error(v.error||'Enter access code.'),{accessPrompt:true})}
  if(locked&&accessCode&&!loadAccessSession())saveAccessSession(accessCode)
@@ -1070,7 +1092,7 @@ async function postApi(endpoint,body,signal,retryFn,accessCode=''){
  return v
 }
 
-async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,accessCode=''){
+async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,accessCode='',displaySource=null){
  const own=voiceMode()==='own',textOut=voiceMode()==='text',hasClip=ownClip()
  if(own&&(!hasClip||!$('consent').checked)){await openVoiceLibrary();return}
  const id=++jobSeq
@@ -1086,16 +1108,17 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,ac
  else if(!own)data.set('speaker',selectedSpeaker())
  if(own){data.set('sample',hasClip,'sample.wav');data.set('consent','yes')}
  try{
-  const v=await postApi('/api/speak',data,ctrl.signal,()=>generateSpeechFor(msg,lang,sourceOverride,consumeAccessCode()),accessCode)
+  const v=await postApi('/api/speak',data,ctrl.signal,()=>generateSpeechFor(msg,lang,sourceOverride,consumeAccessCode(),displaySource),accessCode)
   if(!jobs.has(id))return
   jobs.delete(id);renderJobs()
   const turnKind=mode==='speak'?'voice-in':'text-out'
-  const turnSrc=mode==='speak'&&transcribedOut?.transcript?transcribedOut.transcript:msg
+  const turnSrc=displaySource||(mode==='speak'&&transcribedOut?.transcript?transcribedOut.transcript:msg)
+  if(mode==='type'&&v.translated)cachedTextResult={msg:turnSrc.trim(),lang,translated:v.translated}
   if(!v.audio){
    $('player').hidden=true
    showTranslation(v.translated,lang,langName(lang))
    const entry=addTurn(turnKind,lang,v.translated,null,null,turnSrc)
-   runPrism(msg,entry,accessCode)
+   runPrism(turnSrc,entry,accessCode)
    $('note').textContent=''
    return
   }
@@ -1110,7 +1133,7 @@ async function generateSpeechFor(msg,lang=$('lang').value,sourceOverride=null,ac
   $('result').scrollIntoView?.({behavior:'smooth',block:'nearest'})
   $('audio').play?.()?.catch(()=>{})
   const entry=addTurn(turnKind,lang,v.translated,file,null,turnSrc)
-  runPrism(msg,entry,accessCode)
+  runPrism(turnSrc,entry,accessCode)
   $('share').hidden=false
   attachShare(file,fname)
   $('note').textContent=''
@@ -1204,7 +1227,13 @@ async function handleTextGo(){
  if(locked&&!code){showAccess('Enter your access code once to unlock for 30 minutes.','',()=>handleTextGo());return}
  btn.setAttribute('aria-busy','true')
  btn.textContent=voiceMode()==='text'?'Translating…':'Creating audio…'
- try{await generateSpeechFor(msg,lang,null,code)}
+ try{
+  if(voiceMode()!=='text'&&cachedTextResult&&cachedTextResult.msg===msg&&cachedTextResult.lang===lang&&cachedTextResult.translated){
+   await generateSpeechFor(cachedTextResult.translated,lang,'ready',code,msg)
+  }else{
+   await generateSpeechFor(msg,lang,null,code)
+  }
+ }
  finally{btn.removeAttribute('aria-busy');syncActionLabels()}
 }
 

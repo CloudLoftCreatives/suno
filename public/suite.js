@@ -77,13 +77,20 @@ if($('tabDocAi')){
 async function apiJson(url,init,retry){
  const code=locked?currentCode():''
  const isGet=!init?.method||init.method.toUpperCase()==='GET'
+ const cloneBody=b=>{
+  if(!(b instanceof FormData)||typeof b.entries!=='function')return b
+  const out=new FormData()
+  for(const [k,v] of b.entries())out.append(k,v)
+  return out
+ }
  let r
- for(let attempt=0;attempt<(isGet?2:1);attempt++){
+ for(let attempt=0;attempt<2;attempt++){
   try{
-   r=await fetch(url,{...init,headers:{...(init?.headers||{}),...accessHdr()}})
+   r=await fetch(url,{...init,body:init?.body?cloneBody(init.body):undefined,headers:{...(init?.headers||{}),...accessHdr()}})
+   if(isGet&&r.status>=500&&attempt===0){await new Promise(ok=>setTimeout(ok,900));continue}
    break
   }catch{
-   if(isGet&&attempt===0){await new Promise(ok=>setTimeout(ok,1200));continue}
+   if(attempt===0){await new Promise(ok=>setTimeout(ok,isGet?1000:400));continue}
    throw Error(isGet?'Network interruption while checking job status. Please try again.':'Upload connection was interrupted or timed out. Ensure the file is under 3.5 MB and try again.')
   }
  }
