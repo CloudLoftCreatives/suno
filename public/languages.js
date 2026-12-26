@@ -12,5 +12,7 @@ function filter(){
  })
  $('found').textContent=count?count+(count===1?' language':' languages')+' · Choose one to open the studio.':'No match. Change the filter or try another spelling.'
 }
+const qp=new URLSearchParams(typeof location!=='undefined'?location.search:'').get('q')
+if(qp&&$('search'))$('search').value=qp
 $('search').oninput=$('support').onchange=filter
 filter()

@@ -52,19 +52,44 @@ const link=(name,current,cls='')=>`<a href="${url(name)}" class="${cls}"${name==
 const list=(current,map=false)=>Object.entries(groups).map(([key,items])=>`<div><small>${key}</small>${items.map(k=>link(k,current)+(map?'<p>'+titles[k][2]+'</p>':'')).join('')}</div>`).join('')
 const scripts={home:['i18n','app','voice'],playground:['i18n','app','voice'],suite:['suite'],'document-ai':['suite'],'document-translation':['suite'],'video-dubbing':['suite'],'voice-agent':['suite'],'my-voice':['i18n','voice'],feedback:['feedback'],docs:['snippet'],developers:['snippet'],languages:['languages']}
 const seoPriority=p=>p==='/'?'1.0':['/playground','/my-voice','/suite','/document-ai','/document-translation','/video-dubbing','/voice-agent','/languages'].includes(p)?'0.9':p.startsWith('/languages/')||['/families','/developers','/docs'].includes(p)?'0.8':['/help','/feedback','/sitemap'].includes(p)?'0.6':'0.4'
+const headIcons=`<link rel="shortcut icon" href="/favicon.ico"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">`
 function seoSchema(name,label,desc,path,extraLang){
  if(name==='404')return ''
- const app={
-  '@context':'https://schema.org',
+ const graph=[]
+ if(name==='home'){
+  graph.push({
+   '@type':'Organization',
+   '@id':'__BASE__/#org',
+   name:'Suno',
+   url:'__BASE__/',
+   logo:{'@type':'ImageObject',url:'__BASE__/icon-512.png',width:512,height:512},
+   sameAs:['https://github.com/CloudLoftCreatives/suno']
+  },{
+   '@type':'WebSite',
+   '@id':'__BASE__/#site',
+   url:'__BASE__/',
+   name:'Suno · Uniting India by Removing Language Barriers',
+   publisher:{'@id':'__BASE__/#org'},
+   inLanguage:'en-IN',
+   potentialAction:{
+    '@type':'SearchAction',
+    target:{'@type':'EntryPoint',urlTemplate:'__BASE__/languages?q={search_term_string}'},
+    'query-input':'required name=search_term_string'
+   }
+  })
+ }
+ graph.push({
   '@type':'SoftwareApplication',
   name:name==='home'?'Suno Voice Translator':label+' · Suno',
   applicationCategory:'UtilitiesApplication',
-  operatingSystem:'Any',
+  operatingSystem:'Web Browser, Android, iOS',
   url:'__BASE__'+path,
   description:desc,
+  image:'__BASE__/family.webp',
+  featureList:'23 Indian languages, 12-second personal voice cloning, Document AI OCR, Layout-preserving PDF translation, Video dubbing, Multilingual Voice Agent',
   inLanguage:extraLang?[extraLang]:['en','hi','te','ta','kn','ml','bn','mr','gu','pa','or','as'],
   offers:{'@type':'Offer',price:'0',priceCurrency:'INR'}
- }
+ })
  const itemListElement=[{'@type':'ListItem',position:1,name:'Suno',item:'__BASE__/'}]
  if(extraLang){
   itemListElement.push({'@type':'ListItem',position:2,name:'Languages',item:'__BASE__/languages'},{'@type':'ListItem',position:3,name:label,item:'__BASE__'+path})
@@ -73,8 +98,25 @@ function seoSchema(name,label,desc,path,extraLang){
  }else if(name!=='home'){
   itemListElement.push({'@type':'ListItem',position:2,name:label,item:'__BASE__'+path})
  }
- const crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement}
- return `<script type="application/ld+json">${JSON.stringify(app)}<\/script><script type="application/ld+json">${JSON.stringify(crumbs)}<\/script>`
+ graph.push({'@type':'BreadcrumbList',itemListElement})
+ if(name==='home'||name==='help'){
+  graph.push({
+   '@type':'FAQPage',
+   mainEntity:[
+    {'@type':'Question',name:'How many Indian languages does Suno support?',acceptedAnswer:{'@type':'Answer',text:'Suno supports 23 languages for text translation (22 scheduled Indian languages plus English), 11 languages for standard Sarvam Bulbul v3 speech, and 12 languages for 12-second personal voice cloning.'}},
+    {'@type':'Question',name:'Can I translate typed messages into my own voice?',acceptedAnswer:{'@type':'Answer',text:'Yes. Record a 12-second voice sample once on /my-voice, then type or speak any message in Send a message and Suno translates it and speaks it in your own cloned voice.'}},
+    {'@type':'Question',name:'Does Suno preserve formatting when translating school PDFs?',acceptedAnswer:{'@type':'Answer',text:'Yes. Sarvam Document Translation on /document-translation translates PDF, DOCX, and text circulars while keeping headings, tables, and page layout intact.'}}
+   ]
+  })
+ }
+ return `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}<\/script>`
+}
+const hreflangs=path=>`<link rel="alternate" hreflang="x-default" href="__BASE__${path}"><link rel="alternate" hreflang="en-IN" href="__BASE__${path}">`
+function metaHead({title,desc,path,robots,preloadHome=false,schemaHtml=''}){
+ return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>${title}</title><meta name="description" content="${desc}"><meta name="robots" content="${robots}"><meta name="googlebot" content="${robots}"><meta name="application-name" content="Suno"><meta name="author" content="Suno"><meta name="theme-color" content="#171e36">
+${headIcons}<link rel="canonical" href="__BASE__${path}">${hreflangs(path)}<link rel="sitemap" type="application/xml" title="Sitemap" href="__BASE__/sitemap.xml"><meta property="og:site_name" content="Suno"><meta property="og:locale" content="en_IN"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="__BASE__/family.webp"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Suno connecting families across Indian languages"><meta property="og:url" content="__BASE__${path}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${desc}"><meta name="twitter:image" content="__BASE__/family.webp"><meta name="twitter:image:alt" content="Suno connecting families across Indian languages">${schemaHtml}
+<link rel="stylesheet" href="/style.css">${preloadHome?'<link rel="preload" href="/family.webp" as="image">':''}`
 }
 function render(name){
  const [label,heading,desc]=titles[name],home=name==='home'
@@ -84,10 +126,7 @@ function render(name){
  const path=url(name)
  const robots=name==='404'?'noindex, follow':'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
-<title>${title}</title><meta name="description" content="${desc}"><meta name="robots" content="${robots}"><meta name="theme-color" content="#fffaf7">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="__BASE__${path}"><link rel="sitemap" type="application/xml" title="Sitemap" href="__BASE__/sitemap.xml"><meta property="og:site_name" content="Suno"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="__BASE__/family.webp"><meta property="og:url" content="__BASE__${path}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${desc}"><meta name="twitter:image" content="__BASE__/family.webp">${seoSchema(name,label,desc,path)}
-<link rel="stylesheet" href="/style.css">${home?'<link rel="preload" href="/family.webp" as="image">':''}
+<html lang="en"><head>${metaHead({title,desc,path,robots,preloadHome:home,schemaHtml:seoSchema(name,label,desc,path)})}
 </head><body class="page-${name}"><a class="skip" href="#main">Skip to content</a>
 ${home?'<div class="announcement"><span>✦</span>Uniting India · Removing language barriers across 23 languages <a href="/languages">Explore all →</a><span>✦</span></div>':''}
 <header><div class="bar">${view('logo')}
@@ -110,10 +149,7 @@ function renderLang([code,slug,name,native,stdVoice,ownVoice,region]){
 </div>
 <div class="suite-nav-strip"><small>Start in ${name}</small><div class="pair"><a class="pill dark" href="/playground?lang=${code}">Open ${name} in Send a message ▶</a>${ownVoice?'<a class="pill" href="/my-voice?lang='+code+'">Clone voice for '+name+'</a>':''}<a class="pill" href="/document-ai">Read notices in ${name}</a><a class="pill" href="/document-translation">Translate PDFs to ${name}</a><a class="pill" href="/voice-agent">Voice Agent (${name})</a><a class="pill" href="/languages">All 23 languages</a></div></div>`
  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
-<title>${title}</title><meta name="description" content="${desc}"><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><meta name="theme-color" content="#fffaf7">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="__BASE__${path}"><link rel="sitemap" type="application/xml" title="Sitemap" href="__BASE__/sitemap.xml"><meta property="og:site_name" content="Suno"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="__BASE__/family.webp"><meta property="og:url" content="__BASE__${path}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${desc}"><meta name="twitter:image" content="__BASE__/family.webp">${seoSchema('lang-'+code,name+' ('+native+')',desc,path,code)}
-<link rel="stylesheet" href="/style.css">
+<html lang="en"><head>${metaHead({title,desc,path,robots:'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',schemaHtml:seoSchema('lang-'+code,name+' ('+native+')',desc,path,code)})}
 </head><body class="page-language-detail"><a class="skip" href="#main">Skip to content</a>
 <header><div class="bar">${view('logo')}
 <nav id="nav" aria-label="Main">${['families','languages','suite','developers','docs','help'].map(k=>link(k,'languages')).join('')}${link('playground','languages','mobile')}${link('my-voice','languages','mobile')}${link('feedback','languages','mobile')}${link('sitemap','languages','mobile')}</nav>
@@ -126,4 +162,4 @@ export const pages={
  ...Object.fromEntries(Object.keys(titles).map(k=>[url(k),render(k)])),
  ...Object.fromEntries(langMeta.map(l=>['/languages/'+l[1],renderLang(l)]))
 }
-export const sitemap='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+Object.keys(pages).filter(p=>p!=='/404').map(p=>'<url><loc>__BASE__'+p+'</loc><lastmod>__TODAY__</lastmod><changefreq>'+(seoPriority(p)==='1.0'||seoPriority(p)==='0.9'?'weekly':'monthly')+'</changefreq><priority>'+seoPriority(p)+'</priority></url>').join('')+'</urlset>'
+export const sitemap='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+Object.keys(pages).filter(p=>p!=='/404').map(p=>'<url><loc>__BASE__'+p+'</loc><lastmod>__TODAY__</lastmod><changefreq>'+(seoPriority(p)==='1.0'||seoPriority(p)==='0.9'?'weekly':'monthly')+'</changefreq><priority>'+seoPriority(p)+'</priority>'+(p==='/'?'<image:image><image:loc>__BASE__/family.webp</image:loc><image:title>Suno Multilingual Indian Voice Platform</image:title></image:image>':'')+'</url>').join('')+'</urlset>'

@@ -629,7 +629,7 @@ export default {async fetch(req,env){
   }
  }
  const url=new URL(req.url)
- const aliases={'/index.html':'/','/guide.html':'/docs','/studio':'/playground','/faq':'/help','/favicon.ico':'/favicon.svg','/doc-ai':'/document-ai','/doc-translate':'/document-translation','/dub':'/video-dubbing','/agent':'/voice-agent'}
+ const aliases={'/index.html':'/','/guide.html':'/docs','/studio':'/playground','/faq':'/help','/doc-ai':'/document-ai','/doc-translate':'/document-translation','/dub':'/video-dubbing','/agent':'/voice-agent'}
  const clean=path.replace(/\/+$/,'')||'/'
  const canonical=aliases[clean]||clean
  if(canonical!==path&&assets.has(canonical))return Response.redirect(url.origin+canonical+url.search,308)
@@ -638,8 +638,11 @@ export default {async fetch(req,env){
  const [body,type,tag]=assets.get(path)||assets.get('/404')
  const dynamic=typeof body==='string'&&(body.includes('__BASE__')||body.includes('__TODAY__'))
  const headers={'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Permissions-Policy':'microphone=(self), camera=(), geolocation=()','Cross-Origin-Opener-Policy':'same-origin','Cache-Control':dynamic?'no-cache':'public, max-age=0, must-revalidate'}
- if(type.startsWith('text/html'))headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; connect-src 'self'"
- if(type.startsWith('text/html'))headers['X-Frame-Options']='SAMEORIGIN'
+ if(type.startsWith('text/html')){
+  headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; connect-src 'self'"
+  headers['X-Frame-Options']='SAMEORIGIN'
+  headers['X-Robots-Tag']=found?'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1':'noindex, follow'
+ }
  if(url.protocol==='https:')headers['Strict-Transport-Security']='max-age=31536000'
  if(!dynamic&&found){
   headers.ETag=tag
