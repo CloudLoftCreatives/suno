@@ -115,7 +115,7 @@ async function sarvam(key,path,body,method='POST',tries=3){
  for(let attempt=0;attempt<tries;attempt++){
   try{
    const reqBody=hasBody?(multipart?cloneBody(body):JSON.stringify(body)):undefined
-   const r=await fetch('https://api.sarvam.ai/'+path,{method,redirect:'error',headers,...(hasBody?{body:reqBody}:{}),signal:AbortSignal.timeout(25000)})
+   const r=await fetch('https://api.sarvam.ai/'+path,{method,redirect:'error',headers,...(hasBody?{body:reqBody}:{}),signal:AbortSignal.timeout(15000)})
    if(r.ok)return await r.json()
    const retryable=r.status===408||r.status===429||r.status>=500
    if(!retryable||attempt===tries-1)throw Object.assign(Error(),{status:r.status})
@@ -126,12 +126,14 @@ async function sarvam(key,path,body,method='POST',tries=3){
   await wait(attempt===0?300:800)
  }
 }
+const EXT_MIME={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',txt:'text/plain',md:'text/markdown',html:'text/html',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4'}
 async function putSigned(url,file,blobHeader=false){
  const u=new URL(url)
  if(u.protocol!=='https:')fail('Invalid upload destination.',502)
- const headers={'Content-Type':file.type||'application/octet-stream'}
- if(blobHeader&&u.hostname.endsWith('.blob.core.windows.net'))headers['x-ms-blob-type']='BlockBlob'
- const r=await fetch(url,{method:'PUT',redirect:'error',headers,body:await file.arrayBuffer(),signal:AbortSignal.timeout(45000)})
+ const ext=(file.name||'').split('.').pop()?.toLowerCase()||''
+ const headers={'Content-Type':file.type||EXT_MIME[ext]||'application/octet-stream'}
+ if(blobHeader&&(u.hostname.endsWith('.blob.core.windows.net')||u.searchParams.has('sv')))headers['x-ms-blob-type']='BlockBlob'
+ const r=await fetch(url,{method:'PUT',redirect:'error',headers,body:await file.arrayBuffer(),signal:AbortSignal.timeout(25000)})
  if(!r.ok)throw Object.assign(Error(),{status:r.status})
 }
 async function runSpeechRecognition(key,clip,language,useDictate=false){

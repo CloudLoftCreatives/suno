@@ -70,18 +70,40 @@ else if(tabParam==='agent')openTab('tabAgent')
 
 async function apiJson(url,init,retry){
  const code=locked?currentCode():''
- const r=await fetch(url,{...init,headers:{...(init?.headers||{}),...accessHdr()}})
+ const isGet=!init?.method||init.method.toUpperCase()==='GET'
+ let r
+ for(let attempt=0;attempt<(isGet?2:1);attempt++){
+  try{
+   r=await fetch(url,{...init,headers:{...(init?.headers||{}),...accessHdr()}})
+   break
+  }catch{
+   if(isGet&&attempt===0){await new Promise(ok=>setTimeout(ok,1200));continue}
+   throw Error(isGet?'Network interruption while checking job status. Please try again.':'Upload connection was interrupted or timed out. Ensure the file is under 3.5 MB and try again.')
+  }
+ }
  const v=await r.json().catch(()=>({}))
  if(r.status===401){clearSessionCode();showSuiteAccess('Enter your access code once to unlock for 30 minutes.','Invalid access code.',retry);return null}
  if(locked&&code&&!getSessionCode())saveSessionCode(code)
- if(!r.ok)throw Error(v.error||'Request failed.')
+ if(!r.ok)throw Error(v.error||(r.status===413?'File is too large. Choose a file under 3.5 MB.':'Request failed ('+r.status+').'))
  return v
 }
+async function checkUploadFile(file,maxBytes=3500000){
+ if(file.size>maxBytes)return 'This file is '+(file.size/1048576).toFixed(1)+' MB. Choose a file up to 3.5 MB.'
+ if(file.size<16)return 'This file appears to be empty.'
+ try{await file.slice(0,1).arrayBuffer()}catch{return 'Could not read that file from your device. Save it locally and choose it again.'}
+ return ''
+}
 async function pollUntil(fn,onTick,maxTries=30){
+ let netErrs=0
  for(let i=0;i<maxTries;i++){
-  const res=await fn()
-  if(!res)return null
-  if(onTick(res))return res
+  try{
+   const res=await fn()
+   netErrs=0
+   if(!res)return null
+   if(onTick(res))return res
+  }catch(e){
+   if(!/Network interruption/i.test(e.message)||++netErrs>=3)throw e
+  }
   await new Promise(r=>setTimeout(r,3000))
  }
  throw Error('Job is still running. Check again in a moment.')
@@ -111,6 +133,8 @@ let docAiUrl=null
 $('docAiGo').onclick=async()=>{
  const file=$('docAiFile').files[0]||sampleImgFile
  if(!file){$('docAiStatus').textContent='Choose a PDF/image or load the sample notice.';return}
+ const fileErr=await checkUploadFile(file)
+ if(fileErr){$('docAiStatus').textContent=fileErr;return}
  if(!live){
   $('docAiRaw').textContent='Greenwood Public School Notice: Parent-Teacher Meeting is on Saturday at 10:00 AM in Room 4.'
   $('docAiTrans').textContent='గ్రీన్‌వుడ్ పాఠశాల ప్రకటన: శనివారం ఉదయం 10 గంటలకు రూమ్ 4లో తల్లిదండ్రుల సమావేశం ఉంది.'
@@ -174,6 +198,8 @@ $('docTrFile').onchange=()=>{sampleTxtFile=null}
 $('docTrGo').onclick=async()=>{
  const file=$('docTrFile').files[0]||sampleTxtFile
  if(!file){$('docTrStatus').textContent='Choose a PDF, DOCX, or TXT file first.';return}
+ const fileErr=await checkUploadFile(file)
+ if(fileErr){$('docTrStatus').textContent=fileErr;return}
  if(!live){$('docTrStatus').textContent='Connect a Sarvam API key to translate full documents.';return}
  if(requireUnlocked('Enter your access code to continue.',()=>$('docTrGo').click()))return
  $('docTrGo').disabled=true;$('docTrOut').hidden=true
@@ -202,6 +228,8 @@ $('docTrGo').onclick=async()=>{
 $('dubGo').onclick=async()=>{
  const file=$('dubFile').files[0]
  if(!file){$('dubStatus').textContent='Choose an MP4, WebM, MOV, MP3, or WAV clip up to 3.5 MB.';return}
+ const fileErr=await checkUploadFile(file)
+ if(fileErr){$('dubStatus').textContent=fileErr;return}
  if(!live){$('dubStatus').textContent='Connect a Sarvam API key to dub videos.';return}
  if(requireUnlocked('Enter your access code to continue.',()=>$('dubGo').click()))return
  $('dubGo').disabled=true;$('dubOut').hidden=true;$('dubProg').hidden=false;$('dubProg').value=5
