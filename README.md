@@ -8,7 +8,7 @@
 **Demo Walkthrough Video:** [Watch Walkthrough Video (Suno-Walkthrough.mp4)](Suno-Walkthrough.mp4)  
 **Repository:** https://github.com/CloudLoftCreatives/suno
 
-**Suno** is an accessible, zero-login multilingual voice, document, and AI assistant web platform powered by **Sarvam AI** across **23 languages (22 Indian languages + English)**. Built for elders, parents, families, schools, clinics, and local communities across states, Suno lets anyone speak or type in their own language, hear translations in a standard or consented personal cloned voice, read photographed notices aloud, dub short videos, search past messages by meaning, or speak with a multilingual Voice Agent—and share the resulting audio to WhatsApp, Instagram, Messages, or any chat app.
+**Suno** is an accessible, zero-login multilingual voice, document, and AI assistant web platform powered by **Sarvam AI** across **23 languages (22 Indian languages + English)**. Built for elders, parents, families, schools, clinics, and local communities across states, Suno lets users **simply text/type a message or speak once**—and converts that message into a natural **audio note in any chosen target language, spoken in the user's own cloned voice** (or any of 14 Sarvam AI voices), ready to share to WhatsApp, Instagram, Messages, or any chat app.
 
 ---
 
@@ -45,9 +45,9 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 
 ## Every Feature on https://suno-voice.vercel.app/
 
-### 1. Elder-First Voice & Text Composer (`/` & `/playground`)
+### 1. Text-to-Own-Voice & Two-Way Composer (`/` & `/playground`)
+- **Text -> Audio in Your Own Voice (Flagship Flow):** Type any text message in English, Indic scripts, or mixed Hinglish/Tenglish (`Text` mode, up to 500 chars), choose any supported target language, select **your own saved voice** under **Voice**, and Suno translates your text and generates an audio message spoken **in your own cloned voice** (`POST /voices/clone`).
 - **Speak Mode (Default):** Record up to 25 seconds directly using Suno's Web Audio mono 16-bit PCM WAV recorder (`startAudioRecorder`) with a live 20-bar audio visualizer, progress gauge, inline custom waveform playback dock (`.suno-ap`), **Record again**, and **Clear**.
-- **Text Mode:** Type up to 500 characters in English, Indic scripts, or mixed Romanised Indian languages, with a zero-layout-shift switch between **Speak** and **Text**.
 - **Output & Voice Selection:**
   - Toggle **Output** between **Audio** (filters language dropdown strictly to supported voice languages) and **Text** (shows all 23 languages: 22 scheduled Indian languages + English).
   - Choose among **14 Sarvam AI voices** (`Shubh`, `Priya`, `Ritu`, `Ishita`, `Kabir`, `Anand`, `Rahul`, `Rohan`, `Amit`, `Dev`, `Kavya`, `Shreya`, `Kavitha`, `Shruti`) or any saved **Personal Voice**, with separate remembered language preferences per mode (`lang-speak`, `lang-type`).

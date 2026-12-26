@@ -1,9 +1,9 @@
 import {readFileSync} from 'node:fs'
 const view=name=>readFileSync('views/'+name+'.html','utf8').trim()
 const titles={
- home:['Home','Your words, their language.','Uniting India by removing language barriers. Speak or write in your language and be heard in 23 Indian languages + English.'],
- playground:['Send message','Send a message','Removing language barriers across 23 Indian languages + English. Speak or type, listen and share.'],
- 'my-voice':['My voice','A voice they know','Record a 12-second sample in your regional language to unlock personal speech in 12 voice languages.'],
+ home:['Home','Your words, their language.','Speak or text a message in your language and let anyone hear it as an audio note in any language, even in your own voice.'],
+ playground:['Send message','Send a message','Type or speak a message, pick any language, and hear it spoken in a standard voice or your own cloned voice.'],
+ 'my-voice':['My voice','A voice they know','Record a 12-second voice sample once. Any text you write or message you speak converts into an audio note in your own voice across 12 languages.'],
  suite:['AI Suite','Sarvam AI Suite','Read photo and PDF notices aloud, translate documents preserving layout, dub short videos, and talk to a multilingual voice agent.'],
  languages:['Languages','23 text & 12 voice languages','Browse all 23 supported languages (22 Indian languages + English) and 12 AI voice languages.'],
  families:['Use cases','Speak across every state','Uniting India by removing language barriers for families, elders, clinics, schools, and communities.'],
