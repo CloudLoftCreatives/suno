@@ -313,11 +313,31 @@ function syncSunoSelect(sel){
     opt.type='button'
     opt.setAttribute('role','option')
     const isSel=node.index===sel.selectedIndex
-    const isOwn=node.value?.startsWith('profile:')||node.value==='own'
-    opt.className='suno-opt'+(isSel?' selected':'')+(isOwn?' own':'')
+    const isProfile=node.value?.startsWith('profile:')
+    const isAdd=node.value==='own'
+    opt.className='suno-opt'+(isSel?' selected':'')+(isProfile?' own':isAdd?' own-add':'')
     opt.setAttribute('aria-selected',String(isSel))
     opt.disabled=node.disabled
-    opt.textContent=node.textContent
+    if(isProfile){
+     const nameSpan=document.createElement('span')
+     nameSpan.className='suno-opt-name'
+     nameSpan.textContent=node.textContent
+     const tagSpan=document.createElement('span')
+     tagSpan.className='suno-tag'
+     tagSpan.textContent='My voice'
+     opt.append(nameSpan,tagSpan)
+    }else if(isAdd){
+     const ns='http://www.w3.org/2000/svg'
+     const ico=document.createElementNS(ns,'svg')
+     ico.setAttribute('viewBox','0 0 24 24');ico.setAttribute('fill','none');ico.setAttribute('stroke','currentColor');ico.setAttribute('stroke-width','2');ico.setAttribute('stroke-linecap','round');ico.setAttribute('stroke-linejoin','round');ico.setAttribute('aria-hidden','true');ico.setAttribute('class','suno-add-ico')
+     const p=document.createElementNS(ns,'path');p.setAttribute('d','M12 5v14M5 12h14')
+     ico.append(p)
+     const lbl=document.createElement('span')
+     lbl.textContent=node.textContent
+     opt.append(ico,lbl)
+    }else{
+     opt.textContent=node.textContent
+    }
     opt.onclick=e=>{
      e.stopPropagation()
      if(node.disabled)return

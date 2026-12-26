@@ -235,14 +235,14 @@ const libraryUrls=[]
  const addOpt=(parent,val,text)=>{const o=document.createElement('option');o.value=val;o.textContent=text;parent.append(o);return o}
  const myLabel=typeof tr==='function'?tr('myVoice'):'My voice'
  const gOwn=document.createElement('optgroup')
- gOwn.label=savedList.length?('★ '+(myLabel||'My voice')):''
+ gOwn.label=savedList.length?(myLabel||'My voice'):''
  if(savedList.length){
   for(const item of savedList){
-   addOpt(gOwn,'profile:'+item.key,'★ '+(item.key==='me'?myLabel:item.label))
+   addOpt(gOwn,'profile:'+item.key,item.key==='me'?myLabel:item.label)
   }
-  addOpt(gOwn,'own','+ Add / clone another voice')
+  addOpt(gOwn,'own','Clone another voice')
  }else{
-  addOpt(gOwn,'own','+ Add / clone your own voice')
+  addOpt(gOwn,'own','Clone your own voice')
  }
  v.append(gOwn)
  const gSarvam=document.createElement('optgroup')
