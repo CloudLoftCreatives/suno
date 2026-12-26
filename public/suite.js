@@ -608,7 +608,7 @@ $('agentText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('agentSend
 document.querySelectorAll('.agent-prompts button').forEach(b=>b.onclick=()=>{if(!$('agentSend').disabled)askAgent({text:b.dataset.q})})
 $('agentMic').onclick=async()=>{
  if(agentRec){
-  clearInterval(agentTimer);agentRec=false;$('agentMic').textContent='Talk (15s)'
+  clearInterval(agentTimer);agentRec=false;($('agentMicLabel')||$('agentMic')).textContent='Talk (15s)'
   const rec=agentMedia;agentMedia=null
   if(rec){
    try{const wav=await rec.stop();if(wav)await askAgent({wav})}
@@ -625,9 +625,9 @@ $('agentMic').onclick=async()=>{
   stream=await openMic(()=>{agentProg.idle('Allow microphone access to talk.')})
   let left=15
   agentMedia=startAudioRecorder(stream,{ctx:recCtx,minSec:1,maxSec:15,sampleRate:16000})
-  agentRec=true;$('agentMic').textContent='Stop (15s)'
+  agentRec=true;($('agentMicLabel')||$('agentMic')).textContent='Stop (15s)'
   agentProg.idle('Talking… tap Stop when done.')
-  agentTimer=setInterval(()=>{left--;$('agentMic').textContent=left>0?'Stop ('+left+'s)':'Stopping…';if(left<=0&&agentRec)$('agentMic').click()},1000)
+  agentTimer=setInterval(()=>{left--;($('agentMicLabel')||$('agentMic')).textContent=left>0?'Stop ('+left+'s)':'Stopping…';if(left<=0&&agentRec)$('agentMic').click()},1000)
  }catch(e){
   stream?.getTracks().forEach(t=>t.stop())
   recCtx?.close?.().catch?.(()=>{})
