@@ -49,7 +49,7 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 ## Every Feature on https://suno.digitpatrox.com/
 
 ### 1. Text-to-Own-Voice & Two-Way Composer (`/` & `/playground`)
-- **Text -> Audio in Your Own Voice (Flagship Flow):** Type any text message in English, Indic scripts, or mixed Hinglish/Tenglish (`Text` mode, up to 500 chars), choose any supported target language, select **your own saved voice** under **Voice**, and Suno translates your text and generates an audio message spoken **in your own cloned voice** (`POST /voices/clone`).
+- **Text -> Audio in Your Own Voice (Flagship Flow):** Type any text message in English, Indic scripts, or mixed Hinglish/Tenglish (`Text` mode, up to 1,000 chars), choose any supported target language, select **your own saved voice** under **Voice**, and Suno translates your text and generates an audio message spoken **in your own cloned voice** (`POST /voices/clone`).
 - **Speak Mode (Default):** Record up to 25 seconds directly using Suno's Web Audio mono 16-bit PCM WAV recorder (`startAudioRecorder`) with a live 20-bar audio visualizer, progress gauge, inline custom waveform playback dock (`.suno-ap`), **Record again**, and **Clear**.
 - **Output & Voice Selection:**
   - Toggle **Output** between **Audio** (filters language dropdown strictly to supported voice languages) and **Text** (shows all 23 languages: 22 scheduled Indian languages + English).

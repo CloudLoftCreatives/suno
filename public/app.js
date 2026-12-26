@@ -754,7 +754,7 @@ async function runSemanticSearch(){
  $('searchStatus').hidden=false
  try{
   const headers={'Content-Type':'application/json',...(locked?{'x-suno-code':code}:{})}
-  const r=await fetch('/api/search',{method:'POST',headers,body:JSON.stringify({query:q,items:turns.slice(0,25).map(t=>({id:t.id,text:(t.sourceText?t.sourceText+' | ':'')+t.targetText}))})})
+  const r=await fetch('/api/search',{method:'POST',headers,body:JSON.stringify({query:q,items:turns.slice(0,25).map(t=>({id:t.id,text:((t.sourceText?t.sourceText+' | ':'')+t.targetText).slice(0,2200)}))})})
   const v=await r.json().catch(()=>({}))
   if(r.status===401){clearAccessSession();showAccess('Enter your access code once to unlock for 30 minutes.','Invalid access code.',()=>runSemanticSearch());return}
   if(!r.ok)throw Error(v.error||'Search failed.')
@@ -905,12 +905,12 @@ function refresh(keepOutput=false){
   if(mp3)URL.revokeObjectURL(mp3)
   $('share').onclick=null;$('save').removeAttribute('href')
  }
- $('count').textContent=$('msg').value.length+' / 500'
+ $('count').textContent=$('msg').value.length+' / 1000'
  $('speakBox').hidden=mode!=='speak'
  $('typeBox').hidden=mode!=='type'
  if(!keepOutput&&!jobs.size)$('note').textContent=''
 }
-function input(str){$('msg').value=str.slice(0,500);refresh()}
+function input(str){$('msg').value=str.slice(0,1000);refresh()}
 if(typeof applyI18n==='function')applyI18n()
 const DRAFT_KEY='suno-draft'
 async function draftDb(action,wav=null){

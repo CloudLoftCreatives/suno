@@ -120,4 +120,29 @@ const mcpOut=JSON.parse(mcpCall.result.content[0].text)
 assert.equal(mcpOut.translated,'శనివారం ఉదయం 10 గంటలకు మీటింగ్ ఉంది.');assert.equal(mcpOut.audio,'YWJj')
 const cwRes=await (await request('/api/cowork/webhook',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({message:'Take medicine tonight',targetLanguage:'te'})})).json()
 assert.equal(cwRes.coworkReady,true);assert.equal(cwRes.urgent,true);assert.equal(cwRes.audio,'YWJj')
+
+// 1,000-char safe limit & multi-chunk voices/clone support
+let cloneCalls=[]
+globalThis.fetch=async(url,opt)=>{
+ const p=new URL(url).pathname
+ if(p==='/voices/clone'){
+  cloneCalls.push(opt.body.get('text'))
+  return Response.json({audio_b64:Buffer.from('mp3part').toString('base64')})
+ }
+ if(p==='/text-to-speech'){
+  assert(JSON.parse(opt.body).text.length<=2400)
+  return Response.json({audios:['YWJj']})
+ }
+ if(p==='/v2/chat/completions')return Response.json({choices:[{message:{content:('hello world ').repeat(110).trim()}}]})
+ throw Error(url)
+}
+const longStd=new FormData();longStd.set('text','word '.repeat(199)+'x');longStd.set('language','te');longStd.set('source','ready')
+assert.equal((await request('/api/speak',{method:'POST',body:longStd,headers:{origin}})).status,200)
+const tooLong=new FormData();tooLong.set('text','a'.repeat(1001));tooLong.set('language','te');tooLong.set('source','ready')
+assert.equal((await request('/api/speak',{method:'POST',body:tooLong,headers:{origin}})).status,400)
+const longClone=new FormData();longClone.set('text','word '.repeat(180));longClone.set('language','te');longClone.set('sample',wav(),'sample.wav');longClone.set('consent','yes')
+const cloneRes=await request('/api/speak',{method:'POST',body:longClone,headers:{origin}})
+assert.equal(cloneRes.status,200)
+assert(cloneCalls.length>=2&&cloneCalls.every(c=>c.length<=950))
+assert.equal(Buffer.from((await cloneRes.json()).audio,'base64').toString(),'mp3part'.repeat(cloneCalls.length))
 console.log('Dictate, Prism, Embeddings Search, Document AI, Doc Translate, Dubbing, Voice Agent and Cowork MCP flows passed.')

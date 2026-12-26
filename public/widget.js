@@ -15,7 +15,7 @@
    if(typeof setTimeout==='function')setTimeout(()=>{button.textContent=label},3000)
    return
   }
-  const text=raw.length>500?(raw.slice(0,495).replace(/\s+\S*$/,'')||raw.slice(0,495)):raw
+  const text=raw.length>1000?(raw.slice(0,995).replace(/\s+\S*$/,'')||raw.slice(0,995)):raw
   const url=new URL('/playground',mount.src)
   if(/^[a-z]{2,3}$/.test(mount.dataset.lang||''))url.searchParams.set('lang',mount.dataset.lang)
   url.hash=new URLSearchParams({text}).toString()

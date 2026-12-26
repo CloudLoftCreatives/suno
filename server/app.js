@@ -115,12 +115,28 @@ const ensureSpeakable=s=>{
  if(words.length)return words.join(' ')
  return clean?'symbol':'message'
 }
-const clampTtsText=s=>{
+const clampTtsText=(s,max=2400)=>{
  const clean=ensureSpeakable(s)
- if(clean.length<=495)return clean
- const cut=clean.slice(0,495)
+ if(clean.length<=max)return clean
+ const cut=clean.slice(0,max)
  const lastSpace=cut.lastIndexOf(' ')
- return (lastSpace>300?cut.slice(0,lastSpace):cut).trim()
+ return (lastSpace>Math.floor(max*0.6)?cut.slice(0,lastSpace):cut).trim()
+}
+function splitTtsChunks(s,max=950){
+ const clean=ensureSpeakable(s)
+ if(clean.length<=max)return [clean]
+ const chunks=[]
+ let rest=clean
+ while(rest.length>max){
+  const slice=rest.slice(0,max)
+  const sent=Math.max(slice.lastIndexOf('. '),slice.lastIndexOf('! '),slice.lastIndexOf('? '),slice.lastIndexOf('। '),slice.lastIndexOf('॥ '),slice.lastIndexOf('\n'))
+  const space=slice.lastIndexOf(' ')
+  const brk=sent>Math.floor(max*0.45)?sent+1:(space>Math.floor(max*0.45)?space:max)
+  chunks.push(rest.slice(0,brk).trim())
+  rest=rest.slice(brk).trim()
+ }
+ if(rest)chunks.push(rest)
+ return chunks.slice(0,3)
 }
 async function safeErrDetail(r){
  try{
@@ -219,7 +235,7 @@ async function naturalTranslate(key,{text,language,sourceCode='en-IN',pipe=[],al
  try{
   const r=await sarvam(key,'v2/chat/completions',{model:'sarvam-105b',reasoning_effort:'low',messages:[{role:'system',content:naturalSpokenPrompt(language)},{role:'user',content:'<message>'+safeText+'</message>'}]},'POST',1,9000)
   const out=cleanModelText(r.choices?.[0]?.message?.content)
-  if(out&&out.length<=900){pipe.push('sarvam-105b');return out}
+  if(out&&out.length<=2200){pipe.push('sarvam-105b');return out}
  }catch(e){
   if(e.status===401||e.status===402||e.status===429)throw e
  }
@@ -257,14 +273,14 @@ const nativeScript=s=>{
 const speakers=new Set(['shubh','priya','ritu','ishita','kabir','anand','rahul','rohan','amit','dev','kavya','shreya','kavitha','shruti'])
 async function generate(req,key,db){
  if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))fail('Use form data.',415)
- const form=await (await bounded(req,3400000)).formData().catch(()=>null)
+ const form=await (await bounded(req,3600000)).formData().catch(()=>null)
  if(!form||[...form.keys()].some(k=>!['text','sample','language','source','consent','mode','speaker'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
  if(form.has('mode')&&form.get('mode')!=='text')fail('Invalid output mode.',400)
  const rawText=form.get('text'),language=form.get('language'),clip=form.get('sample')
  const text=typeof rawText==='string'?rawText.replace(/\r\n?/g,'\n'):rawText
  const speaker=(form.get('speaker')||'shubh').toLowerCase()
  if(!speakers.has(speaker))fail('Select a valid voice.',400)
- if(typeof text!=='string'||!text.trim()||text.length>500||typeof language!=='string'||!Object.hasOwn(languages,language))return json({error:'Check your language and message length.'},400)
+ if(typeof text!=='string'||!text.trim()||text.length>1000||typeof language!=='string'||!Object.hasOwn(languages,language))return json({error:'Check your language and message length.'},400)
  if(form.has('sample')&&(form.get('consent')!=='yes'||!clip||!await validWav(clip)))return json({error:'A valid recording and consent are required.'},400)
  const textOnly=form.get('mode')==='text'||(!clip&&!speech.includes(language))
  if(clip&&(textOnly||(!speech.includes(language)&&language!=='as')))return json({error:'Choose a voice language.'},400)
@@ -299,17 +315,27 @@ async function generate(req,key,db){
    translated=await naturalTranslate(key,{text,language:'en',sourceCode:'en-IN',pipe,allowTranslate:false})
   }
  }
- if(!translated||translated.length>1000) return json({error:'Could not prepare a short translation. Try a shorter message.'},422)
+ if(!translated||translated.length>2400) return json({error:'Could not prepare translation. Try a shorter message.'},422)
  if(textOnly)return json({translated},200,{'X-Suno-Pipeline':pipe.join(' -> ')||'direct'})
- const ttsText=clampTtsText(translated)
  let audio
  if(clip){
  pipe.push('voices/clone')
- const data=new FormData()
- data.set('ref_audio',clip,'sample.wav');data.set('text',ttsText);data.set('language_code',language_code);data.set('output_audio_codec','mp3')
- audio=(await send('voices/clone',data)).audio_b64
+ const parts=splitTtsChunks(translated,950)
+ const cloneChunk=async txt=>{
+  const data=new FormData()
+  data.set('ref_audio',clip,'sample.wav');data.set('text',txt);data.set('language_code',language_code);data.set('output_audio_codec','mp3')
+  return (await sarvam(key,'voices/clone',data,'POST',2,25000)).audio_b64
+ }
+ if(parts.length===1){
+  audio=await cloneChunk(parts[0])
+ }else{
+  const b64s=await Promise.all(parts.map(cloneChunk))
+  if(b64s.some(x=>!x))throw Error()
+  audio=Buffer.concat(b64s.map(x=>Buffer.from(x,'base64'))).toString('base64')
+ }
  }else{
  pipe.push('bulbul:v3')
+ const ttsText=clampTtsText(translated,2400)
  audio=(await send('text-to-speech',{model:'bulbul:v3',speaker,language_code,text:ttsText,output_audio_codec:'mp3'})).audios?.[0]
  }
  if(!audio)throw Error()
@@ -319,9 +345,9 @@ async function generate(req,key,db){
 /** Classify message urgency and category via Sarvam Prism (Decisions API). */
 async function classify(req,key,db){
  if(!req.headers.get('content-type')?.startsWith('application/json'))fail('Send JSON.',415)
- const data=await (await bounded(req,4000)).json().catch(()=>null)
+ const data=await (await bounded(req,8000)).json().catch(()=>null)
  const text=data?.text?.trim()
- if(typeof text!=='string'||!text||text.length>500)fail('Provide 1 to 500 characters.',400)
+ if(typeof text!=='string'||!text||text.length>1000)fail('Provide 1 to 1,000 characters.',400)
  await quota(db,clientBucket(req,'generation'),60000,18)
  const r=await sarvam(key,'v2/systemone',{
   model:'sarvam-prism',
@@ -341,11 +367,11 @@ async function classify(req,key,db){
 /** Semantic search over saved messages via Token Factory EmbeddingGemma-2. */
 async function semanticSearch(req,key,db){
  if(!req.headers.get('content-type')?.startsWith('application/json'))fail('Send JSON.',415)
- const data=await (await bounded(req,24000)).json().catch(()=>null)
+ const data=await (await bounded(req,64000)).json().catch(()=>null)
  const query=data?.query?.trim(),items=data?.items
  if(typeof query!=='string'||!query||query.length>200||!Array.isArray(items)||!items.length||items.length>25)fail('Provide a search query and 1 to 25 saved messages.',400)
  for(const it of items){
-  if(!it||typeof it.id!=='string'||!it.id||it.id.length>80||typeof it.text!=='string'||!it.text.trim()||it.text.length>600)fail('Invalid saved message item.',400)
+  if(!it||typeof it.id!=='string'||!it.id||it.id.length>80||typeof it.text!=='string'||!it.text.trim()||it.text.length>2400)fail('Invalid saved message item.',400)
  }
  await quota(db,clientBucket(req,'generation'),60000,18)
  const inputs=['task: search result | query: '+query,...items.map(it=>'title: none | text: '+it.text.trim())]
@@ -575,15 +601,15 @@ async function voiceAgent(req,key,db){
 }
 
 const MCP_TOOLS=[
- {name:'suno_translate_and_speak',description:'Translate a family, clinic, or school message into any of 23 Indian languages + English and optionally generate natural Bulbul v3 MP3 speech.',inputSchema:{type:'object',required:['text','language'],properties:{text:{type:'string',maxLength:500},language:{type:'string',description:'Target code (hi, te, ta, kn, ml, bn, mr, gu, pa, od, en, as, ...)'},includeAudio:{type:'boolean'},speaker:{type:'string'}}}},
- {name:'suno_classify_notice',description:'Detect urgency and category (urgent, family, school, care) using Sarvam Prism.',inputSchema:{type:'object',required:['text'],properties:{text:{type:'string',maxLength:500}}}},
+ {name:'suno_translate_and_speak',description:'Translate a family, clinic, or school message into any of 23 Indian languages + English and optionally generate natural Bulbul v3 MP3 speech.',inputSchema:{type:'object',required:['text','language'],properties:{text:{type:'string',maxLength:1000},language:{type:'string',description:'Target code (hi, te, ta, kn, ml, bn, mr, gu, pa, od, en, as, ...)'},includeAudio:{type:'boolean'},speaker:{type:'string'}}}},
+ {name:'suno_classify_notice',description:'Detect urgency and category (urgent, family, school, care) using Sarvam Prism.',inputSchema:{type:'object',required:['text'],properties:{text:{type:'string',maxLength:1000}}}},
  {name:'suno_list_languages',description:'List all 23 supported languages and whether Bulbul v3 voice synthesis is available.',inputSchema:{type:'object',properties:{}}}
 ]
 
 async function runCoworkTranslateSpeak(key,{text,language,includeAudio=true,speaker='shubh'}){
  const clean=cleanPromptText(String(text||'').trim())
  const spk=String(speaker||'shubh').toLowerCase()
- if(!clean||clean.length>500||!Object.hasOwn(languages,language)||!speakers.has(spk))fail('Provide valid message (1 to 500 characters), language, and speaker.',400)
+ if(!clean||clean.length>1000||!Object.hasOwn(languages,language)||!speakers.has(spk))fail('Provide valid message (1 to 1,000 characters), language, and speaker.',400)
  const native=nativeScript(clean)
  const srcCode=(native&&Object.hasOwn(languages,native))?native+'-IN':'en-IN'
  const translated=srcCode===language+'-IN'&&language!=='en'?clean:(await naturalTranslate(key,{text:clean,language,sourceCode:srcCode,allowTranslate:language!=='en'})||clean)
@@ -612,7 +638,7 @@ async function mcpEndpoint(req,key,db){
    out=Object.entries(languages).map(([code,lbl])=>({code,name:lbl,voiceSupported:speech.includes(code)}))
   }else if(name==='suno_classify_notice'){
    const text=cleanPromptText(String(args.text||'').trim())
-   if(!text||text.length>500)fail('Provide 1 to 500 characters.',400)
+   if(!text||text.length>1000)fail('Provide 1 to 1,000 characters.',400)
    const pr=await sarvam(key,'v2/systemone',{model:'sarvam-prism',state:text,questions:{urgent:{type:'noul',instructions:'Is this message urgent or time-critical?'},category:{type:'choice',instructions:'Pick the best category.',criteria:{urgent:'Urgent medical or emergency help',family:'Family chat or travel',school:'School notice or parent meeting',care:'Medicine or elder care'}}}})
    const ans=pr.answers||{}
    const urgent=Number(ans.urgent?.noul||0)>=0.55||ans.category?.choice==='urgent'
@@ -635,7 +661,7 @@ async function coworkWebhook(req,key,db){
  await quota(db,clientBucket(req,'generation'),60000,12)
  await quota(db,'daily',86400000,150)
  const out=await runCoworkTranslateSpeak(key,{text:body.message,language:body.targetLanguage||'hi',includeAudio:body.includeAudio!==false,speaker:body.speaker||'shubh'})
- const pr=await sarvam(key,'v2/systemone',{model:'sarvam-prism',state:cleanPromptText(body.message.slice(0,500)),questions:{urgent:{type:'noul',instructions:'Is this urgent?'},category:{type:'choice',instructions:'Pick category.',criteria:{urgent:'Emergency',family:'Family',school:'School',care:'Elder care'}}}}).catch(()=>null)
+ const pr=await sarvam(key,'v2/systemone',{model:'sarvam-prism',state:cleanPromptText(body.message.slice(0,1000)),questions:{urgent:{type:'noul',instructions:'Is this urgent?'},category:{type:'choice',instructions:'Pick category.',criteria:{urgent:'Emergency',family:'Family',school:'School',care:'Elder care'}}}}).catch(()=>null)
  const ans=pr?.answers||{}
  const urgent=Number(ans.urgent?.noul||0)>=0.55||ans.category?.choice==='urgent'
  return json({...out,urgent,category:ans.category?.choice||'family',coworkReady:true},200,{'X-Suno-Pipeline':'cowork-webhook -> sarvam-translate:v1 -> bulbul:v3'})
