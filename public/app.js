@@ -383,10 +383,17 @@ function renderTurnList(){
   head.className='turn-head'
   const meta=document.createElement('small')
   const stamp=fmtStamp(t.ts)
-  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+(t.kind==='voice-in'?(say('speak')||'Voice'):(say('type')||'Text'))+(stamp?' · '+stamp:'')
+  const kindLbl=t.kind==='doc-ai'?'Document AI':t.kind==='agent'?'Voice Agent':t.kind==='voice-in'?(say('speak')||'Voice'):(say('type')||'Text')
+  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+kindLbl+(stamp?' · '+stamp:'')
   head.append(meta)
   const badges=document.createElement('div')
   badges.className='pair'
+  if(!t.audioBlob&&!t.sampleUrl){
+   const tb=document.createElement('span')
+   tb.className='score-pill'
+   tb.textContent=say('outText')||'Text'
+   badges.append(tb)
+  }
   if(t.category==='urgent'){
    const cat=document.createElement('span')
    cat.className='prism-badge urgent'
@@ -491,7 +498,8 @@ function shareBlob(blob,url,filename='voice-message.mp3'){
  }
 }
 function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
- const sig=kind+'|'+lang+'|'+targetText
+ if(!targetText)return null
+ const sig=kind+'|'+(audioBlob?'aud':'txt')+'|'+lang+'|'+targetText
  if(turns[0]?.sig===sig){
   if(audioBlob&&turns[0].audioBlob!==audioBlob){
    turns[0].audioBlob=audioBlob
@@ -500,6 +508,9 @@ function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
   }
   return turns[0]
  }
+ searchMatches=null;searchScores=null
+ if($('searchReset'))$('searchReset').hidden=true
+ if($('searchStatus'))$('searchStatus').hidden=true
  const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),kind,lang,sourceText,targetText,audioBlob,sampleUrl,sig}
  turns.unshift(entry)
  while(turns.length>50){

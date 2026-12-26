@@ -245,6 +245,33 @@ const docTrProg=createProgress('docTrStatus')
 const dubTracker=createProgress('dubStatus')
 const agentProg=createProgress('agentStatus')
 const pickLabel=id=>{const el=$(id);return el?.options?.[el.selectedIndex]?.textContent?.split('·')?.[0]?.trim()||'Target language'}
+async function saveSuiteHistory({kind,lang,sourceText='',targetText='',audioBlob=null,urgent=false}){
+ if(!targetText)return
+ try{
+  if(typeof localStorage==='undefined')return
+  const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)
+  const list=JSON.parse(localStorage.getItem('suno-saved-msgs')||'[]')
+  const items=Array.isArray(list)?list:[]
+  const sig=kind+'|'+(audioBlob?'aud':'txt')+'|'+lang+'|'+targetText
+  if(items[0]?.sig!==sig){
+   items.unshift({id,ts:Date.now(),kind,lang,sourceText,targetText,category:urgent?'urgent':'',sig})
+   localStorage.setItem('suno-saved-msgs',JSON.stringify(items.slice(0,50)))
+   if(audioBlob&&typeof indexedDB!=='undefined'){
+    const buf=await audioBlob.arrayBuffer().catch(()=>null)
+    if(buf){
+     const open=indexedDB.open('suno-history-audio',1)
+     open.onupgradeneeded=()=>open.result.createObjectStore('audio')
+     open.onsuccess=()=>{
+      const db=open.result,tx=db.transaction('audio','readwrite')
+      tx.objectStore('audio').put({bytes:buf,type:audioBlob.type||'audio/mpeg'},id)
+      tx.oncomplete=()=>db.close()
+      tx.onabort=()=>db.close()
+     }
+    }
+   }
+  }
+ }catch{}
+}
 
 // 1. Document AI -> Text -> Voice
 let sampleImgFile=null
@@ -322,13 +349,15 @@ $('docAiGo').onclick=async()=>{
   }
   if(!spk)return
   $('docAiTrans').textContent=spk.translated
+  let docAiBlob=null
   if(spk.audio){
-   const b=new Blob([Uint8Array.from(atob(spk.audio),c=>c.charCodeAt(0))],{type:'audio/mpeg'})
+   docAiBlob=new Blob([Uint8Array.from(atob(spk.audio),c=>c.charCodeAt(0))],{type:'audio/mpeg'})
    if(docAiUrl)URL.revokeObjectURL(docAiUrl)
-   docAiUrl=URL.createObjectURL(b)
+   docAiUrl=URL.createObjectURL(docAiBlob)
    $('docAiAudio').src=$('docAiSave').href=docAiUrl
    $('docAiPlayer').hidden=false
   }
+  saveSuiteHistory({kind:'doc-ai',lang:$('docAiDst').value,sourceText:speakText,targetText:spk.translated,audioBlob:docAiBlob,urgent:Boolean(cls?.urgent)})
   docAiProg.done('Notice extracted, classified, and spoken.')
  }catch(e){docAiProg.fail(e.message)}finally{$('docAiGo').disabled=false}
 }
@@ -466,13 +495,15 @@ async function askAgent({wav=null,text=''}){
   addAgentLine('user',res.userText)
   addAgentLine('bot',res.replyText)
   agentHistory.push({role:'user',content:res.userText},{role:'assistant',content:res.replyText})
+  let agBlob=null
   if(res.audio){
-   const b=new Blob([Uint8Array.from(atob(res.audio),c=>c.charCodeAt(0))],{type:'audio/mpeg'})
+   agBlob=new Blob([Uint8Array.from(atob(res.audio),c=>c.charCodeAt(0))],{type:'audio/mpeg'})
    if(agentUrl)URL.revokeObjectURL(agentUrl)
-   agentUrl=URL.createObjectURL(b)
+   agentUrl=URL.createObjectURL(agBlob)
    $('agentAudio').src=agentUrl;$('agentAudio').hidden=false
    $('agentAudio').play?.()?.catch(()=>{})
   }
+  saveSuiteHistory({kind:'agent',lang:$('agentLang').value,sourceText:res.userText,targetText:res.replyText,audioBlob:agBlob})
   $('agentText').value=''
   agentProg.done(res.transport==='ws'?'Reply spoken via Sarvam Realtime WebSocket.':'Reply spoken.')
  }catch(e){agentProg.fail(e.message)}finally{$('agentSend').disabled=false;$('agentMic').disabled=false}
