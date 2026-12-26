@@ -292,8 +292,8 @@ async function generate(req,key,db){
   }
  }else if(source==='english'){
  if(language!=='en'){pipe.push('sarvam-translate:v1');translated=(await send('translate',translatePayload({input:text,source_language_code:'en-IN',target_language_code:language_code}))).translated_text}
- }else if(source!=='auto'||language!=='en'||/[a-z]/i.test(text)||!/[\p{L}\p{N}]/u.test(text)){
-  if(language!=='en'||!/^[\x20-\x7e\s]+$/.test(text)){
+ }else if(source!=='auto'||language!=='en'||/[a-z]/i.test(text)||/[^\x20-\x7e\s]/.test(text)||!/[\p{L}\p{N}]/u.test(text)){
+  if(language!=='en'||/[^\x20-\x7e\s]/.test(text)){
    translated=await naturalTranslate(key,{text,language,sourceCode:'en-IN',pipe})
   }else{
    translated=await naturalTranslate(key,{text,language:'en',sourceCode:'en-IN',pipe,allowTranslate:false})
@@ -428,6 +428,7 @@ async function docTranslate(req,key,db){
  if(!form||[...form.keys()].some(k=>!['file','sourceLang','targetLang'].includes(k)||form.getAll(k).length!==1))fail('Invalid form.',400)
  const file=form.get('file'),sourceLang=form.get('sourceLang')||'en',targetLang=form.get('targetLang')||'hi'
  if(!Object.hasOwn(languages,sourceLang)||!Object.hasOwn(languages,targetLang))fail('Select valid source and target languages.',400)
+ if(sourceLang===targetLang)fail('Choose a different target language to translate into.',400)
  if(!file||typeof file.arrayBuffer!=='function'||file.size<16||file.size>3500000||!allowedName(file.name,['pdf','docx','txt','md','html']))fail('Upload a PDF, DOCX, or text document up to 3.5 MB.',400)
  await quota(db,clientBucket(req,'generation'),60000,12)
  await quota(db,'daily',86400000,150)

@@ -1119,6 +1119,8 @@ async function transcribeWav(wav,retryFn=null,accessCode='',saveHistory=true){
 /** Handle primary Translate / Create audio action for Speak mode only. */
 async function handleSpeakGo(){
  stopGuide()
+ const btn=$('makeSpeak')
+ if(btn.getAttribute?.('aria-busy')==='true')return
  const lang=$('lang').value
  if(sttRecording){$('note').textContent='Tap Stop when you finish speaking.';return}
  if(!recordedWav){
@@ -1130,7 +1132,6 @@ async function handleSpeakGo(){
  if(!live){$('note').textContent='Connect a Sarvam API key to convert voice recordings.';return}
  const code=locked?consumeAccessCode():''
  if(locked&&!code){showAccess('Enter your access code once to unlock for 30 minutes.','',()=>handleSpeakGo());return}
- const btn=$('makeSpeak')
  btn.setAttribute('aria-busy','true')
  btn.textContent=voiceMode()==='text'?'Translating…':'Creating audio…'
  const sttJobId=++jobSeq
@@ -1166,6 +1167,8 @@ async function handleSpeakGo(){
 /** Handle primary Translate / Create audio action for Text mode only. */
 async function handleTextGo(){
  stopGuide()
+ const btn=$('make')
+ if(btn.getAttribute?.('aria-busy')==='true')return
  const msg=$('msg').value.trim(),lang=$('lang').value
  if(!msg){
   setGoPrompt('Write your message first.')
@@ -1176,7 +1179,6 @@ async function handleTextGo(){
  if(!live){$('note').textContent='Connect a Sarvam API key to translate and generate speech.';return}
  const code=locked?consumeAccessCode():''
  if(locked&&!code){showAccess('Enter your access code once to unlock for 30 minutes.','',()=>handleTextGo());return}
- const btn=$('make')
  btn.setAttribute('aria-busy','true')
  btn.textContent=voiceMode()==='text'?'Translating…':'Creating audio…'
  try{await generateSpeechFor(msg,lang,null,code)}

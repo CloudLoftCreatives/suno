@@ -1,4 +1,5 @@
 $('lang').value=getPref('lang-speak')||getPref('lang-type')||getPref('lang')||'te'
+if(typeof syncSunoSelect==='function')syncSunoSelect($('lang'))
 function payload(){
  return {language:$('lang').value,outcome:$('outcome').value,comments:$('comments').value.trim()}
 }

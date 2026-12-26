@@ -93,9 +93,13 @@ async function apiJson(url,init,retry){
  if(!r.ok)throw Error(v.error||(r.status===413?'File is too large. Choose a file under 3.5 MB.':'Request failed ('+r.status+').'))
  return v
 }
-async function checkUploadFile(file,maxBytes=3500000){
+async function checkUploadFile(file,exts=null,minBytes=16,maxBytes=3500000){
  if(file.size>maxBytes)return 'This file is '+(file.size/1048576).toFixed(1)+' MB. Choose a file up to 3.5 MB.'
- if(file.size<16)return 'This file appears to be empty.'
+ if(file.size<minBytes)return 'This file appears to be empty or too small.'
+ if(exts){
+  const ext=(file.name||'').split('.').pop()?.toLowerCase()||''
+  if(!exts.includes(ext))return 'Unsupported file format. Choose '+exts.map(e=>e.toUpperCase()).join(', ')+'.'
+ }
  try{await file.slice(0,1).arrayBuffer()}catch{return 'Could not read that file from your device. Save it locally and choose it again.'}
  return ''
 }
@@ -372,7 +376,7 @@ $('docAiGo').onclick=async()=>{
  if(voiceVal==='own'){location.assign('/my-voice');return}
  const ownProf=voiceVal.startsWith('profile:')?suiteVoices.get(voiceVal.slice(8)):null
  if($('docAiDst').value==='as'&&!ownProf){docAiProg.idle('Assamese speech requires a My voice sample. Choose a saved voice or pick another language.');return}
- const fileErr=await checkUploadFile(file)
+ const fileErr=await checkUploadFile(file,['pdf','png','jpg','jpeg'],64)
  if(fileErr){docAiProg.idle(fileErr);return}
  if(!live){
   $('docAiRaw').textContent='Greenwood Public School Notice: Parent-Teacher Meeting is on Saturday at 10:00 AM in Room 4.'
@@ -451,7 +455,8 @@ $('docTrFile').onchange=()=>{sampleTxtFile=null}
 $('docTrGo').onclick=async()=>{
  const file=$('docTrFile').files[0]||sampleTxtFile
  if(!file){docTrProg.idle('Choose a PDF, DOCX, or TXT file first.');return}
- const fileErr=await checkUploadFile(file)
+ if($('docTrSrc').value===$('docTrDst').value){docTrProg.idle('Choose a different target language to translate into.');return}
+ const fileErr=await checkUploadFile(file,['pdf','docx','txt','md','html'],16)
  if(fileErr){docTrProg.idle(fileErr);return}
  if(!live){docTrProg.idle('Connect a Sarvam API key to translate full documents.');return}
  if(requireUnlocked('Enter your access code to continue.',()=>$('docTrGo').click()))return
@@ -493,7 +498,7 @@ $('dubGo').onclick=async()=>{
  const file=$('dubFile').files[0]
  if(!file){dubTracker.idle('Choose an MP4, WebM, MOV, MP3, or WAV clip up to 3.5 MB.');return}
  if($('dubSrc').value===$('dubDst').value){dubTracker.idle('Choose a different target language to dub into.');return}
- const fileErr=await checkUploadFile(file)
+ const fileErr=await checkUploadFile(file,['mp4','webm','mov','mp3','wav','m4a'],64)
  if(fileErr){dubTracker.idle(fileErr);return}
  if(!live){dubTracker.idle('Connect a Sarvam API key to dub videos.');return}
  if(requireUnlocked('Enter your access code to continue.',()=>$('dubGo').click()))return
@@ -562,6 +567,7 @@ async function askAgent({wav=null,text=''}){
  const ownProf=voiceVal.startsWith('profile:')?suiteVoices.get(voiceVal.slice(8)):null
  if($('agentLang').value==='as'&&!ownProf){agentProg.idle('Assamese voice requires a My voice sample. Choose a saved voice or pick another language.');return}
  $('agentSend').disabled=true;$('agentMic').disabled=true
+ $('agentAudio').pause?.();$('agentAudio').hidden=true
  const langLabel=pickLabel('agentLang')
  agentProg.start(wav?'Listening & transcribing speech…':'Understanding your question…',22,['Thinking with Sarvam 105B…',ownProf?'Speaking in '+ownProf.label+' voice…':'Synthesizing '+langLabel+' voice via WebSocket…'],92)
  try{
@@ -588,32 +594,39 @@ async function askAgent({wav=null,text=''}){
   }
   saveSuiteHistory({kind:'agent',lang:$('agentLang').value,sourceText:res.userText,targetText:res.replyText,audioBlob:agBlob})
   $('agentText').value=''
-  agentProg.done(res.transport==='clone'?'Reply spoken in your cloned voice.':res.transport==='ws'?'Reply spoken via Sarvam Realtime WebSocket.':'Reply spoken.')
+  agentProg.done(!res.audio?'Reply shown above (text language).':res.transport==='clone'?'Reply spoken in your cloned voice.':res.transport==='ws'?'Reply spoken via Sarvam Realtime WebSocket.':'Reply spoken.')
  }catch(e){agentProg.fail(e.message)}finally{$('agentSend').disabled=false;$('agentMic').disabled=false}
 }
 if($('agentSend')){
 $('agentSend').onclick=()=>{const t=$('agentText').value.trim();if(!t){$('agentText').focus();return};askAgent({text:t})}
 $('agentText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('agentSend').click()}}
-document.querySelectorAll('.agent-prompts button').forEach(b=>b.onclick=()=>askAgent({text:b.dataset.q}))
+document.querySelectorAll('.agent-prompts button').forEach(b=>b.onclick=()=>{if(!$('agentSend').disabled)askAgent({text:b.dataset.q})})
 $('agentMic').onclick=async()=>{
  if(agentRec){
   clearInterval(agentTimer);agentRec=false;$('agentMic').textContent='Talk (15s)'
   const rec=agentMedia;agentMedia=null
   if(rec){
    try{const wav=await rec.stop();if(wav)await askAgent({wav})}
-   catch{agentProg.idle('Speak for at least 1 second.')}
+   catch(e){agentProg.idle(e?.message==='silent'?'No microphone sound detected. Check your mic and speak near it.':'Speak for at least 1 second.')}
   }
   return
  }
  if(requireUnlocked('Enter your access code to continue.',()=>$('agentMic').click()))return
+ const AC=typeof AudioContext==='function'?AudioContext:(typeof webkitAudioContext==='function'?webkitAudioContext:null)
+ const recCtx=AC?new AC():null
+ recCtx?.resume?.().catch?.(()=>{})
  let stream
  try{
   stream=await openMic(()=>{agentProg.idle('Allow microphone access to talk.')})
   let left=15
-  agentMedia=startAudioRecorder(stream,{minSec:1,maxSec:15,sampleRate:16000})
+  agentMedia=startAudioRecorder(stream,{ctx:recCtx,minSec:1,maxSec:15,sampleRate:16000})
   agentRec=true;$('agentMic').textContent='Stop (15s)'
   agentProg.idle('Talking… tap Stop when done.')
   agentTimer=setInterval(()=>{left--;$('agentMic').textContent=left>0?'Stop ('+left+'s)':'Stopping…';if(left<=0&&agentRec)$('agentMic').click()},1000)
- }catch(e){stream?.getTracks().forEach(t=>t.stop());agentProg.idle(typeof micErrorMessage==='function'?micErrorMessage(e):'Microphone unavailable.')}
+ }catch(e){
+  stream?.getTracks().forEach(t=>t.stop())
+  recCtx?.close?.().catch?.(()=>{})
+  agentProg.idle(typeof micErrorMessage==='function'?micErrorMessage(e):'Microphone unavailable.')
+ }
 }
 }

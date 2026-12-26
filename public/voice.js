@@ -327,6 +327,11 @@ function renderSavedCards(){
 async function renameProfile(oldKey,newKey){
  const entry=savedList.find(x=>x.key===oldKey)
  if(!entry)return
+ if(newKey.toLowerCase()==='me'||savedList.some(x=>x.key!==oldKey&&(x.key.toLowerCase()===newKey.toLowerCase()||x.label.toLowerCase()===newKey.toLowerCase()))){
+  $('recStatus').textContent='A voice named "'+newKey+'" already exists. Choose a different name.'
+  renderSavedCards()
+  return
+ }
  try{
   const wasActive=activeProfile?.key===oldKey
   await voiceStore('save',entry.blob,newKey)
@@ -453,4 +458,5 @@ $('persist').onclick=async()=>{
   $('recStatus').textContent='Saved "'+(key==='me'?'My voice':key)+'" to your saved voices.'
  }catch{failed()}
 }
+if($('voiceName'))$('voiceName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('persist').click()}}
 $('modal').addEventListener('close',()=>{$('sample').pause()})
