@@ -30,16 +30,16 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 
 | Sarvam Product | Endpoints & Models Used | How Suno Uses It | Where to Test |
 | :--- | :--- | :--- | :--- |
-| **Saaras (`saaras:v4`)** | `POST /speech-to-text`, `wss://api.sarvam.ai/speech-to-text-realtime/ws` | Multilingual voice-message transcription, auto language detection, and English speech translation | `/` & `/playground` (**Speak**) |
+| **Saaras (`saaras:v4`)** | `POST /speech-to-text` | Multilingual voice-message transcription, language detection, and English speech translation | `/` & `/playground` (**Speak**) |
 | **Dictate (`dictate-v1`)** | `POST /v2/dictate` | Cleans pauses, hesitations, and code-mixed speech into crisp readable text | `/` & `/playground` (**Speak**) & `/suite?tool=agent` |
 | **Mayura / Sarvam Translate & Transliterate** | `POST /translate` (`sarvam-translate:v1`), `POST /transliterate` | Inter-Indic translation across all 23 languages plus Romanised Telugu transliteration | `/` & `/playground` |
 | **Sarvam 105B** | `POST /v2/chat/completions` (`sarvam-105b`) | Code-mixed Hinglish/Tenglish translation (with automatic translate fallback) and Voice Agent reasoning | `/` & `/suite?tool=agent` |
-| **Bulbul (`bulbul:v3`)** | `POST /text-to-speech`, `wss://api.sarvam.ai/text-to-speech/ws` | Natural MP3 speech generation across 11 languages & 14 selectable AI speakers | `/` & `/suite` |
+| **Bulbul (`bulbul:v3`)** | `POST /text-to-speech`, `wss://api.sarvam.ai/text-to-speech/ws` | Natural MP3 speech generation across 11 languages & 14 selectable AI speakers (REST & WebSocket streaming) | `/` & `/suite` |
 | **Content Studio (Voice Cloning & Dubbing)** | `POST /voices/clone`, `POST /jobs`, `/start`, `/live-status`, `/export-status` | Clones a consented 12s personal voice across 12 languages (including Assamese) and dubs short videos with `.mp4`, audio & `.srt` exports | `/my-voice` & `/suite?tool=dub` |
 | **Sarvam Prism (`sarvam-prism`)** | `POST /v2/systemone` | Scores urgency and classifies notices/messages (`Urgent`, `Family`, `School`, `Care`) | `/` & `/suite` |
 | **Token Factory (`embeddinggemma-2`)** | `POST /v2/embeddings` | Semantic search across saved **Message history** (e.g. searching `"medicine"` or `"doctor pills"` matches prescriptions) | `/playground` (**Message history**) |
-| **Document AI & Document Translation** | `POST /doc-ai/v1/job/*`, `POST /translate/document/jobs/*` | Extracts PDF/photo notices -> checks urgency -> creates spoken MP3; translates school circulars preserving layout | `/suite` (**Document AI** & **Document Translation**) |
-| **Voice Agents (Samvaad & Realtime WS)** | `POST /api/agent`, `POST /api/agent/session`, `wss://api.sarvam.ai/text-to-speech/ws` | Multi-turn spoken call/chat assistant with realtime WebSocket TTS streaming and REST fallback | `/suite?tool=agent` |
+| **Document AI & Document Translation** | `POST /doc-ai/v1/job/*`, `POST /translate/document/jobs/*` | Extracts PDF/photo notices -> checks urgency -> creates spoken MP3; translates documents preserving layout | `/suite` (**Document AI** & **Document Translation**) |
+| **Voice Agents (Samvaad & Realtime WS)** | `POST /api/agent`, `POST /api/agent/session`, `wss://api.sarvam.ai/text-to-speech/ws` | Multi-turn spoken call/chat assistant with `bulbul:v3` WebSocket TTS streaming (automatic REST fallback) and realtime session metadata | `/suite?tool=agent` |
 
 ---
 
@@ -74,7 +74,8 @@ All live AI requests run strictly server-side inside [`server/app.js`](server/ap
 ### 6. Website Embed, Guides & Mobile Optimization
 - **1-Line Embed Widget (`/developers`, `/docs`, `public/widget.js`):** Any website can add `<script src="https://suno-voice.vercel.app/widget.js" data-target="#notice"></script>` to attach a **Listen with Suno** button that opens pre-filled speech generation in Suno.
 - **Pages Across the Site:** `/` (Home + Studio), `/playground` (Full Studio + History), `/my-voice` (Voice Library), `/suite` (4-Tool AI Suite), `/languages` (Interactive 23-Language Directory), `/families` (Use Cases & WhatsApp Workflow), `/developers` (Interactive Snippet Builder), `/docs` (Integration & WhatsApp Business Cloud API Roadmap `/docs#whatsapp`), `/help`, `/feedback`, `/privacy`, `/terms`, `/sitemap`.
-- **Responsive Mobile & Tablet UI:** Optimized across `360px`–`1120px` phones and iPads with responsive header drawer (`max-width: 1120px`), portrait-tablet composer wrapping, right-edge clamped custom dropdowns, `16px` mobile inputs to prevent iOS zoom, and `touch-action: manipulation`.
+- **Upcoming WhatsApp Roadmap (`/docs#whatsapp`):** Documents the planned WhatsApp Business Cloud API webhook flow (currently not active in WhatsApp consumer threads; all live translation and voice sharing run on the web app today).
+- **Responsive Mobile & Tablet UI:** Audited across `360px`–`1120px` phones and tablets with responsive header drawer (`max-width: 1120px`), portrait-tablet composer wrapping, right-edge clamped dropdowns, `16px` mobile inputs to prevent iOS zoom, and `touch-action: manipulation`.
 
 ---
 

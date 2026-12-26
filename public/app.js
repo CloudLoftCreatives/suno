@@ -490,7 +490,7 @@ function shareBlob(blob,url,filename='voice-message.mp3'){
 function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  const sig=kind+'|'+lang+'|'+targetText
  if(turns[0]?.sig===sig){
-  if(audioBlob&&!turns[0].audioBlob){
+  if(audioBlob&&turns[0].audioBlob!==audioBlob){
    turns[0].audioBlob=audioBlob
    historyAudioDb('save',turns[0].id,audioBlob)
    renderTurnList()
@@ -741,7 +741,7 @@ function refresh(keepOutput=false){
  $('count').textContent=$('msg').value.length+' / 500'
  $('speakBox').hidden=mode!=='speak'
  $('typeBox').hidden=mode!=='type'
- if(!jobs.size)$('note').textContent=''
+ if(!keepOutput&&!jobs.size)$('note').textContent=''
 }
 function input(str){$('msg').value=str.slice(0,500);refresh()}
 if(typeof applyI18n==='function')applyI18n()
@@ -801,6 +801,12 @@ async function openVoiceLibrary(){
 }
 async function restoreComposeDraft(){
  const fromSaved=params.get('voice')==='saved'
+ if(!fromSaved){
+  try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(DRAFT_KEY)}catch{}
+  await draftDb('clear')
+  draftReady=true
+  return
+ }
  let meta=null
  try{if(typeof sessionStorage!=='undefined')meta=JSON.parse(sessionStorage.getItem(DRAFT_KEY)||'null')}catch{}
  if(meta?.mode==='type'||meta?.mode==='speak')setMode(meta.mode)
@@ -809,16 +815,16 @@ async function restoreComposeDraft(){
   $('count').textContent=$('msg').value.length+' / 500'
   syncTextReady()
  }
- if(meta?.transcribedOut){
-  transcribedOut=meta.transcribedOut
-  if(transcribedOut.transcript&&$('liveCaption')){
-   $('liveCaption').textContent='Voice message: '+transcribedOut.transcript
-   $('liveCaption').hidden=false
-  }
- }
  const wav=await draftDb('get')
  if(wav){
   recordedWav=wav
+  if(meta?.transcribedOut?.transcript){
+   transcribedOut=meta.transcribedOut
+   if($('liveCaption')){
+    $('liveCaption').textContent='Voice message: '+transcribedOut.transcript
+    $('liveCaption').hidden=false
+   }
+  }
   if(sttUrl)URL.revokeObjectURL(sttUrl)
   sttUrl=URL.createObjectURL(wav)
   $('sttPreview').src=sttUrl
@@ -829,7 +835,15 @@ async function restoreComposeDraft(){
   $('speakBox').hidden=mode!=='speak'
   syncSpeakReady()
  }
- if(fromSaved&&(recordedWav||$('msg')?.value.trim())){
+ try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(DRAFT_KEY)}catch{}
+ draftDb('clear')
+ if(location.search){
+  const q=new URLSearchParams(location.search)
+  q.delete('voice')
+  const qs=q.toString()
+  history.replaceState?.(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)
+ }
+ if(recordedWav||$('msg')?.value.trim()){
   $('note').textContent='Saved voice ready with your message.'
  }
  draftReady=true
@@ -1015,7 +1029,7 @@ async function handleSpeakGo(){
    jobs.set(sttJobId,{lang,textOnly:!wantAudio,ctrl:{abort(){}},step:'Listening to your voice…'})
    renderJobs()
    $('note').textContent=''
-   const v=await transcribeWav(recordedWav,()=>handleSpeakGo(),code,!wantAudio)
+   const v=await transcribeWav(recordedWav,()=>handleSpeakGo(),code,true)
    jobs.delete(sttJobId);renderJobs()
    if(wantAudio)await generateSpeechFor(v.translated,lang,'ready',code)
   }else if(transcribedOut.lang===lang&&voiceMode()==='text'){
