@@ -127,9 +127,10 @@ async function sarvam(key,path,body,method='POST',tries=3){
  }
 }
 async function putSigned(url,file,blobHeader=false){
- if(new URL(url).protocol!=='https:')fail('Invalid upload destination.',502)
+ const u=new URL(url)
+ if(u.protocol!=='https:')fail('Invalid upload destination.',502)
  const headers={'Content-Type':file.type||'application/octet-stream'}
- if(blobHeader)headers['x-ms-blob-type']='BlockBlob'
+ if(blobHeader&&u.hostname.endsWith('.blob.core.windows.net'))headers['x-ms-blob-type']='BlockBlob'
  const r=await fetch(url,{method:'PUT',redirect:'error',headers,body:await file.arrayBuffer(),signal:AbortSignal.timeout(45000)})
  if(!r.ok)throw Object.assign(Error(),{status:r.status})
 }
@@ -324,8 +325,8 @@ async function docParse(req,key,db){
   if(state!=='completed'&&state!=='partially_completed')return json({status:state||'pending'})
   const res=await sarvam(key,'doc-ai/v1/job/'+jobId+'/results',null,'GET')
   const lines=[]
-  for(const p of res.pages||[])for(const b of p.blocks||[])if(b.text?.trim())lines.push(b.text.trim())
-  const text=lines.join('\n').trim()||String(res.text||res.markdown||'').trim()
+  for(const p of (res.pages||res.data?.pages||[]))for(const b of (p.blocks||[]))if(b.text?.trim())lines.push(b.text.trim())
+  const text=lines.join('\n').trim()||String(res.text||res.markdown||res.data?.text||res.data?.markdown||'').trim()
   return json({status:state,text:text.slice(0,2500)},200,{'X-Suno-Pipeline':'doc-ai/v1/parse'})
  }
  if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))fail('Use form data.',415)
@@ -362,7 +363,7 @@ async function docTranslate(req,key,db){
   const done=(exp?.exports||exp?.data?.exports||[]).find(e=>e.target_language_code===target||e.target_language===target)||exp
   const expState=String(done?.export_state||done?.status||'')
   if(expState.toLowerCase()==='completed'&&done?.download_url)return json({status:'completed',exportState:'Completed',downloadUrl:done.download_url},200,{'X-Suno-Pipeline':'translate/document'})
-  if(!expState||expState.toLowerCase()==='notstarted')await sarvam(key,'translate/document/jobs/'+jobId+'/export?lang='+encodeURIComponent(target),{},'POST').catch(()=>{})
+  if(!expState||expState.toLowerCase().replaceAll('_','')==='notstarted')await sarvam(key,'translate/document/jobs/'+jobId+'/export?lang='+encodeURIComponent(target),{},'POST').catch(()=>{})
   return json({status:'completed',exportState:expState||'Pending'})
  }
  if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))fail('Use form data.',415)
@@ -384,13 +385,13 @@ async function dubMedia(req,key,db){
  if(req.method==='GET'){
   const jobId=new URL(req.url).searchParams.get('jobId')
   if(!validJobId(jobId))fail('Invalid job ID.',400)
-  const live=await sarvam(key,'jobs/'+jobId+'/live-status',null,'GET')
+  const live=await sarvam(key,'dubbing/jobs/'+jobId+'/live-status',null,'GET')
   const d=live.data||live
   const status=String(d.status||'queued')
   if(status==='failed')return json({status,error:d.error_message||'Dubbing failed.'},422)
   let exports=[]
   if(status==='completed'||status==='partial_failure'){
-   const exp=await sarvam(key,'jobs/'+jobId+'/export-status',null,'GET').catch(()=>null)
+   const exp=await sarvam(key,'dubbing/jobs/'+jobId+'/export-status',null,'GET').catch(()=>null)
    exports=(exp?.data?.exports||exp?.exports||[]).filter(e=>e.status==='completed'&&e.download_url).map(e=>({type:e.export_type,lang:e.target_language,url:e.download_url}))
   }
   return json({status,progress:Number(d.progress||0),step:d.current_step_label||d.current_step||'',exports},200,{'X-Suno-Pipeline':'dubbing/jobs'})
@@ -403,10 +404,10 @@ async function dubMedia(req,key,db){
  if(!file||typeof file.arrayBuffer!=='function'||file.size<64||file.size>3500000||!allowedName(file.name,['mp4','webm','mov','mp3','wav','m4a']))fail('Upload an MP4/WebM video or audio clip up to 3.5 MB.',400)
  await quota(db,clientBucket(req,'generation'),60000,12)
  await quota(db,'daily',86400000,150)
- const created=await sarvam(key,'jobs',{source_language_code:sourceLang+'-IN',target_language_codes:[targetLang+'-IN'],export_options:['video','audio','srt'],voice_cloning:true,num_speakers:1})
+ const created=await sarvam(key,'dubbing/jobs',{src_lang:sourceLang+'-IN',target_langs:[targetLang+'-IN'],export_options:['video','audio','srt'],enable_voice_cloning:true})
  const d=created.data||created
  await putSigned(d.upload_url,file,false)
- await sarvam(key,'jobs/'+d.job_id+'/start',{},'POST')
+ await sarvam(key,'dubbing/jobs/'+d.job_id+'/start',{},'POST')
  return json({jobId:d.job_id,targetLang},202,{'X-Suno-Pipeline':'dubbing/jobs'})
 }
 
@@ -417,7 +418,7 @@ async function streamTtsWs(key,{text,language_code,speaker}){
   const chunks=[]
   let settled=false
   const finish=res=>{if(settled)return;settled=true;clearTimeout(timer);try{ws.close()}catch{};resolve(res)}
-  const timer=setTimeout(()=>finish(null),12000)
+  const timer=setTimeout(()=>finish(null),4500)
   let ws
   try{
    ws=new WebSocket('wss://api.sarvam.ai/text-to-speech/ws?model=bulbul:v3&send_completion_event=true',['api-subscription-key.'+key])
