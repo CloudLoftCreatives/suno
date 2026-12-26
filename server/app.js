@@ -349,8 +349,10 @@ async function docParse(req,key,db){
   if(state==='failed'||state==='rejected')return json({status:state,error:'Could not read this document.'},422)
   if(state!=='completed'&&state!=='partially_completed')return json({status:state||'pending'})
   const res=await sarvam(key,'doc-ai/v1/job/'+jobId+'/results',null,'GET')
+  const pages=[...(res.pages||res.data?.pages||[])]
+  for(const doc of (res.documents||res.data?.documents||[]))if(Array.isArray(doc?.pages))pages.push(...doc.pages)
   const lines=[]
-  for(const p of (res.pages||res.data?.pages||[]))for(const b of (p.blocks||[]))if(b.text?.trim())lines.push(b.text.trim())
+  for(const p of pages)for(const b of (p.blocks||[]))if(b.text?.trim())lines.push(b.text.trim())
   const text=lines.join('\n').trim()||String(res.text||res.markdown||res.data?.text||res.data?.markdown||'').trim()
   return json({status:state,text:text.slice(0,2500)},200,{'X-Suno-Pipeline':'doc-ai/v1/parse'})
  }
@@ -378,18 +380,26 @@ async function docTranslate(req,key,db){
   const sp=new URL(req.url).searchParams
   const jobId=sp.get('jobId'),lang=sp.get('lang')||'hi'
   if(!validJobId(jobId)||!Object.hasOwn(languages,lang))fail('Invalid job parameters.',400)
-  const target=lang+'-IN'
+  const target=lang+'-IN',exportId=sp.get('exportId')||''
   const live=await sarvam(key,'translate/document/jobs/'+jobId+'/live-status',null,'GET')
   const item=(live.translations||[]).find(t=>t.target_language_code===target)||live.translations?.[0]
   const state=String(item?.state||live.job_state||'Running')
-  if(/failed|error/i.test(state))return json({status:'failed',error:'Document translation failed.'},422)
+  if(/failed|error/i.test(state))return json({status:'failed',error:item?.error_message||live.error_message||'Document translation failed.'},422)
   if(!/completed|partial/i.test(state))return json({status:state})
-  const exp=await sarvam(key,'translate/document/jobs/'+jobId+'/export/status',null,'GET').catch(()=>null)
+  const stQuery=exportId?'export_id='+encodeURIComponent(exportId):'lang='+encodeURIComponent(target)
+  const exp=await sarvam(key,'translate/document/jobs/'+jobId+'/export/status?'+stQuery,null,'GET').catch(()=>null)
   const done=(exp?.exports||exp?.data?.exports||[]).find(e=>e.target_language_code===target||e.target_language===target)||exp
   const expState=String(done?.export_state||done?.status||'')
-  if(/completed/i.test(expState)&&done?.download_url)return json({status:'completed',exportState:'Completed',downloadUrl:done.download_url},200,{'X-Suno-Pipeline':'translate/document'})
-  if(!expState||expState.toLowerCase().replaceAll('_','')==='notstarted')await sarvam(key,'translate/document/jobs/'+jobId+'/export?lang='+encodeURIComponent(target),null,'POST').catch(()=>{})
-  return json({status:'completed',exportState:expState||'Pending'})
+  const dlUrl=done?.download_url||done?.url||''
+  if(/completed/i.test(expState)&&dlUrl)return json({status:'completed',exportState:'Completed',downloadUrl:dlUrl},200,{'X-Suno-Pipeline':'translate/document'})
+  if(/failed/i.test(expState))return json({status:'failed',error:'Document export failed. Please retry.'},422)
+  let nextExpId=done?.export_id||exportId
+  if(!expState||expState.toLowerCase().replaceAll('_','')==='notstarted'){
+   const trig=await sarvam(key,'translate/document/jobs/'+jobId+'/export?lang='+encodeURIComponent(target),null,'POST').catch(()=>null)
+   if(trig?.export_id)nextExpId=trig.export_id
+   if(trig?.download_url)return json({status:'completed',exportState:'Completed',downloadUrl:trig.download_url},200,{'X-Suno-Pipeline':'translate/document'})
+  }
+  return json({status:'completed',exportState:expState||'Pending',exportId:nextExpId||undefined})
  }
  if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))fail('Use form data.',415)
  const form=await (await bounded(req,3800000)).formData().catch(()=>null)
@@ -418,7 +428,7 @@ async function dubMedia(req,key,db){
   let exports=[]
   if(status==='completed'||status==='partial_failure'){
    const exp=await sarvam(key,'dubbing/jobs/'+jobId+'/export-status',null,'GET').catch(()=>null)
-   exports=(exp?.data?.exports||exp?.exports||[]).filter(e=>e.status==='completed'&&e.download_url).map(e=>({type:e.export_type,lang:e.target_language,url:e.download_url}))
+   exports=(exp?.data?.exports||exp?.exports||[]).filter(e=>/completed|ready/i.test(String(e.status||''))&&e.download_url).map(e=>({type:e.export_type||'media',lang:e.target_language||'',url:e.download_url}))
   }
   return json({status,progress:Number(d.progress||0),step:d.current_step_label||d.current_step||'',exports},200,{'X-Suno-Pipeline':'dubbing/jobs'})
  }

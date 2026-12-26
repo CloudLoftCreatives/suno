@@ -93,7 +93,7 @@ async function checkUploadFile(file,maxBytes=3500000){
  try{await file.slice(0,1).arrayBuffer()}catch{return 'Could not read that file from your device. Save it locally and choose it again.'}
  return ''
 }
-async function pollUntil(fn,onTick,maxTries=30){
+async function pollUntil(fn,onTick,maxTries=60){
  let netErrs=0
  for(let i=0;i<maxTries;i++){
   try{
@@ -104,7 +104,7 @@ async function pollUntil(fn,onTick,maxTries=30){
   }catch(e){
    if(!/Network interruption/i.test(e.message)||++netErrs>=3)throw e
   }
-  await new Promise(r=>setTimeout(r,3000))
+  await new Promise(r=>setTimeout(r,2000))
  }
  throw Error('Job is still running. Check again in a moment.')
 }
@@ -345,9 +345,11 @@ $('docTrGo').onclick=async()=>{
   const job=await apiJson('/api/doc-translate',{method:'POST',body:fd},()=>$('docTrGo').click())
   if(!job){docTrProg.idle('Enter your access code to continue.');return}
   docTrProg.stage('Analyzing pages & preserving layout…',30,['Inspecting headings, margins & tables…','Preparing '+srcName+' to '+dstName+' pipeline…'],52)
+  let expId=''
   const done=await pollUntil(
-   ()=>apiJson('/api/doc-translate?jobId='+encodeURIComponent(job.jobId)+'&lang='+encodeURIComponent(job.targetLang),{method:'GET'},()=>$('docTrGo').click()),
+   ()=>apiJson('/api/doc-translate?jobId='+encodeURIComponent(job.jobId)+'&lang='+encodeURIComponent(job.targetLang)+(expId?'&exportId='+encodeURIComponent(expId):''),{method:'GET'},()=>$('docTrGo').click()),
    r=>{
+    if(r.exportId)expId=r.exportId
     if(r.status==='failed')throw Error(r.error||'Translation failed.')
     if(r.downloadUrl)return true
     if(r.status==='completed'||r.status==='partially_completed'){
@@ -356,7 +358,7 @@ $('docTrGo').onclick=async()=>{
      docTrProg.stage('Translating '+srcName+' to '+dstName+'…',50,['Translating sentences while keeping layout intact…','Applying natural '+dstName+' phrasing…'],78)
     }
     return false
-   },40
+   },65
   )
   if(!done)return
   $('docTrDownload').href=done.downloadUrl
@@ -385,12 +387,13 @@ $('dubGo').onclick=async()=>{
    ()=>apiJson('/api/dub?jobId='+encodeURIComponent(job.jobId),{method:'GET'},()=>$('dubGo').click()),
    r=>{
     if(r.status==='failed')throw Error(r.error||'Dubbing failed.')
-    const p=Math.max(18,Math.min(96,Number(r.progress||18)))
+    if((r.status==='completed'||r.status==='partial_failure')&&r.exports?.length)return true
+    const p=r.status==='completed'||r.status==='partial_failure'?92:Math.max(18,Math.min(96,Number(r.progress||18)))
     $('dubProg').value=p
-    const label=r.status==='queued'||r.status==='pending'?'Queued for '+dstName+' voice dubbing…':'Dubbing into '+dstName+'…'
+    const label=r.status==='completed'||r.status==='partial_failure'?'Finalizing dubbed '+dstName+' exports…':(r.status==='queued'||r.status==='pending'?'Queued for '+dstName+' voice dubbing…':'Dubbing into '+dstName+'…')
     dubTracker.stage(label,p,['Translating dialogue with timing alignment…','Rendering natural '+dstName+' voice tracks…','Preparing video, audio & SRT exports…'],Math.min(96,p+10))
-    return r.status==='completed'||r.status==='partial_failure'
-   },50
+    return false
+   },75
   )
   if(!done)return
   $('dubLinks').textContent=''
