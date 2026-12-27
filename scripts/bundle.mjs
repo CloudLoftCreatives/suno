@@ -27,7 +27,7 @@ for(const l of ['bn','gu','hi','kn','ml','mr','od','pa','ta','te','as','brx','do
  if(existsSync(f))add('/i18n/'+l+'.json',readFileSync(f,'utf8'),'application/json; charset=utf-8')
 }
 for(const [path,html] of Object.entries(pages)){
- let content=html.replace(/(href|src)="(\/[^"]+\.(?:js|css|webp|svg|png|ico|jpg))"/g,(match,attr,file)=>versions.has(file)?attr+'="'+file+'?v='+versions.get(file)+'"':match)
+ let content=html.replace(/(href|src)="(\/[^"]+\.(?:js|css|webp|jpg))"/g,(match,attr,file)=>versions.has(file)?attr+'="'+file+'?v='+versions.get(file)+'"':match)
  if(versions.has('/suno-preview.jpg'))content=content.replaceAll('__BASE__/suno-preview.jpg','__BASE__/suno-preview.jpg?v='+versions.get('/suno-preview.jpg'))
  add(path,content,'text/html; charset=utf-8')
 }

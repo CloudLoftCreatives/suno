@@ -52,7 +52,7 @@ const link=(name,current,cls='')=>`<a href="${url(name)}" class="${cls}"${name==
 const list=(current,map=false)=>Object.entries(groups).map(([key,items])=>`<div><small>${key}</small>${items.map(k=>link(k,current)+(map?'<p>'+titles[k][2]+'</p>':'')).join('')}</div>`).join('')
 const scripts={home:['app','voice'],playground:['app','voice'],suite:['suite'],'document-ai':['suite'],'document-translation':['suite'],'video-dubbing':['suite'],'voice-agent':['suite'],'my-voice':['voice'],feedback:['feedback'],docs:['snippet'],developers:['snippet'],languages:['languages']}
 const seoPriority=p=>p==='/'?'1.0':['/playground','/my-voice','/suite','/document-ai','/document-translation','/video-dubbing','/voice-agent','/languages'].includes(p)?'0.9':p.startsWith('/languages/')||['/families','/developers','/docs'].includes(p)?'0.8':['/help','/feedback','/sitemap'].includes(p)?'0.6':'0.4'
-const headIcons=`<link rel="shortcut icon" href="/favicon.ico"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">`
+const headIcons=`<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">`
 function seoSchema(name,label,desc,path,extraLang){
  if(name==='404')return ''
  const graph=[]
@@ -68,7 +68,8 @@ function seoSchema(name,label,desc,path,extraLang){
    '@type':'WebSite',
    '@id':'__BASE__/#site',
    url:'__BASE__/',
-   name:'Suno · Uniting India by Removing Language Barriers',
+   name:'Suno',
+   alternateName:['Suno Voice Translator','Suno · Uniting India by Removing Language Barriers'],
    publisher:{'@id':'__BASE__/#org'},
    inLanguage:'en-IN',
    potentialAction:{
