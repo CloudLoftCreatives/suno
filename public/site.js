@@ -33,9 +33,25 @@ if($('reset'))$('reset').onclick=()=>{
 }
 function sticky(){document.querySelector('header').classList.toggle('solid',scrollY>25)}
 addEventListener('scroll',sticky,{passive:true});sticky()
+if($('togglePass')&&$('pass'))$('togglePass').onclick=()=>{
+ const inp=$('pass'),btn=$('togglePass')
+ const show=inp.type==='password'
+ inp.type=show?'text':'password'
+ btn.setAttribute('aria-label',show?'Hide access code':'Show access code')
+ btn.setAttribute('aria-pressed',String(show))
+ btn.title=show?'Hide':'Show'
+ const eOn=btn.querySelector('.ico-eye'),eOff=btn.querySelector('.ico-eye-off')
+ if(eOn&&eOff){eOn.hidden=show;eOff.hidden=!show}else btn.textContent=show?'Hide':'Show'
+ try{inp.focus({preventScroll:true})}catch{inp.focus?.()}
+}
 if($('pastePass')&&$('pass'))$('pastePass').onclick=async()=>{
  const inp=$('pass'),btn=$('pastePass')
  const focusInp=()=>{try{inp.focus({preventScroll:true})}catch{inp.focus?.()}}
+ const setOk=ok=>{
+  btn.classList?.toggle?.('is-ok',ok)
+  const pIco=btn.querySelector('.ico-paste'),kIco=btn.querySelector('.ico-ok')
+  if(pIco&&kIco){pIco.hidden=ok;kIco.hidden=!ok}else btn.textContent=ok?'✓':'Paste'
+ }
  try{
   if(!navigator.clipboard?.readText)throw Error('no-clip')
   const txt=(await navigator.clipboard.readText()).trim()
@@ -46,8 +62,8 @@ if($('pastePass')&&$('pass'))$('pastePass').onclick=async()=>{
   inp.value=txt.slice(0,128)
   inp.oninput?.()
   if($('accessErr')){$('accessErr').textContent='';$('accessErr').hidden=true}
-  btn.textContent='Pasted ✓'
-  setTimeout(()=>{if(btn)btn.textContent='Paste'},1400)
+  setOk(true)
+  setTimeout(()=>setOk(false),1400)
   focusInp()
  }catch{
   if($('accessErr')){$('accessErr').textContent='Tap inside the box and choose Paste.';$('accessErr').hidden=false}

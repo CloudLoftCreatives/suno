@@ -1067,12 +1067,6 @@ fetch('/api/status').then(r=>r.json()).then(v=>{
   $('make').click()
  }
 })
-$('togglePass').onclick=()=>{
- const show=$('pass').type==='password'
- $('pass').type=show?'text':'password'
- $('togglePass').textContent=show?'Hide':'Show'
- focusQuiet($('pass'))
-}
 function submitAccess(){
  const code=$('pass').value.trim()
  if(!$('pass').value.trim()){

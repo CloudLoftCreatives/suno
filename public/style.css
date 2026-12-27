@@ -177,11 +177,13 @@ dialog .pill,.sheet .pill{white-space:normal}
 .access-badge{width:46px;height:46px;border-radius:14px;background:linear-gradient(150deg,#eef3ff,#fff3e6);color:#1d3573;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 .access-msg{font-size:15px!important;line-height:1.45!important;color:var(--muted)!important;margin:0 0 18px!important}
 .access-input-wrap{position:relative;display:flex;align-items:center}
-#pass{display:block;width:100%;height:48px;font:inherit;border-radius:12px;border:1px solid #cfd7ea;padding:10px 118px 10px 14px;margin:0;background:#fafbff;color:var(--ink);text-align:left}
-.access-inline-btns{position:absolute;right:6px;display:inline-flex;align-items:center;gap:2px}
-.access-eye{height:32px;padding:0 9px;border-radius:8px;font-size:13px;font-weight:600;color:#364e91}
+#pass{display:block;width:100%;height:48px;font:inherit;border-radius:12px;border:1px solid #cfd7ea;padding:10px 86px 10px 14px;margin:0;background:#fafbff;color:var(--ink);text-align:left}
+.access-inline-btns{position:absolute;right:6px;display:inline-flex;align-items:center;gap:4px}
+.access-eye{width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;color:#364e91;transition:background .15s,color .15s}
+.access-eye .ico{width:17px;height:17px}
 .access-paste{color:#1d3573;background:#eef3ff}
 .access-paste:hover{background:#e2ebff}
+.access-paste.is-ok{background:#dcfce7;color:#166534}
 .access-eye:hover{background:#eef3ff}
 .access-err{min-height:18px;font-size:13px!important;font-weight:500;color:#b83232!important;margin:8px 0 0!important}
 .access-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}

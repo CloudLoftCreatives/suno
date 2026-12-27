@@ -36,12 +36,6 @@ function requireUnlocked(reason,fn){
  return false
 }
 
-$('togglePass').onclick=()=>{
- const isPw=$('pass').type==='password'
- $('pass').type=isPw?'text':'password'
- $('togglePass').textContent=isPw?'Hide':'Show'
- focusQuiet($('pass'))
-}
 function commitAccess(){
  if(!$('pass').value.trim()){$('accessErr').textContent='Please enter an access code.';$('accessErr').hidden=false;focusQuiet($('pass'));return}
  const fn=pendingFn;pendingFn=null;hideSuiteAccess()
