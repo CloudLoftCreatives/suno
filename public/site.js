@@ -33,6 +33,27 @@ if($('reset'))$('reset').onclick=()=>{
 }
 function sticky(){document.querySelector('header').classList.toggle('solid',scrollY>25)}
 addEventListener('scroll',sticky,{passive:true});sticky()
+if($('pastePass')&&$('pass'))$('pastePass').onclick=async()=>{
+ const inp=$('pass'),btn=$('pastePass')
+ const focusInp=()=>{try{inp.focus({preventScroll:true})}catch{inp.focus?.()}}
+ try{
+  if(!navigator.clipboard?.readText)throw Error('no-clip')
+  const txt=(await navigator.clipboard.readText()).trim()
+  if(!txt){
+   if($('accessErr')){$('accessErr').textContent='Clipboard is empty. Copy your access code first.';$('accessErr').hidden=false}
+   focusInp();return
+  }
+  inp.value=txt.slice(0,128)
+  inp.oninput?.()
+  if($('accessErr')){$('accessErr').textContent='';$('accessErr').hidden=true}
+  btn.textContent='Pasted ✓'
+  setTimeout(()=>{if(btn)btn.textContent='Paste'},1400)
+  focusInp()
+ }catch{
+  if($('accessErr')){$('accessErr').textContent='Tap inside the box and choose Paste.';$('accessErr').hidden=false}
+  focusInp()
+ }
+}
 
 function startLiveMonitor(stream,opts={}){
  const wave=opts.wave,prog=opts.progress,cap=opts.caption,dur=opts.duration||25

@@ -51,6 +51,7 @@ $('accessSubmit').onclick=commitAccess
 $('accessCancel').onclick=()=>{pendingFn=null;hideSuiteAccess()}
 $('accessClose').onclick=()=>{pendingFn=null;hideSuiteAccess()}
 $('access').addEventListener?.('click',e=>{if(e.target===$('access')){pendingFn=null;hideSuiteAccess()}})
+$('pass').oninput=()=>{if(!$('accessErr').hidden){$('accessErr').hidden=true;$('accessErr').textContent=''}}
 $('pass').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commitAccess()}}
 
 fetch('/api/status').then(r=>r.json()).then(v=>{live=Boolean(v.live);locked=Boolean(v.locked)}).catch(()=>{})
