@@ -456,12 +456,7 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 @media(max-width:600px){
  .result-card{padding:16px 14px!important}
  .result-player-bar{flex-wrap:wrap;gap:8px;padding:10px}
- .result-player-slot{flex:1 1 100%;width:100%}
- .suno-ap{gap:8px}
- .ap-track{min-width:0}
- .ap-bars{gap:2px}
- .ap-bar{flex:1 1 2px;width:auto;max-width:3px}
- .ap-time{font-size:12px;min-width:32px}
+ .result-player-slot{flex:1 1 100%;width:100%;min-width:0}
  .result-player-bar #rate{width:100%!important;height:38px}
  .audio-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
  .audio-actions .pill{width:100%!important;min-width:0!important;padding:0 8px!important;font-size:13px!important;white-space:nowrap!important;min-height:44px!important}
@@ -710,22 +705,22 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .pill.rec-clear{background:linear-gradient(180deg,#fffafa,#fdf1f1);color:#9e2f2f;box-shadow:inset 0 0 0 1px #f1d4d4}
 .pill.rec-clear:hover{background:linear-gradient(180deg,#fff0f0,#fae3e3);color:#7f1d1d}
 
-.suno-ap{display:flex;align-items:center;gap:12px;width:100%;min-height:44px}
-.ap-play{width:40px;height:40px;flex:none;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(155deg,#2b438c,#171e36);color:#ffffff;box-shadow:0 4px 12px rgba(34,53,115,.22);transition:transform .16s ease,box-shadow .16s ease}
+.suno-ap{display:flex;align-items:center;gap:10px;width:100%;max-width:100%;min-width:0;min-height:44px;overflow:hidden}
+.ap-play{width:40px;height:40px;flex:0 0 auto;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(155deg,#2b438c,#171e36);color:#ffffff;box-shadow:0 4px 12px rgba(34,53,115,.22);transition:transform .16s ease,box-shadow .16s ease}
 .ap-play:hover{transform:scale(1.05);color:#ffffff;box-shadow:0 6px 16px rgba(34,53,115,.3)}
 .ap-play svg{width:16px;height:16px}
 .suno-ap.playing .ap-play{background:linear-gradient(155deg,#e97128,#c95414);box-shadow:0 4px 14px rgba(233,113,40,.3)}
 .suno-ap.playing .ap-ico-play,.suno-ap:not(.playing) .ap-ico-pause{display:none!important}
-.ap-track{position:relative;flex:1;min-width:110px;height:34px;display:flex;align-items:center}
-.ap-bars{display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%;height:28px;pointer-events:none}
-.ap-bar{display:block;flex:0 0 3px;width:3px;min-height:4px;border-radius:999px;background:#d2dcf0;transition:background .12s ease,transform .12s ease}
+.ap-track{position:relative;flex:1 1 0%;min-width:0;height:34px;display:flex;align-items:center;overflow:hidden}
+.ap-bars{display:flex;align-items:center;justify-content:space-between;gap:2px;width:100%;min-width:0;height:28px;pointer-events:none}
+.ap-bar{display:block;flex:0 1 3px;min-width:1.5px;width:3px;min-height:4px;border-radius:999px;background:#d2dcf0;transition:background .12s ease,transform .12s ease}
 .ap-bar.lit{background:linear-gradient(180deg,#ff8b38,#294694)}
 .ap-bar.now{transform:scaleY(1.16)}
 .ap-range{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
-.ap-time{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:#3b4664;white-space:nowrap;min-width:36px;text-align:right}
+.ap-time{flex:0 0 auto;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:#3b4664;white-space:nowrap;text-align:right}
 .saved-card .suno-ap{padding:4px 2px 0;min-height:40px}
 .saved-card .ap-play{width:36px;height:36px}
-@media(max-width:600px){.rec-dock{flex-direction:column;align-items:stretch;gap:10px}.rec-player-slot{flex:none;width:100%}.rec-actions{display:grid;grid-template-columns:1fr 1fr}.pill.rec-redo,.pill.rec-clear{justify-content:center;width:100%;white-space:nowrap;padding:0 12px}}
+@media(max-width:600px){.rec-dock{flex-direction:column;align-items:stretch;gap:10px}.rec-player-slot{flex:none;width:100%;min-width:0}.suno-ap{gap:8px}.ap-time{font-size:11.5px}.rec-actions{display:grid;grid-template-columns:1fr 1fr}.pill.rec-redo,.pill.rec-clear{justify-content:center;width:100%;white-space:nowrap;padding:0 12px}}
 
 /* Universal Primary Share & 30-Minute Session Key Countdown */
 #share.primary-share,.turn-actions-top .pill.primary-share{background:linear-gradient(155deg,#2b438c,#171e36);color:#ffffff;box-shadow:0 4px 14px rgba(34,53,115,.22),inset 0 0 0 1px rgba(255,255,255,.14)}
