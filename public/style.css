@@ -355,7 +355,9 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .turn-dst{font-size:19px;font-weight:450;color:var(--ink);margin:8px 0 0;line-height:1.5;overflow-wrap:anywhere}
 .turn-src{font-size:14px;color:var(--muted);margin:10px 0 0;padding-top:10px;border-top:1px solid #eef2f9;line-height:1.5;overflow-wrap:anywhere}
 .turn-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
-.turn-actions .pill{min-height:34px!important;padding:0 13px!important;font-size:13px!important}
+.turn-actions .pill{min-height:34px!important;padding:0 13px!important;font-size:13px!important;white-space:nowrap}
+.turn-version-btn{background:linear-gradient(180deg,#f5f8ff,#eaf0fe)!important;color:#1d3573!important;box-shadow:inset 0 0 0 1px #cbd8f4!important;font-weight:600}
+.turn-version-btn:hover{background:linear-gradient(180deg,#ebf1ff,#dfe8fd)!important}
 .turn audio{margin:0;height:40px;width:100%}
 @media(max-width:640px){.history-bar{padding:14px 16px}.history-body{padding:4px 14px 16px}.history-controls .suno-select{flex:1 1 140px}}
 .persist-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}

@@ -260,7 +260,7 @@ $('copyText').onclick=async()=>{
 
 const threadUrls=[],turns=[]
 const SAVED_KEY='suno-saved-msgs',PAGE_SIZE=4
-let historyOpen=false,historyPage=1,historyKind='all',searchMatches=null,searchScores=null,pendingAudioLinkId=null,focusedTurnId=null
+let historyOpen=false,historyPage=1,historyKind='all',searchMatches=null,searchScores=null,pendingAudioLinkId=null,pendingVersionFromId=null,focusedTurnId=null
 const isAudioTurn=t=>Boolean(t&&(t.audioBlob||t.sampleUrl||t.hasAudio||String(t.sig||'').includes('|aud|')))
 const dayKey=ts=>{
  const d=new Date(ts||Date.now())
@@ -327,7 +327,7 @@ async function hydrateTurnAudios(){
 }
 function persistTurns(){
  try{
-  const compact=turns.slice(0,50).map(({id,ts,kind,lang,sourceText,targetText,category,hasAudio,linkedAudioId,linkedTextId,sig})=>({id,ts,kind,lang,sourceText,targetText,category,hasAudio:Boolean(hasAudio||String(sig||'').includes('|aud|')),...(linkedAudioId?{linkedAudioId}:{}),...(linkedTextId?{linkedTextId}:{}),sig}))
+  const compact=turns.slice(0,50).map(({id,ts,kind,lang,sourceText,targetText,voiceLabel,category,hasAudio,linkedAudioId,linkedTextId,sig})=>({id,ts,kind,lang,sourceText,targetText,...(voiceLabel?{voiceLabel}:{}),category,hasAudio:Boolean(hasAudio||String(sig||'').includes('|aud|')),...(linkedAudioId?{linkedAudioId}:{}),...(linkedTextId?{linkedTextId}:{}),sig}))
   localStorage.setItem(SAVED_KEY,JSON.stringify(compact))
  }catch{}
 }
@@ -455,7 +455,7 @@ function renderTurnList(){
   const meta=document.createElement('small')
   const stamp=fmtStamp(t.ts)
   const kindLbl=t.kind==='doc-ai'?'Document AI':t.kind==='agent'?'Voice Agent':t.kind==='voice-in'?'Spoken':'Typed'
-  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+kindLbl+(stamp?' · '+stamp:'')
+  meta.textContent=(t.lang?langName(t.lang)+' · ':'')+kindLbl+(t.voiceLabel?' · '+t.voiceLabel:'')+(stamp?' · '+stamp:'')
   head.append(meta)
   const badges=document.createElement('div')
   badges.className='pair'
@@ -544,10 +544,10 @@ function renderTurnList(){
    vw.onclick=()=>jumpToHistoryTurn(linkedAudio.id)
    act.append(vw)
   }
-  if(!hasAud&&canMakeAudio){
+  if(!hasAud&&canMakeAudio&&!linkedAudio){
    const mk=document.createElement('button')
    mk.type='button';mk.className='pill'
-   mk.textContent=linkedAudio?'Create another audio ▶':((say('createAudio')||'Create audio')+' ▶')
+   mk.textContent=(say('createAudio')||'Create audio')+' ▶'
    mk.onclick=()=>{
     setMode('type')
     if(Object.hasOwn(langIndex,t.lang)){$('lang').value=t.lang;storePref(langKeyFor('type'),t.lang)}
@@ -562,6 +562,11 @@ function renderTurnList(){
    }
    act.append(mk)
   }
+  const nv=document.createElement('button')
+  nv.type='button';nv.className='pill turn-version-btn'
+  nv.textContent='New version'
+  nv.onclick=()=>loadTurnForNewVersion(t)
+  act.append(nv)
   act.append(cp)
   item.append(act)
   $('threadList').append(item)
@@ -598,13 +603,47 @@ function shareBlob(blob,url,filename='voice-message.mp3'){
   $('note').textContent='Audio downloaded ('+filename+').'
  }
 }
+function loadTurnForNewVersion(t){
+ if(!t)return
+ const src=(t.sourceText||t.targetText||'').trim()
+ if(!src)return
+ setMode('type')
+ if(Object.hasOwn(langIndex,t.lang)){
+  $('lang').value=t.lang
+  storePref(langKeyFor('type'),t.lang)
+  if(langIndex[t.lang]<=11)storePref(audioLangKeyFor('type'),t.lang)
+ }
+ if(isAudioTurn(t)&&voiceMode()==='text'&&typeof $('outAudio')?.onclick==='function')$('outAudio').onclick()
+ syncVoiceChoice()
+ pendingVersionFromId=t.id
+ if(t.sourceText&&t.targetText)cachedTextResult={msg:src,lang:t.lang,translated:t.targetText}
+ else cachedTextResult=null
+ input(src)
+ lastMsgVal=$('msg').value
+ saveDraftMeta()
+ $('note').textContent='Input preserved for a new version — pick a language or voice, then tap '+makeLabel()+'.'
+ $('composeCard')?.scrollIntoView?.({behavior:'smooth',block:'center'})
+ focusQuiet($('msg'))
+}
+function currentVoiceMeta(){
+ if(voiceMode()==='text')return {tag:'txt',label:''}
+ if(voiceMode()==='own'){
+  const label=(typeof activeProfile!=='undefined'&&activeProfile?.label)||'My voice'
+  return {tag:'own:'+label,label}
+ }
+ const sp=selectedSpeaker()
+ return {tag:'std:'+sp,label:sp[0].toUpperCase()+sp.slice(1)}
+}
 function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  if(!targetText)return null
  const hasAud=Boolean(audioBlob||sampleUrl)
  const linkFromId=hasAud?pendingAudioLinkId:null
+ const fromVersion=pendingVersionFromId
  if(hasAud)pendingAudioLinkId=null
- const sig=kind+'|'+(hasAud?'aud':'txt')+'|'+lang+'|'+targetText
- if(!linkFromId&&turns[0]?.sig===sig){
+ pendingVersionFromId=null
+ const vm=hasAud?currentVoiceMeta():{tag:'txt',label:''}
+ const sig=kind+'|'+(hasAud?'aud:'+vm.tag:'txt')+'|'+lang+'|'+targetText
+ if(!linkFromId&&!fromVersion&&turns[0]?.sig===sig){
   if(audioBlob&&turns[0].audioBlob!==audioBlob){
    turns[0].audioBlob=audioBlob;turns[0].hasAudio=true
    historyAudioDb('save',turns[0].id,audioBlob)
@@ -615,7 +654,7 @@ function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  searchMatches=null;searchScores=null
  if($('searchReset'))$('searchReset').hidden=true
  if($('searchStatus'))$('searchStatus').hidden=true
- const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),kind,lang,sourceText,targetText,audioBlob,sampleUrl,hasAudio:hasAud,sig}
+ const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),kind,lang,sourceText,targetText,...(hasAud&&vm.label?{voiceLabel:vm.label}:{}),audioBlob,sampleUrl,hasAudio:hasAud,sig}
  if(hasAud){
   const matchedText=turns.find(prev=>!isAudioTurn(prev)&&(prev.id===linkFromId||(prev.lang===lang&&(prev.targetText===targetText||(sourceText&&prev.sourceText===sourceText)))))
   if(matchedText){
@@ -1097,6 +1136,7 @@ const onTextChange=()=>{
  const cur=$('msg')?.value||''
  if(cur===lastMsgVal)return
  lastMsgVal=cur
+ pendingVersionFromId=null
  refresh(true)
  saveDraftMeta()
 }
@@ -1127,6 +1167,7 @@ $('lang').onchange=()=>{
 }
 $('clear').onclick=()=>{
  lastMsgVal=''
+ pendingVersionFromId=null
  input('')
  saveDraftMeta()
  $('msg').focus()
