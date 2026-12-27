@@ -278,8 +278,7 @@ async function transcribe(req,key,db){
  return json({transcript,translated,detected},200,{'X-Suno-Pipeline':pipe.join(' -> ')})
 }
 const nativeScript=s=>{
- if(/[A-Za-z]/.test(s))return null
- for(const [code,re] of [['te',/[\u0C00-\u0C7F]/],['ta',/[\u0B80-\u0BFF]/],['kn',/[\u0C80-\u0CFF]/],['ml',/[\u0D00-\u0D7F]/],['gu',/[\u0A80-\u0AFF]/],['pa',/[\u0A00-\u0A7F]/],['od',/[\u0B00-\u0B7F]/],['bn',/[\u0980-\u09FF]/]])if(re.test(s))return code
+ for(const [code,re] of [['te',/[\u0C00-\u0C7F]/],['ta',/[\u0B80-\u0BFF]/],['kn',/[\u0C80-\u0CFF]/],['ml',/[\u0D00-\u0D7F]/],['gu',/[\u0A80-\u0AFF]/],['pa',/[\u0A00-\u0A7F]/],['od',/[\u0B00-\u0B7F]/],['bn',/[\u0980-\u09FF]/],['hi',/[\u0900-\u097F]/],['ur',/[\u0600-\u06FF]/],['mni',/[\uABC0-\uABFF]/],['sat',/[\u1C50-\u1C7F]/]])if(re.test(s))return code
  return null
 }
 const speakers=new Set(['shubh','priya','ritu','ishita','kabir','anand','rahul','rohan','amit','dev','kavya','shreya','kavitha','shruti'])

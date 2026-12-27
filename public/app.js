@@ -1105,9 +1105,25 @@ $('msg').onchange=onTextChange
 if(typeof addEventListener==='function')addEventListener('resize',autoSizeMsg,{passive:true})
 for(const btn of [$('large'),$('textSize')])btn?.addEventListener?.('click',()=>requestAnimationFrame(autoSizeMsg))
 $('lang').onchange=()=>{
+ const prevVisible=$('result')&&$('result').hidden===false&&resultMode===mode
  storePref(langKeyFor(),$('lang').value)
  if(langIndex[$('lang').value]<=11)storePref(audioLangKeyFor(),$('lang').value)
  choose()
+ if(!prevVisible)return
+ const unlocked=!locked||Boolean(loadAccessSession()?.code||$('pass')?.value.trim())
+ const hasInput=mode==='speak'?Boolean(recordedWav&&!sttRecording):Boolean($('msg')?.value.trim())
+ if(live&&unlocked&&hasInput){
+  for(const job of jobs.values())job.ctrl.abort()
+  jobs.clear();renderJobs()
+  $('makeSpeak')?.removeAttribute('aria-busy')
+  $('make')?.removeAttribute('aria-busy')
+  if(mode==='speak')handleSpeakGo()
+  else handleTextGo()
+ }else if($('result')){
+  $('result').hidden=$('player').hidden=true
+  $('audio')?.pause?.()
+  $('note').textContent='Language changed to '+langName($('lang').value)+'. Tap '+makeLabel()+'.'
+ }
 }
 $('clear').onclick=()=>{
  lastMsgVal=''
@@ -1266,8 +1282,7 @@ async function handleSpeakGo(){
   $('note').textContent=e.message
   if(!e.accessPrompt)setGoPrompt(e.message)
  }finally{
-  btn.removeAttribute('aria-busy')
-  syncActionLabels()
+  if(!jobs.size){btn.removeAttribute('aria-busy');syncActionLabels()}
  }
 }
 
@@ -1295,7 +1310,7 @@ async function handleTextGo(){
    await generateSpeechFor(msg,lang,null,code)
   }
  }
- finally{btn.removeAttribute('aria-busy');syncActionLabels()}
+ finally{if(!jobs.size){btn.removeAttribute('aria-busy');syncActionLabels()}}
 }
 
 $('makeSpeak').onclick=()=>handleSpeakGo()

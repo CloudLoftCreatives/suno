@@ -424,8 +424,8 @@ function syncSunoSelect(sel){
      e.stopPropagation()
      if(node.disabled)return
      sel.selectedIndex=node.index
-     sel.dispatchEvent(new Event('change'))
-     if(typeof sel.onchange==='function')sel.onchange()
+     if(typeof sel.dispatchEvent==='function')sel.dispatchEvent(new Event('change'))
+     else sel.onchange?.()
      close()
      btn.focus()
     }

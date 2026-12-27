@@ -150,4 +150,18 @@ const refDv=new DataView(await cloneRefs[0].arrayBuffer())
 assert.equal(refDv.getUint32(4,true),cloneRefs[0].size-8)
 assert.equal(refDv.getUint32(40,true),16000*2*14)
 assert.equal(Buffer.from((await cloneRes.json()).audio,'base64').toString(),'mp3part'.repeat(cloneCalls.length))
+// Switching target language on Hindi and code-mixed Telugu inputs uses native source language code
+let seenSrc=[]
+globalThis.fetch=async(url,opt)=>{
+ const p=new URL(url).pathname
+ if(p==='/v2/chat/completions')return Response.json({error:{message:'fallback'}},{status:500})
+ if(p==='/translate'){seenSrc.push(JSON.parse(opt.body).source_language_code);return Response.json({translated_text:'മലയാളം'})}
+ if(p==='/text-to-speech')return Response.json({audios:['YWJj']})
+ throw Error(url)
+}
+for(const txt of ['नमस्ते आप कैसे हैं','అమ్మా phone తీయ్']){
+ const fd=new FormData();fd.set('text',txt);fd.set('language','ml')
+ assert.equal((await request('/api/speak',{method:'POST',body:fd,headers:{origin}})).status,200)
+}
+assert.deepEqual(seenSrc,['hi-IN','te-IN'])
 console.log('Dictate, Prism, Embeddings Search, Document AI, Doc Translate, Dubbing, Voice Agent and Cowork MCP flows passed.')
