@@ -62,4 +62,6 @@ const versioned=(await read('/')).match(/href="(\/style.css\?v=[^"]+)"/)[1]
 assert.match((await get(versioned)).headers.get('cache-control'),/immutable/)
 const tag=(await get('/family.webp')).headers.get('etag')
 assert.equal((await get('/family.webp',{headers:{'if-none-match':tag}})).status,304)
+const css=await read('/style.css')
+assert(css.includes('.suite-tabs{position:static')&&!/(?:^|[},])nav\{position:absolute/.test(css),'suite-tabs must stay in flow on mobile')
 console.log(urls.length+' independent pages, '+links+' links and assets, scripts, studio examples, redirects, sitemap and caching passed.')
