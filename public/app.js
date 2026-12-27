@@ -322,12 +322,14 @@ async function hydrateTurnAudios(){
  for(const t of turns){
   const b=map.get(t.id)
   if(b){t.audioBlob=b;t.hasAudio=true;changed=true}
+  const sb=map.get('src:'+t.id)
+  if(sb){t.sourceAudioBlob=sb;t.hasSourceAudio=true;changed=true}
  }
  if(changed)renderTurnList()
 }
 function persistTurns(){
  try{
-  const compact=turns.slice(0,50).map(({id,ts,kind,lang,sourceText,targetText,voiceLabel,category,hasAudio,linkedAudioId,linkedTextId,sig})=>({id,ts,kind,lang,sourceText,targetText,...(voiceLabel?{voiceLabel}:{}),category,hasAudio:Boolean(hasAudio||String(sig||'').includes('|aud|')),...(linkedAudioId?{linkedAudioId}:{}),...(linkedTextId?{linkedTextId}:{}),sig}))
+  const compact=turns.slice(0,50).map(({id,ts,kind,lang,sourceText,targetText,voiceLabel,category,hasAudio,hasSourceAudio,linkedAudioId,linkedTextId,sig})=>({id,ts,kind,lang,sourceText,targetText,...(voiceLabel?{voiceLabel}:{}),category,hasAudio:Boolean(hasAudio||String(sig||'').includes('|aud|')),...(hasSourceAudio?{hasSourceAudio:true}:{}),...(linkedAudioId?{linkedAudioId}:{}),...(linkedTextId?{linkedTextId}:{}),sig}))
   localStorage.setItem(SAVED_KEY,JSON.stringify(compact))
  }catch{}
 }
@@ -549,24 +551,26 @@ function renderTurnList(){
    mk.type='button';mk.className='pill'
    mk.textContent=(say('createAudio')||'Create audio')+' ▶'
    mk.onclick=()=>{
-    setMode('type')
-    if(Object.hasOwn(langIndex,t.lang)){$('lang').value=t.lang;storePref(langKeyFor('type'),t.lang)}
-    if(typeof $('outAudio')?.onclick==='function'&&voiceMode()==='text')$('outAudio').onclick()
-    const displaySrc=t.sourceText||t.targetText
     pendingAudioLinkId=t.id
-    cachedTextResult={msg:displaySrc.trim(),lang:t.lang,translated:t.targetText}
-    input(displaySrc)
-    saveDraftMeta()
-    $('composeCard')?.scrollIntoView?.({behavior:'smooth',block:'center'})
-    handleTextGo()
+    loadTurnIntoComposer(t,true,true)
    }
    act.append(mk)
   }
-  const nv=document.createElement('button')
-  nv.type='button';nv.className='pill turn-version-btn'
-  nv.textContent='New version'
-  nv.onclick=()=>loadTurnForNewVersion(t)
-  act.append(nv)
+  const hasSrcWav=Boolean(t.sourceAudioBlob)
+  if(hasSrcWav||(t.sourceText||t.targetText)){
+   const reuse=document.createElement('button')
+   reuse.type='button';reuse.className='pill turn-version-btn'
+   reuse.textContent=hasSrcWav?'Reuse audio':'Reuse text'
+   reuse.onclick=()=>loadTurnIntoComposer(t,false)
+   act.append(reuse)
+   if(hasAud||linkedAudio||!canMakeAudio){
+    const rg=document.createElement('button')
+    rg.type='button';rg.className='pill turn-regen-btn'
+    rg.textContent='Regenerate'
+    rg.onclick=()=>loadTurnIntoComposer(t,true)
+    act.append(rg)
+   }
+  }
   act.append(cp)
   item.append(act)
   $('threadList').append(item)
@@ -603,28 +607,64 @@ function shareBlob(blob,url,filename='voice-message.mp3'){
   $('note').textContent='Audio downloaded ('+filename+').'
  }
 }
-function loadTurnForNewVersion(t){
+function applySpeakRecording(wav,caption=''){
+ recordedWav=wav
+ if(sttUrl)URL.revokeObjectURL(sttUrl)
+ sttUrl=URL.createObjectURL(wav)
+ $('sttPreview').src=sttUrl
+ $('sttPreview').hidden=false
+ $('sttPreview').load?.()
+ $('sttPreview').dispatchEvent?.(new Event('loadedmetadata'))
+ $('sttDock').hidden=false
+ $('sttAgain').hidden=false
+ $('sttClear').hidden=false
+ $('speakBox').hidden=mode!=='speak'
+ if($('liveCaption')){
+  if(caption){$('liveCaption').textContent=caption;$('liveCaption').hidden=false}
+  else{$('liveCaption').textContent='';$('liveCaption').hidden=true}
+ }
+ syncSpeakReady()
+}
+function applyTurnSettings(t,preferAudio=isAudioTurn(t)){
+ if(Object.hasOwn(langIndex,t.lang)){
+  $('lang').value=t.lang
+  storePref(langKeyFor(mode),t.lang)
+  if(langIndex[t.lang]<=11)storePref(audioLangKeyFor(mode),t.lang)
+ }
+ if(preferAudio&&voiceMode()==='text'&&typeof $('outAudio')?.onclick==='function')$('outAudio').onclick()
+ syncVoiceChoice()
+}
+function loadTurnIntoComposer(t,autoRegenerate=false,forceAudio=false){
  if(!t)return
+ if(t.sourceAudioBlob){
+  setMode('speak')
+  transcribedOut=(t.sourceText&&t.targetText)?{lang:t.lang,transcript:t.sourceText,translated:t.targetText}:null
+  applySpeakRecording(t.sourceAudioBlob,t.sourceText?'Saved recording: '+t.sourceText:'')
+  applyTurnSettings(t,forceAudio||isAudioTurn(t))
+  pendingVersionFromId=t.id
+  saveComposeDraft()
+  $('composeCard')?.scrollIntoView?.({behavior:'smooth',block:'center'})
+  if(autoRegenerate){handleSpeakGo();return}
+  $('note').textContent='Old spoken audio loaded — pick any language or voice, then tap '+makeLabel()+'.'
+  focusQuiet($('makeSpeak'))
+  return
+ }
  const src=(t.sourceText||t.targetText||'').trim()
  if(!src)return
  setMode('type')
- if(Object.hasOwn(langIndex,t.lang)){
-  $('lang').value=t.lang
-  storePref(langKeyFor('type'),t.lang)
-  if(langIndex[t.lang]<=11)storePref(audioLangKeyFor('type'),t.lang)
- }
- if(isAudioTurn(t)&&voiceMode()==='text'&&typeof $('outAudio')?.onclick==='function')$('outAudio').onclick()
- syncVoiceChoice()
+ applyTurnSettings(t,forceAudio||isAudioTurn(t))
  pendingVersionFromId=t.id
  if(t.sourceText&&t.targetText)cachedTextResult={msg:src,lang:t.lang,translated:t.targetText}
  else cachedTextResult=null
  input(src)
  lastMsgVal=$('msg').value
  saveDraftMeta()
- $('note').textContent='Input preserved for a new version — pick a language or voice, then tap '+makeLabel()+'.'
  $('composeCard')?.scrollIntoView?.({behavior:'smooth',block:'center'})
+ if(autoRegenerate){handleTextGo();return}
+ $('note').textContent='Input preserved for a new version — pick a language or voice, then tap '+makeLabel()+'.'
  focusQuiet($('msg'))
 }
+const loadTurnForNewVersion=t=>loadTurnIntoComposer(t,false)
 function currentVoiceMeta(){
  if(voiceMode()==='text')return {tag:'txt',label:''}
  if(voiceMode()==='own'){
@@ -634,9 +674,10 @@ function currentVoiceMeta(){
  const sp=selectedSpeaker()
  return {tag:'std:'+sp,label:sp[0].toUpperCase()+sp.slice(1)}
 }
-function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
+function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText='',sourceAudioBlob=null){
  if(!targetText)return null
  const hasAud=Boolean(audioBlob||sampleUrl)
+ const srcWav=sourceAudioBlob||(kind==='voice-in'&&recordedWav?recordedWav:null)
  const linkFromId=hasAud?pendingAudioLinkId:null
  const fromVersion=pendingVersionFromId
  if(hasAud)pendingAudioLinkId=null
@@ -647,14 +688,19 @@ function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
   if(audioBlob&&turns[0].audioBlob!==audioBlob){
    turns[0].audioBlob=audioBlob;turns[0].hasAudio=true
    historyAudioDb('save',turns[0].id,audioBlob)
-   renderTurnList()
   }
+  if(srcWav&&turns[0].sourceAudioBlob!==srcWav){
+   turns[0].sourceAudioBlob=srcWav;turns[0].hasSourceAudio=true
+   historyAudioDb('save','src:'+turns[0].id,srcWav)
+  }
+  persistTurns()
+  renderTurnList()
   return turns[0]
  }
  searchMatches=null;searchScores=null
  if($('searchReset'))$('searchReset').hidden=true
  if($('searchStatus'))$('searchStatus').hidden=true
- const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),kind,lang,sourceText,targetText,...(hasAud&&vm.label?{voiceLabel:vm.label}:{}),audioBlob,sampleUrl,hasAudio:hasAud,sig}
+ const entry={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),kind,lang,sourceText,targetText,...(hasAud&&vm.label?{voiceLabel:vm.label}:{}),audioBlob,sampleUrl,hasAudio:hasAud,...(srcWav?{sourceAudioBlob:srcWav,hasSourceAudio:true}:{}),sig}
  if(hasAud){
   const matchedText=turns.find(prev=>!isAudioTurn(prev)&&(prev.id===linkFromId||(prev.lang===lang&&(prev.targetText===targetText||(sourceText&&prev.sourceText===sourceText)))))
   if(matchedText){
@@ -665,12 +711,13 @@ function addTurn(kind,lang,targetText,audioBlob,sampleUrl,sourceText=''){
  turns.unshift(entry)
  while(turns.length>50){
   const dropped=turns.pop()
-  if(dropped?.id)historyAudioDb('delete',dropped.id)
+  if(dropped?.id){historyAudioDb('delete',dropped.id);historyAudioDb('delete','src:'+dropped.id)}
  }
  if(!linkFromId&&historyKind!=='all'&&historyKind!==(hasAud?'audio':'text'))historyKind='all'
  historyPage=1
  persistTurns()
  if(audioBlob)historyAudioDb('save',entry.id,audioBlob)
+ if(srcWav)historyAudioDb('save','src:'+entry.id,srcWav)
  renderTurnList()
  return entry
 }
@@ -1041,23 +1088,8 @@ async function restoreComposeDraft(){
  }
  const wav=await draftDb('get')
  if(wav){
-  recordedWav=wav
-  if(meta?.transcribedOut?.transcript){
-   transcribedOut=meta.transcribedOut
-   if($('liveCaption')){
-    $('liveCaption').textContent='Voice message: '+transcribedOut.transcript
-    $('liveCaption').hidden=false
-   }
-  }
-  if(sttUrl)URL.revokeObjectURL(sttUrl)
-  sttUrl=URL.createObjectURL(wav)
-  $('sttPreview').src=sttUrl
-  $('sttPreview').hidden=false
-  $('sttDock').hidden=false
-  $('sttAgain').hidden=false
-  $('sttClear').hidden=false
-  $('speakBox').hidden=mode!=='speak'
-  syncSpeakReady()
+  if(meta?.transcribedOut?.transcript)transcribedOut=meta.transcribedOut
+  applySpeakRecording(wav,meta?.transcribedOut?.transcript?'Voice message: '+meta.transcribedOut.transcript:'')
  }
  draftReady=true
  saveDraftMeta({pendingReturn:false})
@@ -1418,16 +1450,8 @@ async function stopStt(){
   $('note').textContent='Preparing recording…'
   const wav=await rec.stop()
   if(!wav)return
-  recordedWav=wav
+  applySpeakRecording(wav,'')
   saveComposeDraft()
-  syncSpeakReady()
-  if(sttUrl)URL.revokeObjectURL(sttUrl)
-  sttUrl=URL.createObjectURL(wav);$('sttPreview').src=sttUrl;$('sttPreview').hidden=false
-  $('sttDock').hidden=false
-  $('liveCaption').hidden=true
-  $('sttAgain').hidden=false
-  $('sttClear').hidden=false
-  $('speakBox').hidden=mode!=='speak'
   setSttStatus('')
   if(!live){$('note').textContent='Voice recorded. Connect a Sarvam API key to translate and speak.';return}
   $('note').textContent='Recording ready. Choose language & voice, then tap '+makeLabel().replace(' ▶','')+'.'

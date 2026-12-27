@@ -164,4 +164,40 @@ for(const txt of ['नमस्ते आप कैसे हैं','అమ్�
  assert.equal((await request('/api/speak',{method:'POST',body:fd,headers:{origin}})).status,200)
 }
 assert.deepEqual(seenSrc,['hi-IN','te-IN'])
+// History spoken audio preservation, Reuse audio, Regenerate, and uncropped play button CSS
+const appJs=await (await request('/app.js')).text(),styleCss=await (await request('/style.css')).text()
+assert.match(styleCss,/\.suno-ap\{[^}]*padding:8px;overflow:visible/)
+assert.match(styleCss,/\.ap-play\{[^}]*-webkit-appearance:none;appearance:none;[^}]*border-radius:50%;[^}]*overflow:visible/)
+assert(!/\.ap-play(?::hover)?\{[^}]*(?:filter:|transform:\s*scale)/.test(styleCss))
+const store=new Map(),histMock=new Map()
+const els=new Map(),createdBtns=[]
+const mkEl=id=>{const ch=[];return {id,value:'',textContent:'',innerHTML:'',hidden:false,disabled:false,style:{},options:[],children:ch,className:'',dataset:{},classList:{toggle(){},add(){},remove(){}},setAttribute(){},getAttribute(){return null},removeAttribute(){},addEventListener(){},removeEventListener(){},append(...n){ch.push(...n)},focus(){},scrollIntoView(){},querySelector(){return null},select(){},load(){},pause(){},play(){return Promise.resolve()},dispatchEvent(){}}}
+const getEl=id=>{if(!els.has(id))els.set(id,mkEl(id));return els.get(id)}
+getEl('lang').options=[{value:'en',textContent:'English'},{value:'te',textContent:'Telugu · తెలుగు'},{value:'ml',textContent:'Malayalam · മലയാളം'}]
+getEl('voice').options=[{value:'sarvam:shubh',textContent:'Shubh'},{value:'own',textContent:'My voice'},{value:'text',textContent:'Text'}]
+const appCtx={window:{},document:{getElementById:getEl,createElement(tag){const el=mkEl(tag);if(tag==='button')createdBtns.push(el);return el},querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}},location:{pathname:'/playground',search:'',hash:'',assign(){}},history:{replaceState(){}},navigator:{},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},URLSearchParams,params:new URLSearchParams(),fetch:async()=>({json:async()=>({locked:false,live:true})}),URL:{createObjectURL:b=>'blob:test-'+(b?.size||0),revokeObjectURL(){}},Event:class{constructor(t){this.type=t}},Blob,FormData,File,indexedDB:{open(){const req={};queueMicrotask(()=>{req.onsuccess?.()});return Object.assign(req,{result:{createObjectStore(){},close(){},transaction:()=>({objectStore:()=>({put:(v,k)=>histMock.set(k,v),delete:k=>histMock.delete(k),clear:()=>histMock.clear(),getAllKeys:()=>({result:[...histMock.keys()]}),getAll:()=>({result:[...histMock.values()]})}),set oncomplete(fn){queueMicrotask(()=>fn?.())},onabort:null})}})}}}
+appCtx.$=getEl;appCtx.addEventListener=()=>{};appCtx.getPref=()=>null;appCtx.storePref=()=>{};appCtx.tr=()=>''
+appCtx.setTimeout=()=>0;appCtx.clearTimeout=()=>{};appCtx.setInterval=()=>0;appCtx.clearInterval=()=>{}
+vm.runInNewContext(appJs+'\nthis.__test={addTurn,loadTurnIntoComposer,turns,setRecorded:w=>{recordedWav=w},getState:()=>({mode,recordedWav,lang:$("lang").value,pendingVersionFromId,transcribedOut})}',appCtx)
+const spokenWav=wav(2),outMp3=new Blob(['mp3'],{type:'audio/mpeg'})
+appCtx.__test.setRecorded(spokenWav)
+const savedTurn=appCtx.__test.addTurn('voice-in','te','నమస్కారం',outMp3,null,'Hello')
+await new Promise(r=>setTimeout(r,20))
+assert.equal(savedTurn.sourceAudioBlob,spokenWav)
+assert.equal(savedTurn.hasSourceAudio,true)
+assert.equal(histMock.get('src:'+savedTurn.id).type,'audio/wav')
+assert(createdBtns.some(b=>b.textContent==='Reuse audio'))
+assert(createdBtns.some(b=>b.textContent==='Regenerate'))
+appCtx.__test.setRecorded(null)
+appCtx.__test.loadTurnIntoComposer(savedTurn,false)
+const reused=appCtx.__test.getState()
+assert.equal(reused.mode,'speak')
+assert.equal(reused.recordedWav,spokenWav)
+assert.equal(reused.lang,'te')
+assert.equal(reused.pendingVersionFromId,savedTurn.id)
+assert.equal(getEl('sttDock').hidden,false)
+assert.match(getEl('note').textContent,/Old spoken audio loaded/)
+const v2=appCtx.__test.addTurn('voice-in','te','నమస్కారం',new Blob(['mp3-v2'],{type:'audio/mpeg'}),null,'Hello')
+assert.equal(appCtx.__test.turns.length,2)
+assert.notEqual(v2.id,savedTurn.id)
 console.log('Dictate, Prism, Embeddings Search, Document AI, Doc Translate, Dubbing, Voice Agent and Cowork MCP flows passed.')
