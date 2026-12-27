@@ -420,8 +420,8 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .big-mic .ico{width:20px;height:20px;margin:0!important}
 @media(max-width:440px){.big-mic{padding:0 20px!important;font-size:15.5px!important;gap:8px}}
 .primary-go{min-height:52px;font-weight:600;transition:opacity .18s ease,transform .18s ease,box-shadow .18s ease}
-.primary-go.btn-idle{opacity:.58}
-.primary-go.btn-idle:hover{opacity:.82}
+.primary-go.btn-idle{opacity:.72}
+.primary-go.btn-idle:hover{opacity:.88}
 .go-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;grid-column:1/-1}
 .go-prompt{font-size:13px;font-weight:600;line-height:1.25;color:#9a4710;background:#fff5ec;border:1px solid #f7cfb0;border-radius:14px;padding:7px 12px;max-width:146px;white-space:normal;text-align:center}
 @media(max-width:760px){.go-wrap{flex-direction:column-reverse;align-items:stretch}.go-prompt{max-width:none;border-radius:999px;text-align:center}}
@@ -498,10 +498,10 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .wa-sender{font-size:11px;font-weight:700;color:#0b6b4d;letter-spacing:0}
 .wa-time{align-self:flex-end;font-size:11px;color:#54656f;letter-spacing:0;margin-top:1px}
 .wa-msg.out .wa-time{color:#3d6952}
-.wa-voice{display:flex;align-items:center;gap:8px;padding:2px 0}
+.wa-voice{display:flex;align-items:center;gap:8px;padding:2px 0;min-width:0}
 .wa-play{width:28px;height:28px;border-radius:50%;background:#128c7e;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .wa-play svg{width:13px;height:13px;margin-left:1px}
-.wa-bars{width:92px;height:18px;color:#3d6952;flex:1}
+.wa-bars{width:100%;min-width:48px;max-width:92px;height:18px;color:#3d6952;flex:1}
 .wa-dur{font-size:12px;font-weight:600;color:#3d6952;white-space:nowrap}
 .wa-msg.has-btn{padding-bottom:0}
 .wa-action{margin:6px -12px 0;padding:8px 12px;border-top:1px solid #e9edef;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;color:#027eb5}
@@ -690,8 +690,6 @@ select.voice-own{background-color:#fff8ed;border-color:#d97706;color:#7c2d12;fon
 .agent-msg.bot{justify-self:start;background:#ffffff;border:1px solid #e1e6f4}
 .agent-msg small{display:block;font-size:11px;margin-bottom:4px}
 .agent-msg p{margin:0;font-size:15px;color:var(--ink)}
-@media(max-width:900px){.suite-tabs{grid-template-columns:1fr 1fr}.suite-grid,.suite-grid.two-col{grid-template-columns:1fr}}
-@media(max-width:540px){.suite-tabs{grid-template-columns:1fr}}
 
 /* Fluid Voice Recorder Dock & Custom Waveform Player */
 .sr-audio{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;margin:0!important}
@@ -774,6 +772,7 @@ a,button,select,summary,input[type=checkbox],.pill,.mode-tile,.out-tab,.suite-ta
 @media(max-width:960px){
  input[type=text],input[type=search],input[type=password],textarea,select,#voiceName,.rename-input,.agent-compose input[type=text],.search-field input[type=search]{font-size:16px!important}
  .suno-trigger{font-size:16px}
+ .suite-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
  .large :is(p,details,summary,.foot a,label,button,select,.hint,#note){font-size:1.12rem}
  .large .sheet :is(label,textarea,button,select,p,#note),.large #spoken{font-size:1.18rem;line-height:1.45}
  .large .suno-trigger{min-height:56px}
@@ -821,9 +820,9 @@ pre,code,.suite-pre,.suno-val,.suite-tab,.access-msg{overflow-wrap:anywhere;word
 .suno-menu{max-height:min(300px,54dvh)}
 @media(max-width:960px) and (min-width:641px){
  .quick .settings,.settings{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}
- .quick .go-wrap,.go-wrap{grid-column:1/-1;justify-content:stretch}
+ .quick .settings #voiceWrap,.settings #voiceWrap,.quick .go-wrap,.go-wrap{grid-column:1/-1;justify-content:stretch}
  .quick #make,.quick #makeSpeak,#make,#makeSpeak{width:100%}
- .suite-grid{grid-template-columns:1fr 1fr}
+ .suite-grid,.suite-grid.two-col{grid-template-columns:1fr 1fr}
  .suite-grid .file-drop{grid-column:1/-1}
 }
 @media(max-width:430px){
@@ -836,7 +835,7 @@ pre,code,.suite-pre,.suno-val,.suite-tab,.access-msg{overflow-wrap:anywhere;word
 }
 @media(max-width:360px){
  .suite-tabs{grid-template-columns:1fr}
- .mode-tiles{grid-template-columns:1fr}
+ .suite-grid,.suite-grid.four-col,.mode-tiles{grid-template-columns:1fr}
 }
 @media(max-height:540px) and (max-width:1120px){
  header{position:sticky;top:0}
@@ -844,6 +843,7 @@ pre,code,.suite-pre,.suno-val,.suite-tab,.access-msg{overflow-wrap:anywhere;word
  #nav.open a{min-height:40px;padding:6px 10px;font-size:14px}
  dialog{max-height:calc(100dvh - 20px);padding:18px 20px}
  .hero{padding:24px 16px 16px!important}
+ .hero .scene{max-height:56dvh;object-fit:cover}
 }
 @media(max-width:760px),(max-height:680px){
  .access-dialog[open]{position:fixed;inset:max(64px,14dvh) auto auto 50%;transform:translateX(-50%);margin:0;width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 88px);overflow-y:auto}
