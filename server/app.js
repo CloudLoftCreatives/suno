@@ -184,11 +184,14 @@ async function sarvam(key,path,body,method='POST',tries=2,timeoutMs=15000){
  }
 }
 const EXT_MIME={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',txt:'text/plain',md:'text/markdown',html:'text/html',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4'}
+const fileMime=(file,fallback='application/octet-stream')=>{
+ const ext=(file.name||'').split('.').pop()?.toLowerCase()||''
+ return !file.type||file.type==='application/octet-stream'?(EXT_MIME[ext]||fallback):file.type
+}
 async function putSigned(url,file,blobHeader=false){
  const u=new URL(url)
  if(u.protocol!=='https:')fail('Invalid upload destination.',502)
- const ext=(file.name||'').split('.').pop()?.toLowerCase()||''
- const headers={'Content-Type':file.type||EXT_MIME[ext]||'application/octet-stream'}
+ const headers={'Content-Type':fileMime(file)}
  if(blobHeader&&!u.hostname.includes('googleapis.com')&&!u.hostname.includes('amazonaws.com')&&!u.hostname.includes('r2.cloudflarestorage.com'))headers['x-ms-blob-type']='BlockBlob'
  const r=await fetch(url,{method:'PUT',redirect:'error',headers,body:await file.arrayBuffer(),signal:AbortSignal.timeout(25000)})
  if(!r.ok){
@@ -426,7 +429,7 @@ async function docParse(req,key,db){
  if(!file||typeof file.arrayBuffer!=='function'||file.size<64||file.size>3500000||!allowedName(file.name,['pdf','png','jpg','jpeg']))fail('Upload a PDF, PNG, or JPG file up to 3.5 MB.',400)
  await quota(db,clientBucket(req,'generation'),60000,12)
  await quota(db,'daily',86400000,150)
- const up=await sarvam(key,'doc-ai/v1/job/upload',{content_type:file.type||'application/pdf',filename:file.name})
+ const up=await sarvam(key,'doc-ai/v1/job/upload',{content_type:fileMime(file,'application/pdf'),filename:file.name})
  await putSigned(up.url,file,true)
  const parseFd=new FormData()
  parseFd.set('upload_ids',up.upload_id)

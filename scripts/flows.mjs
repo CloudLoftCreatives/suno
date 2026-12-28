@@ -60,7 +60,7 @@ globalThis.fetch=async(url,opt)=>{
  if(path==='/translate')return Response.json({translated_text:'అమ్మా రాత్రి 8 గంటలకు మందు వేసుకో'})
  if(path==='/v2/systemone')return Response.json({answers:{urgent:{noul:0.82},category:{choice:'care',confidence:0.91}}})
  if(path==='/v2/embeddings')return Response.json({data:[{embedding:[1,0]},{embedding:[0.92,0.1]},{embedding:[0.2,0.9]}]})
- if(path==='/doc-ai/v1/job/upload')return Response.json({upload_id:'upl_1',url:'https://storage.test/doc.pdf'})
+ if(path==='/doc-ai/v1/job/upload'){const b=JSON.parse(opt.body);if(b.filename==='photo.png')assert.equal(b.content_type,'image/png');return Response.json({upload_id:'upl_1',url:'https://storage.test/doc.pdf'})}
  if(url.startsWith('https://storage.test/'))return new Response('',{status:200})
  if(path==='/doc-ai/v1/job/parse')return Response.json({job_id:'job_doc1',status:'pending'})
  if(path==='/doc-ai/v1/job/job_doc1/status')return Response.json({status:'completed'})
@@ -93,6 +93,8 @@ const docJob=await (await request('/api/doc-parse',{method:'POST',body:docFd,hea
 assert.equal(docJob.jobId,'job_doc1')
 const docDone=await (await request('/api/doc-parse?jobId=job_doc1',{method:'GET',headers:{origin}})).json()
 assert.match(docDone.text,/School meeting/)
+const pngFd=new FormData();pngFd.set('file',new Blob(['pngbytes'.repeat(10)]), 'photo.png');pngFd.set('language','en')
+assert.equal((await request('/api/doc-parse',{method:'POST',body:pngFd,headers:{origin}})).status,202)
 
 const trFd=new FormData();trFd.set('file',new Blob(['School notice text'],{type:'text/plain'}),'notice.txt');trFd.set('sourceLang','en');trFd.set('targetLang','hi')
 const trJob=await (await request('/api/doc-translate',{method:'POST',body:trFd,headers:{origin}})).json()
