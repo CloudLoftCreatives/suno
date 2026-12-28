@@ -318,6 +318,7 @@ function loadSavedTurns(){
 async function hydrateTurnAudios(){
  if(!turns.length)return
  const map=await historyAudioDb('getAll')
+ if(!turns.length)return
  let changed=false
  for(const t of turns){
   const b=map.get(t.id)
@@ -1082,7 +1083,7 @@ async function restoreComposeDraft(){
  }
  if(meta?.mode==='type'||meta?.mode==='speak')setMode(meta.mode)
  if(meta?.msg&&$('msg')){
-  $('msg').value=String(meta.msg).slice(0,500)
+  $('msg').value=String(meta.msg).slice(0,1000)
   lastMsgVal=$('msg').value
   refresh(true)
  }

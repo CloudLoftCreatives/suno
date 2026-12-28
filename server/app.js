@@ -392,9 +392,11 @@ async function semanticSearch(req,key,db){
  if(!Array.isArray(qVec))throw Error()
  const matches=items.map((it,idx)=>{
   const dVec=r.data?.[idx+1]?.embedding||[]
-  let dot=0
-  for(let j=0;j<qVec.length;j++)dot+=(qVec[j]||0)*(dVec[j]||0)
-  return {id:it.id,score:Math.max(0,Math.min(100,Math.round(dot*100)))}
+  let dot=0,qn=0,dn=0
+  for(let j=0;j<qVec.length;j++){const qv=qVec[j]||0,dv=dVec[j]||0;dot+=qv*dv;qn+=qv*qv;dn+=dv*dv}
+  const denom=Math.sqrt(qn)*Math.sqrt(dn)
+  const sim=denom>0?dot/denom:0
+  return {id:it.id,score:Math.max(0,Math.min(100,Math.round(sim*100)))}
  }).sort((a,b)=>b.score-a.score)
  return json({matches},200,{'X-Suno-Pipeline':'embeddinggemma-2'})
 }
@@ -576,7 +578,8 @@ async function voiceAgent(req,key,db){
  }
  let hist=[]
  if(form.has('history')){
-  const parsed=JSON.parse(String(form.get('history')||'[]'))
+  let parsed
+  try{parsed=JSON.parse(String(form.get('history')||'[]'))}catch{fail('Invalid conversation history.',400)}
   if(Array.isArray(parsed))hist=parsed.slice(-4).filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').map(m=>({role:m.role,content:cleanPromptText(m.content.slice(0,250))}))
  }
  pipe.push('sarvam-voice-agent (105b)')

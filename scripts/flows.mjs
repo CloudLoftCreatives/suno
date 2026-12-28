@@ -109,6 +109,8 @@ assert.equal(dubDone.exports[0].url,'https://storage.test/dub.mp4')
 const agFd=new FormData();agFd.set('text','When is school meeting?');agFd.set('language','te')
 const agRes=await (await request('/api/agent',{method:'POST',body:agFd,headers:{origin}})).json()
 assert.equal(agRes.audio,'YWJj')
+const badAgFd=new FormData();badAgFd.set('text','Hello');badAgFd.set('language','te');badAgFd.set('history','{bad-json')
+assert.equal((await request('/api/agent',{method:'POST',body:badAgFd,headers:{origin}})).status,400)
 
 // Sarvam Cowork Remote MCP + Webhook integration flows
 const mcpInit=await (await request('/api/mcp',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize'})})).json()

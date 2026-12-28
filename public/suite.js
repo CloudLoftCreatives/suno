@@ -91,7 +91,7 @@ async function apiJson(url,init,retry){
  }
  const v=await r.json().catch(()=>({}))
  if(r.status===401){clearSessionCode();showSuiteAccess('Enter your access code once to unlock for 30 minutes.','Invalid access code.',retry);return null}
- if(locked&&code&&!getSessionCode())saveSessionCode(code)
+ if(locked&&code&&!getSessionCode()){saveSessionCode(code);$('pass').value=''}
  if(!r.ok)throw Error(v.error||(r.status===413?'File is too large. Choose a file under 3.5 MB.':'Request failed ('+r.status+').'))
  return v
 }
@@ -253,17 +253,17 @@ const docTrProg=createProgress('docTrStatus')
 const dubTracker=createProgress('dubStatus')
 const agentProg=createProgress('agentStatus')
 const pickLabel=id=>{const el=$(id);return el?.options?.[el.selectedIndex]?.textContent?.split('·')?.[0]?.trim()||'Target language'}
-async function saveSuiteHistory({kind,lang,sourceText='',targetText='',audioBlob=null,urgent=false}){
+async function saveSuiteHistory({kind,lang,sourceText='',targetText='',voiceLabel='',audioBlob=null,urgent=false}){
  if(!targetText)return
  try{
   if(typeof localStorage==='undefined')return
   const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)
   const list=JSON.parse(localStorage.getItem('suno-saved-msgs')||'[]')
   const items=Array.isArray(list)?list:[]
-   const hasAud=Boolean(audioBlob)
-   const sig=kind+'|'+(hasAud?'aud':'txt')+'|'+lang+'|'+targetText
-   if(items[0]?.sig!==sig){
-    items.unshift({id,ts:Date.now(),kind,lang,sourceText,targetText,category:urgent?'urgent':'',hasAudio:hasAud,sig})
+  const hasAud=Boolean(audioBlob)
+  const sig=kind+'|'+(hasAud?'aud':'txt')+'|'+lang+'|'+targetText
+  if(items[0]?.sig!==sig){
+   items.unshift({id,ts:Date.now(),kind,lang,sourceText,targetText,...(voiceLabel?{voiceLabel}:{}),category:urgent?'urgent':'',hasAudio:hasAud,sig})
    localStorage.setItem('suno-saved-msgs',JSON.stringify(items.slice(0,50)))
    if(audioBlob&&typeof indexedDB!=='undefined'){
     const buf=await audioBlob.arrayBuffer().catch(()=>null)
@@ -364,8 +364,6 @@ $('sampleDocImg').onclick=()=>{
   docAiProg.idle('Sample notice image loaded (school-notice.png). Tap Extract & Create audio.')
  },'image/png')
 }
-let docAiPlaceholder=1
-// End Document AI panel guard below
 if($('docAiGo'))$('docAiFile').onchange=()=>{sampleImgFile=null}
 }
 if($('docAiGo')){
@@ -379,6 +377,7 @@ $('docAiGo').onclick=async()=>{
  const fileErr=await checkUploadFile(file,['pdf','png','jpg','jpeg'],64)
  if(fileErr){docAiProg.idle(fileErr);return}
  if(!live){
+  if($('docAiCat')){$('docAiCat').textContent='';$('docAiCat').hidden=true}
   $('docAiRaw').textContent='Greenwood Public School Notice: Parent-Teacher Meeting is on Saturday at 10:00 AM in Room 4.'
   $('docAiTrans').textContent='గ్రీన్‌వుడ్ పాఠశాల ప్రకటన: శనివారం ఉదయం 10 గంటలకు రూమ్ 4లో తల్లిదండ్రుల సమావేశం ఉంది.'
   $('docAiOut').hidden=false
@@ -389,6 +388,7 @@ $('docAiGo').onclick=async()=>{
  $('docAiGo').disabled=true
  $('docAiOut').hidden=true
  $('docAiPlayer').hidden=true
+ if($('docAiCat')){$('docAiCat').textContent='';$('docAiCat').hidden=true}
  docAiProg.start('Uploading '+file.name+' to Document AI…',14,['Sending file securely…','Preparing document pages…'],30)
  try{
   const fd=new FormData();fd.set('file',file,file.name);fd.set('language',$('docAiSrc').value)
@@ -437,7 +437,8 @@ $('docAiGo').onclick=async()=>{
    $('docAiAudio').src=$('docAiSave').href=docAiUrl
    $('docAiPlayer').hidden=false
   }
-  saveSuiteHistory({kind:'doc-ai',lang:$('docAiDst').value,sourceText:speakText,targetText:spk.translated,audioBlob:docAiBlob,urgent:Boolean(cls?.urgent)})
+  const docVoiceLbl=ownProf?ownProf.label:(voiceVal.startsWith('sarvam:')?voiceVal.slice(7,8).toUpperCase()+voiceVal.slice(8):'Shubh')
+  saveSuiteHistory({kind:'doc-ai',lang:$('docAiDst').value,sourceText:speakText,targetText:spk.translated,voiceLabel:docAiBlob?docVoiceLbl:'',audioBlob:docAiBlob,urgent:Boolean(cls?.urgent)})
   docAiProg.done('Notice extracted, classified, and spoken.')
  }catch(e){docAiProg.fail(e.message)}finally{$('docAiGo').disabled=false}
 }
@@ -592,7 +593,8 @@ async function askAgent({wav=null,text=''}){
    $('agentAudio').src=agentUrl;$('agentAudio').hidden=false
    $('agentAudio').play?.()?.catch(()=>{})
   }
-  saveSuiteHistory({kind:'agent',lang:$('agentLang').value,sourceText:res.userText,targetText:res.replyText,audioBlob:agBlob})
+  const agVoiceLbl=ownProf?ownProf.label:(voiceVal?voiceVal[0].toUpperCase()+voiceVal.slice(1):'Shubh')
+  saveSuiteHistory({kind:'agent',lang:$('agentLang').value,sourceText:res.userText,targetText:res.replyText,voiceLabel:agBlob?agVoiceLbl:'',audioBlob:agBlob})
   $('agentText').value=''
   agentProg.done(!res.audio?'Reply shown above (text language).':res.transport==='clone'?'Reply spoken in your cloned voice.':res.transport==='ws'?'Reply spoken via Sarvam Realtime WebSocket.':'Reply spoken.')
  }catch(e){agentProg.fail(e.message)}finally{$('agentSend').disabled=false;$('agentMic').disabled=false}
@@ -601,10 +603,17 @@ if($('agentSend')){
 $('agentSend').onclick=()=>{const t=$('agentText').value.trim();if(!t){$('agentText').focus();return};askAgent({text:t})}
 $('agentText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('agentSend').click()}}
 document.querySelectorAll('.agent-prompts button').forEach(b=>b.onclick=()=>{if(!$('agentSend').disabled)askAgent({text:b.dataset.q})})
+function resetAgentMicUi(){
+ clearInterval(agentTimer);agentRec=false
+ $('agentMic')?.classList?.toggle('dark',false)
+ $('agentMic')?.classList?.toggle('mic',true)
+ if($('agentMicLabel')||$('agentMic'))($('agentMicLabel')||$('agentMic')).textContent='Talk (15s)'
+ if($('agentSend'))$('agentSend').disabled=false
+}
 $('agentMic').onclick=async()=>{
  if(agentRec){
-  clearInterval(agentTimer);agentRec=false;($('agentMicLabel')||$('agentMic')).textContent='Talk (15s)'
   const rec=agentMedia;agentMedia=null
+  resetAgentMicUi()
   if(rec){
    try{const wav=await rec.stop();if(wav)await askAgent({wav})}
    catch(e){agentProg.idle(e?.message==='silent'?'No microphone sound detected. Check your mic and speak near it.':'Speak for at least 1 second.')}
@@ -620,13 +629,19 @@ $('agentMic').onclick=async()=>{
   stream=await openMic(()=>{agentProg.idle('Allow microphone access to talk.')})
   let left=15
   agentMedia=startAudioRecorder(stream,{ctx:recCtx,minSec:1,maxSec:15,sampleRate:16000})
-  agentRec=true;($('agentMicLabel')||$('agentMic')).textContent='Stop (15s)'
+  agentRec=true
+  $('agentSend').disabled=true
+  $('agentMic').classList.toggle('mic',false)
+  $('agentMic').classList.toggle('dark',true)
+  ($('agentMicLabel')||$('agentMic')).textContent='Stop (15s)'
   agentProg.idle('Talking… tap Stop when done.')
   agentTimer=setInterval(()=>{left--;($('agentMicLabel')||$('agentMic')).textContent=left>0?'Stop ('+left+'s)':'Stopping…';if(left<=0&&agentRec)$('agentMic').click()},1000)
  }catch(e){
+  resetAgentMicUi()
   stream?.getTracks().forEach(t=>t.stop())
   recCtx?.close?.().catch?.(()=>{})
   agentProg.idle(typeof micErrorMessage==='function'?micErrorMessage(e):'Microphone unavailable.')
  }
 }
+addEventListener('pagehide',()=>{if(agentRec&&agentMedia){const rec=agentMedia;agentMedia=null;resetAgentMicUi();rec.stop(true).catch(()=>{})}})
 }
