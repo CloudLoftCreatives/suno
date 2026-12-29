@@ -94,6 +94,7 @@ blockquote{margin:28px 0;font:30px/1.32 Georgia,serif;letter-spacing:-.035em}
 progress{accent-color:var(--blue);margin-top:16px;width:100%}
 .tools{display:flex;gap:16px;max-width:700px;margin:32px auto 12px;text-align:left}
 .tools label{flex:1;min-width:0}
+@media(max-width:640px){.tools{flex-direction:column;gap:12px;margin-top:24px}}
 input[type=search]{display:block;background:white;padding:12px 15px;font:inherit;width:100%;margin-top:8px;height:50px;border:1px solid var(--rule);border-radius:12px}
 .choices a{background:white;border:1px solid var(--rule);transition:.2s}
 .choices a:hover{background:#f0f4ff}
@@ -479,7 +480,7 @@ footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .saved-card.active{border-color:#294694;box-shadow:0 3px 12px rgba(41,70,148,.1)}
 .saved-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
 .saved-head strong{font-size:15px;color:var(--ink)}
-.saved-actions{display:flex;gap:8px}
+.saved-actions{display:flex;gap:8px;flex-wrap:wrap}
 .saved-actions .pill{min-height:34px!important;padding:0 14px!important;font-size:13px!important}
 .del-btn{color:#8e2a2a}
 .saved-card audio{width:100%;margin:0;height:40px}
